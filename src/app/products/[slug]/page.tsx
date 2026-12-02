@@ -167,8 +167,8 @@ export default function ProductPage() {
               {flavors.length <= 1 && currentProduct.flavor && <p className="product-detail-flavor">Flavor · <strong>{currentProduct.flavor}</strong></p>}
               {!isDessertFamily && sizes.length <= 1 && currentProduct.size && <div className="field" style={{ maxWidth: 240 }}><label>Weight / volume</label><div className="product-detail-size">{currentProduct.size}</div></div>}
 
-              <p className={`product-stock-note${unavailable ? " is-unavailable" : ""}`}>
-                {unavailable ? `Not enough stock for the minimum order. ${currentProduct.availableStock} individual units available.` : <><Check size={14}/> {currentProduct.availableStock} individual units available</>}
+              <p className="product-stock-note">
+                <Check size={14}/> In stock · ready to order
               </p>
 
               <div className="product-purchase-fields">

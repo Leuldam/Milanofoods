@@ -2,16 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Minus,
   Plus,
+  ShoppingBag,
   Trash2,
 } from "lucide-react";
 
-import { useStore } from "@/components/store-provider";
-import { getCartLineUnits } from "@/components/store-provider";
+import { useStore, getCartLineUnits } from "@/components/store-provider";
 import { minimumPackageQuantity } from "@/lib/product-pricing";
 
 export default function CartPage() {
@@ -23,6 +26,11 @@ export default function CartPage() {
     productsLoaded,
   } = useStore();
 
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [pulsingId, setPulsingId] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const hasAnimatedRef = useRef(false);
+
   const requestedUnitsByProduct = new Map<string, number>();
   for (const item of cart) {
     requestedUnitsByProduct.set(
@@ -31,52 +39,124 @@ export default function CartPage() {
     );
   }
 
+  const totalUnitsAll = cart.reduce((sum, item) => sum + getCartLineUnits(item), 0);
+
   const hasUnavailableItems = cart.some(
     (item) =>
       productsLoaded &&
       (item.inStock !== true ||
         item.availableStock === undefined ||
         item.availableStock < (requestedUnitsByProduct.get(item.slug) || getCartLineUnits(item)) ||
-        getCartLineUnits(item) < (item.minimumOrderQuantity || 1))
+        getCartLineUnits(item) < (item.minimumOrderQuantity || 1)),
   );
 
-  const canCheckout =
-    productsLoaded && cart.length > 0 && !hasUnavailableItems;
+  const canCheckout = productsLoaded && cart.length > 0 && !hasUnavailableItems;
+
+  useEffect(() => {
+    const root = containerRef.current;
+    if (!root || cart.length === 0 || hasAnimatedRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      hasAnimatedRef.current = true;
+      return;
+    }
+
+    hasAnimatedRef.current = true;
+    const rows = root.querySelectorAll(".mf-cart-row");
+    const summary = root.querySelector(".mf-cart-summary");
+
+    const ctx = gsap.context(() => {
+      gsap.from(rows, {
+        y: 18,
+        opacity: 0,
+        duration: 0.52,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      });
+      if (summary) {
+        gsap.from(summary, {
+          y: 20,
+          opacity: 0,
+          duration: 0.58,
+          delay: 0.12,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      }
+    }, root);
+
+    return () => ctx.revert();
+  }, [cart.length]);
+
+  const handleQtyChange = (id: string, nextQty: number) => {
+    setQty(id, nextQty);
+    setPulsingId(id);
+    setTimeout(() => {
+      setPulsingId((curr) => (curr === id ? null : curr));
+    }, 260);
+  };
+
+  const handleRemove = (id: string) => {
+    if (removingId) return;
+    const row = containerRef.current?.querySelector<HTMLElement>(`[data-cart-id="${CSS.escape(id)}"]`);
+    if (!row || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      remove(id);
+      return;
+    }
+
+    setRemovingId(id);
+    gsap.to(row, {
+      opacity: 0,
+      x: -18,
+      height: 0,
+      paddingTop: 0,
+      paddingBottom: 0,
+      marginBottom: 0,
+      duration: 0.28,
+      ease: "power2.inOut",
+      onComplete: () => {
+        setRemovingId(null);
+        remove(id);
+      },
+    });
+  };
 
   return (
-    <main>
-      <section className="page-hero">
-        <div className="wrap">
-          <div className="breadcrumb">Home / Shopping Cart</div>
-          <span className="eyebrow">Your selection</span>
-          <h1>Your shopping cart</h1>
-          <p>Review your Milano favorites before placing your order.</p>
-        </div>
-      </section>
+    <main className="mf-cart-page">
+      <div className="wrap" ref={containerRef}>
+        <header className="mf-cart-header">
+          <div>
+            <h1>Shopping Cart</h1>
+            <p>Review your Milano selection before proceeding to checkout.</p>
+          </div>
+          <Link href="/products" className="mf-cart-back-link">
+            <ArrowLeft size={15} /> Continue shopping
+          </Link>
+        </header>
 
-      <section className="section">
-        <div className="wrap">
-          {!cart.length ? (
-            <div className="empty-state">
-              <h2>Your cart is waiting for something delicious.</h2>
-              <p>Explore the Milano collection and find your favorites.</p>
-              <Link href="/products" className="btn">
-                Explore products <ArrowRight size={16} />
-              </Link>
+        {!cart.length ? (
+          <div className="mf-cart-empty">
+            <div className="mf-cart-empty-icon">
+              <ShoppingBag size={28} strokeWidth={1.8} />
             </div>
-          ) : (
-            <div className="cart-layout">
-              <div className="cart-list">
-                <h2 style={{ fontSize: 24, margin: "0 0 20px" }}>
-                  Cart items ({cart.length})
-                </h2>
+            <h2>Your cart is empty</h2>
+            <p>Explore our syrups, ice cream powders, and milkshakes to start an order.</p>
+            <Link href="/products" className="mf-cart-checkout-btn" style={{ maxWidth: 240, marginInline: "auto" }}>
+              Explore products <ArrowRight size={16} />
+            </Link>
+          </div>
+        ) : (
+          <div className="mf-cart-layout">
+            {/* Left: Cart Items Table/List */}
+            <div className="mf-cart-list-wrap">
+              <div className="mf-cart-table-head">
+                <span>Products ({cart.length})</span>
+                <span className="mf-cart-col-center">Quantity</span>
+                <span className="mf-cart-col-right">Units</span>
+                <span />
+              </div>
 
-                {!productsLoaded && (
-                  <p style={{ fontSize: 12, color: "var(--muted)" }}>
-                    Checking current product availability...
-                  </p>
-                )}
-
+              <div className="mf-cart-rows">
                 {cart.map((item) => {
                   const unitsPerPackage = item.unitsPerPackage || 1;
                   const minimumQty = minimumPackageQuantity(item.minimumOrderQuantity || 1, unitsPerPackage);
@@ -92,148 +172,156 @@ export default function CartPage() {
                       totalUnits < (item.minimumOrderQuantity || 1));
 
                   return (
-                    <div className="cart-item" key={item.id}>
-                      <Image
-                        className={
-                          item.image === "/images/milano-mint-bottle-cutout.png"
-                            ? "cart-item-image-bottle"
-                            : ""
-                        }
-                        src={item.image}
-                        alt={item.name}
-                        width={100}
-                        height={100}
-                      />
-
-                      <div className="cart-item-content">
-                        <h3>{item.name}</h3>
-
-                        <div className="cart-item-controls">
-                          <label className="cart-packaging-label" htmlFor={`packaging-${item.id}`}>
-                            Pack size
-                          </label>
-                          <select
-                            id={`packaging-${item.id}`}
-                            className="cart-packaging-select"
-                            aria-label={`Packaging for ${item.name}`}
-                            value={item.packagingOptionId || ""}
-                            onChange={(event) => setPackaging(item.id, event.target.value || null)}
-                          >
-                            <option value="">Single unit</option>
-                            {(item.packagingOptions || []).map((option) => (
-                              <option key={option.id} value={option.id}>{option.label} · {option.unitsPerPackage} units</option>
-                            ))}
-                          </select>
-                          <div className="qty-control">
-                            <button
-                              onClick={() => setQty(item.id, item.qty - 1)}
-                              aria-label="Decrease quantity"
-                              disabled={item.qty <= minimumQty}
-                            >
-                              <Minus size={12} />
-                            </button>
-
-                            <span>{item.qty}</span>
-
-                            <button
-                              onClick={() => setQty(item.id, item.qty + 1)}
-                              aria-label="Increase quantity"
-                              disabled={
-                                !productsLoaded ||
-                                unavailable ||
-                                item.availableStock === undefined ||
-                                item.qty >= maximumPackages
-                              }
-                            >
-                              <Plus size={12} />
-                            </button>
-                          </div>
-                        </div>
-                        {unavailable && (
-                          <p className="cart-item-stock-warning" role="alert">
-                            This item is unavailable in the requested quantity.
-                          </p>
-                        )}
-
-                        <button
-                          className="remove-btn"
-                          onClick={() => remove(item.id)}
-                        >
-                          <Trash2
-                            size={12}
-                            style={{
-                              display: "inline",
-                              verticalAlign: "middle",
-                              marginRight: 4,
-                            }}
+                    <article
+                      className="mf-cart-row"
+                      key={item.id}
+                      data-cart-id={item.id}
+                    >
+                      <div className="mf-cart-product-cell">
+                        <Link href={`/products/${item.slug}`} className="mf-cart-thumb">
+                          <Image
+                            src={item.image}
+                            alt={item.name}
+                            width={76}
+                            height={76}
+                            unoptimized={item.image.startsWith("http")}
                           />
-                          Remove
-                        </button>
+                        </Link>
+
+                        <div className="mf-cart-product-info">
+                          <Link href={`/products/${item.slug}`} className="mf-cart-product-title">
+                            {item.name}
+                          </Link>
+                          <div className="mf-cart-pack-row">
+                            <label htmlFor={`packaging-${item.id}`} className="mf-cart-pack-label">
+                              Pack:
+                            </label>
+                            <select
+                              id={`packaging-${item.id}`}
+                              className="mf-cart-pack-select"
+                              aria-label={`Packaging for ${item.name}`}
+                              value={item.packagingOptionId || ""}
+                              onChange={(event) => setPackaging(item.id, event.target.value || null)}
+                            >
+                              <option value="">Single unit</option>
+                              {(item.packagingOptions || []).map((option) => (
+                                <option key={option.id} value={option.id}>
+                                  {option.label} · {option.unitsPerPackage} units
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          {unavailable && (
+                            <p className="mf-cart-warning" role="alert">
+                              This item is unavailable in the requested quantity.
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                    </div>
+                      <div className="mf-cart-qty-cell">
+                        <div className="mf-cart-stepper">
+                          <button
+                            type="button"
+                            className="mf-stepper-btn is-plus"
+                            onClick={() => handleQtyChange(item.id, item.qty + 1)}
+                            aria-label="Increase quantity"
+                            disabled={
+                              !productsLoaded ||
+                              unavailable ||
+                              item.availableStock === undefined ||
+                              item.qty >= maximumPackages
+                            }
+                          >
+                            <Plus size={14} strokeWidth={2.5} />
+                          </button>
+
+                          <span className={`mf-stepper-val${pulsingId === item.id ? " is-pulsing" : ""}`}>
+                            {item.qty}
+                          </span>
+
+                          <button
+                            type="button"
+                            className="mf-stepper-btn is-minus"
+                            onClick={() => handleQtyChange(item.id, item.qty - 1)}
+                            aria-label="Decrease quantity"
+                            disabled={item.qty <= minimumQty}
+                          >
+                            <Minus size={14} strokeWidth={2.3} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="mf-cart-units-cell">
+                        <strong>{totalUnits}</strong>
+                        <span>{totalUnits === 1 ? "unit" : "units"}</span>
+                      </div>
+
+                      <div className="mf-cart-remove-cell">
+                        <button
+                          type="button"
+                          className="mf-cart-trash-btn"
+                          onClick={() => handleRemove(item.id)}
+                          aria-label={`Remove ${item.name}`}
+                          disabled={removingId === item.id}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </article>
                   );
                 })}
+              </div>
+            </div>
 
-                <Link
-                  href="/products"
-                  className="text-link"
-                  style={{ marginTop: 22 }}
-                >
-                  <ArrowLeft size={15} /> Continue shopping
-                </Link>
+            {/* Right: Rounded Order Summary Card */}
+            <aside className="mf-cart-summary">
+              <h2>Order summary</h2>
+
+              <div className="mf-cart-summary-rows">
+                <div className="mf-cart-summary-row">
+                  <span>Products</span>
+                  <strong>{cart.length} {cart.length === 1 ? "item" : "items"}</strong>
+                </div>
+                <div className="mf-cart-summary-row">
+                  <span>Total units</span>
+                  <strong>{totalUnitsAll} {totalUnitsAll === 1 ? "unit" : "units"}</strong>
+                </div>
+                <div className="mf-cart-summary-row">
+                  <span>Availability</span>
+                  <span className="mf-cart-status-ok">
+                    <CheckCircle2 size={14} /> Ready to order
+                  </span>
+                </div>
               </div>
 
-              <aside className="summary-card">
-                <h3>Order request</h3>
+              <div className="mf-cart-summary-divider" />
 
-                <p
-                  style={{
-                    fontSize: 11,
-                    color: "var(--muted)",
-                    lineHeight: 1.7,
-                  }}
-                >
-                  Milano Foods will contact you to confirm availability,
-                  pricing, and delivery arrangements after you submit your request.
+              <p className="mf-cart-summary-note">
+                Our team will contact you shortly after checkout to confirm delivery and final arrangements.
+              </p>
+
+              {hasUnavailableItems && (
+                <p className="mf-cart-warning" role="alert" style={{ marginBottom: 14 }}>
+                  Please remove unavailable products or adjust quantities before checkout.
                 </p>
+              )}
 
-                {hasUnavailableItems && (
-                  <p
-                    role="alert"
-                    style={{
-                      color: "#b42318",
-                      fontSize: 12,
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    Please remove unavailable products or reduce quantities
-                    before checkout.
-                  </p>
-                )}
-
-                <Link
-                  href={canCheckout ? "/checkout" : "#"}
-                  aria-disabled={!canCheckout}
-                  onClick={(event) => {
-                    if (!canCheckout) event.preventDefault();
-                  }}
-                  className="btn"
-                  style={{
-                    opacity: canCheckout ? 1 : 0.5,
-                    pointerEvents: canCheckout ? "auto" : "none",
-                  }}
-                >
-                  {productsLoaded
-                    ? "Continue to order request"
-                    : "Checking availability..."}
-                  <ArrowRight size={15} />
-                </Link>
-              </aside>
-            </div>
-          )}
-        </div>
-      </section>
+              <Link
+                href={canCheckout ? "/checkout" : "#"}
+                aria-disabled={!canCheckout}
+                onClick={(event) => {
+                  if (!canCheckout) event.preventDefault();
+                }}
+                className={`mf-cart-checkout-btn${!canCheckout ? " is-disabled" : ""}`}
+              >
+                {productsLoaded ? "Checkout" : "Loading..."}
+                <ArrowRight size={16} />
+              </Link>
+            </aside>
+          </div>
+        )}
+      </div>
     </main>
   );
 }

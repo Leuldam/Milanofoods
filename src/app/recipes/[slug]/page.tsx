@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock3, UsersRound } from "lucide-react";
 import { recipes } from "@/lib/products";
-import { FeaturedProductsCarousel } from "@/components/featured-products-carousel";
+import { RecipeInteractiveSteps } from "@/components/recipe-interactive";
 
 export function generateStaticParams() {
   return recipes.map((recipe) => ({ slug: recipe.slug }));
@@ -41,6 +41,7 @@ export default async function RecipePage({
   const { slug } = await params;
   const recipe = recipes.find((item) => item.slug === slug);
   if (!recipe) notFound();
+
   const recipeSchema = {
     "@context": "https://schema.org",
     "@type": "Recipe",
@@ -58,99 +59,68 @@ export default async function RecipePage({
     author: {
       "@type": "Organization",
       name: "Milano Foods",
-      url: process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoods.vercel.app",
+      url: process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com",
     },
   };
 
   return (
     <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeSchema).replace(/</g, "\\u003c") }} />
-    <main className="recipe-detail-page">
-      <section className="recipe-detail-hero">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeSchema).replace(/</g, "\\u003c") }}
+      />
+      <main className="mf-recipe-detail-page">
         <div className="wrap">
-          <div className="breadcrumb">
-            <Link href="/">Home</Link> / <Link href="/recipes">Recipes</Link> / {recipe.title}
-          </div>
-          <div className="recipe-detail-layout">
-            <div className="recipe-detail-copy">
-              <span className="eyebrow">{recipe.category}</span>
+          <Link href="/recipes" className="mf-cart-back-link" style={{ marginBottom: 22 }}>
+            <ArrowLeft size={15} /> All recipes
+          </Link>
+
+          <section className="mf-recipe-hero">
+            <div className="mf-recipe-hero-copy">
+              <span className="mf-recipe-eyebrow">{recipe.category}</span>
               <h1>{recipe.title}</h1>
               <p>{recipe.description}</p>
-              <div className="recipe-detail-meta">
-                <span><Clock3 size={17} /> Ready in {recipe.time}</span>
-                <span><UsersRound size={17} /> Makes {recipe.serves}</span>
+
+              <div className="mf-recipe-hero-meta">
+                <span><Clock3 size={16} /> Ready in {recipe.time}</span>
+                <span><UsersRound size={16} /> Makes {recipe.serves}</span>
               </div>
-              <Link href="#recipe-instructions" className="btn">
-                Start cooking <ArrowRight size={16} />
-              </Link>
+
+              <div className="mf-recipe-hero-actions">
+                <a href="#recipe-instructions" className="mf-oc-btn-primary">
+                  Start making <ArrowRight size={16} />
+                </a>
+                <Link href="/products" className="mf-oc-btn-outline">
+                  Shop ingredients
+                </Link>
+              </div>
             </div>
-            <div className="recipe-detail-image">
+
+            <div className="mf-recipe-hero-media">
               <Image
                 src={recipe.image}
                 alt={recipe.title}
                 fill
                 priority
-                sizes="(max-width: 860px) 100vw, 52vw"
+                unoptimized={recipe.image.startsWith("http")}
+                sizes="(max-width: 860px) 100vw, 50vw"
               />
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section className="section" id="recipe-instructions">
-        <div className="wrap recipe-instructions">
-          <aside className="recipe-ingredients">
-            <span className="eyebrow">What you’ll need</span>
-            <h2>Ingredients</h2>
-            <ul>
-              {recipe.ingredients.map((ingredient) => (
-                <li key={ingredient}>{ingredient}</li>
-              ))}
-            </ul>
-            <p className="recipe-tip">
-              Taste as you go: adjust syrup and citrus to suit your glass and
-              preferred sweetness.
-            </p>
-          </aside>
-          <div className="recipe-method">
-            <span className="eyebrow">Let’s make it</span>
-            <h2>Method</h2>
-            <ol>
-              {recipe.steps.map((step, index) => (
-                <li key={step}>
-                  <span className="recipe-step-number">{String(index + 1).padStart(2, "0")}</span>
-                  <p>{step}</p>
-                </li>
-              ))}
-            </ol>
-            {recipe.slug === "creamy-milkshake" && (
-              <p className="recipe-tip">
-                Follow the serving measurement on your Milano powder package;
-                product formulations may vary.
-              </p>
-            )}
-            <Link href="/recipes" className="text-link">
-              <ArrowLeft size={15} /> All recipes
-            </Link>
-          </div>
+          <section id="recipe-instructions" style={{ paddingTop: 40 }}>
+            <RecipeInteractiveSteps
+              ingredients={recipe.ingredients}
+              steps={recipe.steps}
+              note={
+                recipe.slug === "creamy-milkshake"
+                  ? "Follow the serving measurement on your Milano powder package; product formulations may vary."
+                  : undefined
+              }
+            />
+          </section>
         </div>
-      </section>
-
-      <section className="section recipe-products-section">
-        <div className="wrap">
-          <div className="section-head recipe-products-head">
-            <div>
-              <span className="eyebrow">Make it Milano</span>
-              <h2>Explore the range.</h2>
-            </div>
-            <Link href="/products" className="text-link" aria-label="Shop all products" title="Shop all products">
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
-          <FeaturedProductsCarousel />
-        </div>
-      </section>
-    </main>
+      </main>
     </>
   );
 }

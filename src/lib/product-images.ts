@@ -49,6 +49,8 @@ export function getCategoryImageUrl(
   const uploadedImage = getPublicImageUrl(imageUrl, "categories", categoryId, updatedAt);
   if (imageUrl?.startsWith("data:image/")) return uploadedImage;
   if (categorySlug === "mojito-syrups") return "/images/mojitol.png";
+  if (categorySlug === "lemonade") return "/images/mojitol.png";
+  if (categorySlug === "coffee-syrups") return "/images/mojitol.png";
   if (categorySlug === "ice-cream-powders") return "/images/milanoice.png";
   if (categorySlug === "milkshake-powders") return "/images/milanomilk.png";
   return uploadedImage;

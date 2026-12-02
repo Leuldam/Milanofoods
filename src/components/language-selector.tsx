@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { LanguageCode, supportedLanguages } from "@/lib/localization";
 import { useLocalization } from "./localization-provider";
 
+const mobileLanguages = supportedLanguages.filter(
+  ({ code }) => code === "en" || code === "ar",
+);
+
 function LanguageFlag({ language }: { language: LanguageCode }) {
   const flagProps = {
     "aria-hidden": true,
@@ -108,6 +112,7 @@ export function LanguageSelector() {
         type="button"
       >
         <LanguageFlag language={selected.code} />
+        <span className="language-picker-code">{selected.code.toUpperCase()}</span>
       </button>
       {open && (
         <div
@@ -120,7 +125,7 @@ export function LanguageSelector() {
             <button
               aria-label={option.name}
               aria-selected={language === option.code}
-              className="language-picker-option"
+              className={`language-picker-option${language === option.code ? " is-active" : ""}`}
               key={option.code}
               onClick={() => chooseLanguage(option.code)}
               role="option"
@@ -128,10 +133,34 @@ export function LanguageSelector() {
               type="button"
             >
               <LanguageFlag language={option.code} />
+              <span>{option.name}</span>
             </button>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+export function MobileLanguagePills() {
+  const { language, setLanguage } = useLocalization();
+
+  return (
+    <div className="mobile-lang-section" aria-label="Language selector">
+      <span className="mobile-lang-label">Language</span>
+      <div className="mobile-lang-pills">
+        {mobileLanguages.map((option) => (
+          <button
+            key={option.code}
+            type="button"
+            className={`mobile-lang-pill${language === option.code ? " is-active" : ""}`}
+            onClick={() => setLanguage(option.code)}
+          >
+            <LanguageFlag language={option.code} />
+            <span>{option.code.toUpperCase()}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

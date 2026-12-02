@@ -1,34 +1,32 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { releaseExpiredReservations } from "@/lib/stock-reservations";
+import { HIDDEN_CATEGORY_SLUGS } from "@/lib/category-visibility";
 import { getProductGalleryImageUrls, getProductImageUrl } from "@/lib/product-images";
 import { getMojitoSyrupImage } from "@/lib/products";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+// Products are always available: there is no stock tracking on the storefront.
+const ALWAYS_AVAILABLE_UNITS = 1_000_000;
+
 export async function GET() {
   try {
-    await prisma.$transaction(
-      (tx) => releaseExpiredReservations(tx, new Date()),
-      { maxWait: 10_000, timeout: 30_000 },
-    );
-
     const databaseProducts = await prisma.product.findMany({
       where: {
         isActive: true,
         isPublished: true,
-        category: { isActive: true },
+        category: {
+          isActive: true,
+          slug: { notIn: [...HIDDEN_CATEGORY_SLUGS] },
+        },
       },
       include: { category: true, packagingOptions: { where: { isEnabled: true }, orderBy: { unitsPerPackage: "asc" } } },
       orderBy: { createdAt: "desc" },
     });
 
     const products = databaseProducts.map((product) => {
-      const availableStock = Math.max(
-        0,
-        product.stock - product.reservedStock
-      );
+      const availableStock = ALWAYS_AVAILABLE_UNITS;
       const minimumOrderQuantity = product.minimumOrderQuantity;
       const mojitoImage = product.category.slug === "mojito-syrups"
         ? getMojitoSyrupImage(product.flavor, product.name, product.slug)
@@ -79,11 +77,9 @@ export async function GET() {
         size: product.size || "",
         flavor: product.flavor,
         variantType: product.variantType,
-        stock: product.stock,
-        reservedStock: product.reservedStock,
         availableStock,
         isPublished: product.isPublished,
-        inStock: product.isPublished && availableStock >= minimumOrderQuantity,
+        inStock: true,
       };
     });
 

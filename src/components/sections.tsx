@@ -2,26 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
-import { FeaturedProductsCarousel } from "./featured-products-carousel";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Phone, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ProductCard, type StoreProduct } from "./product-card";
+import { groupProductVariants } from "@/lib/product-variants";
+import { getCategoryDisplayName, getIceCreamDietaryType } from "@/lib/category-helpers";
 
 type StoreCategory = { id: string; name: string; slug: string; description: string; imageUrl: string | null };
 
-const familyDescriptions: Record<string, string> = {
-  "ice-cream-powders": "Choose strawberry, chocolate, mango, or vanilla in hard or soft powder and 1 kg, 2 kg, 3 kg, or 5 kg packs.",
-  "milkshake-powders": "Choose strawberry, chocolate, vanilla, or mango milkshake powder (5 kg) or liquid (5 L).",
-  "mojito-syrups": "Bright, fruit-inspired flavors for refreshing drinks.",
-};
-
-const recipeProducts = [
-  { name: "Mojito Syrup", image: "/images/mojitol.png", href: "/products?category=mojito-syrups" },
-  { name: "Ice Cream Powder", image: "/images/milanoice.png", href: "/products?category=ice-cream-powders" },
-  { name: "Milkshake Powder", image: "/images/milanomilk.png", href: "/products?category=milkshake-powders" },
-];
-
 export function CategorySection() {
   const [items, setItems] = useState<StoreCategory[]>([]);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [scrollState, setScrollState] = useState({
+    canPrev: false,
+    canNext: false,
+    canScroll: false,
+    pageCount: 1,
+    activePage: 0,
+  });
 
   useEffect(() => {
     let active = true;
@@ -29,7 +27,7 @@ export function CategorySection() {
       try {
         const response = await fetch("/api/categories", { cache: "no-store" });
         if (!response.ok) throw new Error("Unable to load product categories.");
-        const data = await response.json() as StoreCategory[];
+        const data = (await response.json()) as StoreCategory[];
         if (active) setItems(data);
       } catch (error) {
         console.error("Product categories could not be loaded:", error);
@@ -39,119 +37,412 @@ export function CategorySection() {
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || items.length === 0) return;
+
+    const updateMetrics = () => {
+      const { scrollLeft, clientWidth, scrollWidth } = track;
+      const maxScroll = Math.max(0, scrollWidth - clientWidth);
+      const canScroll = maxScroll > 4;
+
+      const pageCount = canScroll ? Math.max(1, Math.ceil(scrollWidth / Math.max(1, clientWidth))) : 1;
+      const activePage = canScroll
+        ? Math.min(pageCount - 1, Math.round((scrollLeft / maxScroll) * (pageCount - 1)))
+        : 0;
+
+      setScrollState({
+        canPrev: scrollLeft > 4,
+        canNext: scrollLeft < maxScroll - 4,
+        canScroll,
+        pageCount,
+        activePage,
+      });
+    };
+
+    updateMetrics();
+    track.addEventListener("scroll", updateMetrics, { passive: true });
+    window.addEventListener("resize", updateMetrics);
+    return () => {
+      track.removeEventListener("scroll", updateMetrics);
+      window.removeEventListener("resize", updateMetrics);
+    };
+  }, [items]);
+
+  const scrollByPage = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({
+      left: direction * Math.max(240, track.clientWidth * 0.8),
+      behavior: "smooth",
+    });
+  };
+
+  const scrollToPage = (pageIndex: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const targetLeft =
+      scrollState.pageCount > 1 ? (pageIndex / (scrollState.pageCount - 1)) * maxScroll : 0;
+    track.scrollTo({ left: targetLeft, behavior: "smooth" });
+  };
+
   return (
-    <section className="section family-section">
+    <section className="section family-section" aria-label="Product categories">
       <div className="wrap">
-        <div className="section-head home-catalog-head">
-          <div><h2>Product families</h2></div>
-          <Link href="/products" className="text-link" aria-label="View all products" title="View all products"><ArrowRight size={16} aria-hidden="true" /></Link>
+        <div className="category-circle-head">
+          <h2>All Categories</h2>
+          {items.length > 0 && (
+            <div className="category-circle-controls">
+              <div className="category-circle-arrows">
+                <button
+                  type="button"
+                  className="category-circle-arrow"
+                  onClick={() => scrollByPage(-1)}
+                  disabled={!scrollState.canPrev}
+                  aria-label="Previous categories"
+                >
+                  <ChevronLeft size={16} strokeWidth={2.8} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="category-circle-arrow"
+                  onClick={() => scrollByPage(1)}
+                  disabled={!scrollState.canNext}
+                  aria-label="Next categories"
+                >
+                  <ChevronRight size={16} strokeWidth={2.8} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-        <div className="family-range-grid">
+
+        <div
+          ref={trackRef}
+          className={`category-circle-track${!scrollState.canScroll ? " is-centered" : ""}`}
+        >
           {items.map((category) => {
-            const name = category.slug === "mojito-syrups"
-              ? "Mojito Syrup"
-              : category.slug === "ice-cream-powders"
-                ? "Ice Cream Powder"
-                : category.slug === "milkshake-powders"
-                  ? "Milkshake Powder"
-                  : category.name;
-            const description = familyDescriptions[category.slug] || category.description;
+            const name = getCategoryDisplayName(category.slug, category.name);
 
             return (
-              <Link
-                className="family-range-card"
-                href={`/products?category=${encodeURIComponent(category.name)}`}
+              <a
+                className="category-circle-item"
+                href={`#category-${category.slug}`}
                 key={category.id}
+                onClick={(event) => {
+                  const target = document.getElementById(`category-${category.slug}`);
+                  if (target) {
+                    event.preventDefault();
+                    target.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }}
               >
-                <span className="family-range-image">
+                <span className="category-circle-avatar">
                   <Image
-                    src={category.imageUrl || "/images/milano-mint-bottle-cutout.png"}
+                    src={category.imageUrl || "/images/mojitol.png"}
                     alt=""
                     fill
-                    sizes="(max-width: 720px) 82vw, (max-width: 1000px) 45vw, 33vw"
+                    sizes="(max-width: 720px) 108px, 140px"
                   />
                 </span>
-                <span className="family-range-copy">
-                  <span className="family-range-name">{name}</span>
-                  <span className="family-range-description">{description}</span>
-                  <span className="family-range-action">Explore collection <ArrowRight size={15} aria-hidden="true" /></span>
-                </span>
-              </Link>
+                <span className="category-circle-label">{name}</span>
+              </a>
             );
           })}
         </div>
+
+        {scrollState.pageCount > 1 && (
+          <div className="category-circle-dots" role="tablist" aria-label="Category pages">
+            {Array.from({ length: scrollState.pageCount }).map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                role="tab"
+                aria-selected={scrollState.activePage === idx}
+                aria-label={`Category page ${idx + 1}`}
+                className={`category-circle-dot${scrollState.activePage === idx ? " is-active" : ""}`}
+                onClick={() => scrollToPage(idx)}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
-export function FeaturedProducts(){return <section className="section" style={{background:"#fffdf9"}}><div className="wrap"><div className="section-head home-catalog-head"><div><h2>Popular products</h2></div><Link href="/products" className="text-link" aria-label="Shop the collection" title="Shop the collection"><ArrowRight size={16} aria-hidden="true"/></Link></div><FeaturedProductsCarousel /></div></section>}
-export function RecipeFeature() {
+function CategoryProductRow({
+  category,
+  products,
+}: {
+  category: StoreCategory;
+  products: StoreProduct[];
+}) {
+  const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "FASTING" | "NON_FASTING">("ALL");
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [navState, setNavState] = useState({ canPrev: false, canNext: false });
+
+  const isIceCream = category.slug === "ice-cream-powders";
+  const displayName = getCategoryDisplayName(category.slug, category.name);
+
+  const groupedProducts = useMemo(() => {
+    const filtered =
+      isIceCream && dietaryFilter !== "ALL"
+        ? products.filter((p) => getIceCreamDietaryType(p) === dietaryFilter)
+        : products;
+    return groupProductVariants(filtered);
+  }, [products, isIceCream, dietaryFilter]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const updateNav = () => {
+      const { scrollLeft, clientWidth, scrollWidth } = track;
+      const maxScroll = Math.max(0, scrollWidth - clientWidth);
+      const total = groupedProducts.length;
+      if (total === 0) {
+        setNavState({ canPrev: false, canNext: false });
+        return;
+      }
+
+      setNavState({
+        canPrev: scrollLeft > 4,
+        canNext: scrollLeft < maxScroll - 4,
+      });
+    };
+
+    updateNav();
+    track.addEventListener("scroll", updateNav, { passive: true });
+    window.addEventListener("resize", updateNav);
+    return () => {
+      track.removeEventListener("scroll", updateNav);
+      window.removeEventListener("resize", updateNav);
+    };
+  }, [groupedProducts]);
+
+  const scrollRow = (dir: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: dir * Math.max(260, track.clientWidth * 0.85), behavior: "smooth" });
+  };
+
   return (
-    <section className="section">
+    <section
+      id={`category-${category.slug}`}
+      className="section category-showcase-section"
+      aria-label={displayName}
+    >
       <div className="wrap">
-        <article className="recipe-feature">
-          <div className="recipe-feature-image" role="group" aria-label="Milano products featured in recipes">
-            {recipeProducts.map((product) => (
-              <Link className="recipe-feature-product" href={product.href} key={product.name}>
-                <span className="recipe-feature-product-image">
-                  <Image src={product.image} alt="" fill sizes="(max-width: 720px) 28vw, 20vw" loading="eager" />
-                </span>
-                <span className="recipe-feature-product-name">{product.name}</span>
-              </Link>
+        <div className="category-showcase-head">
+          <div className="category-showcase-title-group">
+            <h2>{displayName}</h2>
+            {isIceCream && (
+              <div className="category-sub-tabs" role="tablist" aria-label="Ice cream dietary filter">
+                {(
+                  [
+                    ["ALL", "All"],
+                    ["FASTING", "Fasting"],
+                    ["NON_FASTING", "Non-Fasting"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="tab"
+                    aria-selected={dietaryFilter === value}
+                    className={`category-sub-tab${dietaryFilter === value ? " is-active" : ""}`}
+                    onClick={() => {
+                      setDietaryFilter(value);
+                      trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="category-showcase-controls">
+            <Link href={`/categories/${category.slug}`} className="category-view-all">
+              View all <ArrowRight size={14} strokeWidth={3} aria-hidden="true" />
+            </Link>
+            {groupedProducts.length > 0 && (
+              <>
+                <div className="category-circle-arrows">
+                  <button
+                    type="button"
+                    className="category-circle-arrow"
+                    onClick={() => scrollRow(-1)}
+                    disabled={!navState.canPrev}
+                    aria-label={`Previous ${displayName}`}
+                  >
+                    <ChevronLeft size={16} strokeWidth={2.8} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    className="category-circle-arrow"
+                    onClick={() => scrollRow(1)}
+                    disabled={!navState.canNext}
+                    aria-label={`Next ${displayName}`}
+                  >
+                    <ChevronRight size={16} strokeWidth={2.8} aria-hidden="true" />
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+
+        {groupedProducts.length > 0 ? (
+          <div ref={trackRef} className="category-showcase-track">
+            {groupedProducts.map((group) => (
+              <div className="category-showcase-slide" key={group.key}>
+                <ProductCard product={group.product} variants={group.variants} />
+              </div>
             ))}
           </div>
-          <div className="recipe-feature-copy">
-            <span className="eyebrow">Make something memorable</span>
-            <h2>Create something delicious.</h2>
-            <p>Simple drink and dessert recipes featuring Milano products.</p>
-            <Link href="/recipes" className="btn">
-              Explore recipes <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+        ) : (
+          <div className="category-coming-soon-card">
+            <div className="category-coming-soon-media">
+              <Image
+                src={category.imageUrl || "/images/mojitol.png"}
+                alt={displayName}
+                width={96}
+                height={96}
+              />
+            </div>
+            <div className="category-coming-soon-copy">
+              <h3>{displayName} Collection</h3>
+              <p>
+                {category.description || `Explore our upcoming ${displayName} range or contact our team for wholesale orders.`}
+              </p>
+              <div className="category-coming-soon-actions">
+                <Link href={`/categories/${category.slug}`} className="btn btn-small">
+                  Explore {displayName}
+                </Link>
+                <Link href="/contact" className="btn btn-outline btn-small">
+                  Inquire Now
+                </Link>
+              </div>
+            </div>
           </div>
-        </article>
+        )}
       </div>
     </section>
   );
 }
 
-export function AboutPreview() {
-  return (
-    <section className="section-sm about-preview-section">
-      <div className="wrap">
-        <div className="about-preview-head">
-          <div>
-            <h2>Made for your menu.</h2>
-            <p>Milano syrups and dessert mixes for home kitchens, cafés, and restaurants.</p>
-          </div>
-          <Link href="/products" className="btn btn-outline">
-            Explore flavors <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+export function CategoryShowcases() {
+  const [categories, setCategories] = useState<StoreCategory[]>([]);
+  const [products, setProducts] = useState<StoreProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadData() {
+      try {
+        const [catRes, prodRes] = await Promise.all([
+          fetch("/api/categories", { cache: "no-store" }),
+          fetch("/api/products", { cache: "no-store" }),
+        ]);
+        const cats = catRes.ok ? ((await catRes.json()) as StoreCategory[]) : [];
+        const prods = prodRes.ok ? ((await prodRes.json()) as StoreProduct[]) : [];
+        if (active) {
+          setCategories(cats);
+          setProducts(prods);
+        }
+      } catch (err) {
+        console.error("Failed to load category showcases:", err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void loadData();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (loading && categories.length === 0) {
+    return (
+      <section className="section category-showcase-section">
+        <div className="wrap">
+          <div className="category-showcase-skeleton" />
         </div>
-        <div className="about-preview-grid">
-          <article className="about-preview-card">
-            <span className="about-preview-label">Drinks</span>
-            <div>
-              <h3>Mix a better drink</h3>
-              <p>Mojito syrups for mocktails, lemonades, and café menus.</p>
-            </div>
-          </article>
-          <article className="about-preview-card">
-            <span className="about-preview-label">Desserts</span>
-            <div>
-              <h3>Build your dessert menu</h3>
-              <p>Hard and soft ice-cream powders, plus milkshake mixes.</p>
-            </div>
-          </article>
-          <article className="about-preview-card">
-            <span className="about-preview-label">Business</span>
-            <div>
-              <h3>Order by the carton</h3>
-              <p>Business orders are packed in 12 units per flavour.</p>
-            </div>
-          </article>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      {categories.map((cat) => {
+        const catProducts = products.filter(
+          (p) => p.category === cat.name || p.categorySlug === cat.slug,
+        );
+        return <CategoryProductRow key={cat.id} category={cat} products={catProducts} />;
+      })}
+    </>
+  );
+}
+export function MilanoPromiseSection() {
+  const highlights = [
+    {
+      icon: CheckCircle2,
+      title: "Always Available",
+      text: "Every published syrup, milkshake, and ice cream flavor is ready to order.",
+    },
+    {
+      icon: Sparkles,
+      title: "Fasting & Non-Fasting",
+      text: "Tailored ice cream powder options for every café and household menu.",
+    },
+    {
+      icon: Truck,
+      title: "Fast Follow-Up",
+      text: "Orders alert our team directly on Telegram for quick phone confirmation.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Café & Retail Ready",
+      text: "Order single packs or cartons in just a few taps from mobile or desktop.",
+    },
+  ];
+
+  return (
+    <section className="section mf-promise-section" aria-label="Why choose Milano Foods">
+      <div className="wrap">
+        <div className="mf-promise-grid">
+          {highlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div className="mf-promise-card" key={item.title}>
+                <span className="mf-promise-icon">
+                  <Icon size={18} strokeWidth={2.2} />
+                </span>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mf-promise-cta">
+          <div className="mf-promise-cta-copy">
+            <h2>Ready to order for your home or café?</h2>
+            <p>Browse our full collection or call our sales team directly for wholesale carton orders.</p>
+          </div>
+          <div className="mf-promise-cta-actions">
+            <Link href="/products" className="mf-home-white-pill">
+              Browse Products <ArrowRight size={15} />
+            </Link>
+            <a href="tel:+251980637293" className="mf-home-ghost-pill">
+              <Phone size={14} /> +251 980 637 293
+            </a>
+          </div>
         </div>
       </div>
     </section>
   );
 }
-export function BusinessBanner(){return <section className="section-sm"><div className="wrap"><div className="business-banner"><div className="business-copy"><h2>Better flavors for your business.</h2><p>Milano supplies cafés and restaurants in Addis Ababa and across Ethiopia.</p><Link href="/contact" className="btn btn-gold">Business inquiries <ArrowRight size={15}/></Link></div><div className="business-image"><Image src="/images/milanoshowcase.png" alt="Milano Foods syrups and dessert products" fill sizes="(max-width: 860px) 100vw, 50vw"/></div></div></div></section>}

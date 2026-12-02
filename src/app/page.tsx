@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AboutPreview, BusinessBanner, CategorySection, FeaturedProducts, RecipeFeature } from "@/components/sections";
+import { CategorySection, CategoryShowcases, MilanoPromiseSection } from "@/components/sections";
 
 type HeroSlide = {
   id: string;
@@ -25,7 +25,7 @@ const heroSlides: HeroSlide[] = [
     id: "mojito-syrup",
     name: "Mojito Syrup",
     lines: ["Bright flavors,", "ready to pour."],
-    text: "Fruit-forward syrup for mocktails, lemonades, and creative drinks.",
+    text: "Fruit-forward syrup for mocktails and creative drinks.",
     cta: "Shop mojito syrup",
     href: "/products?category=mojito-syrups",
     image: "/images/mojitol.png",
@@ -281,7 +281,7 @@ const heroCss = `
   }
   .hc {
     --hc-art-h: min(70svh, 660px);
-    --pad: max(32px, calc((100vw - 1280px) / 2));
+    --pad: max(24px, calc((100vw - 1500px) / 2));
   }
   .hc-slide {
     display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
@@ -296,7 +296,6 @@ const heroCss = `
   .hc-tab { text-align: left; }
 }
 @media (min-width: 1500px) {
-  .hc { --pad: max(48px, calc((100vw - 1400px) / 2)); }
   .hc-title { font-size: clamp(4.5rem, 5vw, 6.8rem); }
   .hc-text { max-width: 34rem; }
 }
@@ -557,15 +556,13 @@ function HeroCarousel() {
 
 export default function HomePage() {
   return (
-    <main>
+    <main className="home-page">
       <HeroCarousel />
 
       <div id="discover">
         <CategorySection />
-        <FeaturedProducts />
-        <RecipeFeature />
-        <AboutPreview />
-        <BusinessBanner />
+        <CategoryShowcases />
+        <MilanoPromiseSection />
       </div>
     </main>
   );

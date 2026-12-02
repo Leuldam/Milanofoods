@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const questions = [
   {
     question: "How do I find the right product?",
-    answer: <>Browse the <Link href="/products">product catalog</Link> or use the <Link href="/product-guide">Product Guide</Link> to compare families and current options. Product pages show available details, packaging, and stock. Milano will confirm pricing when you order.</>,
+    answer: <>Browse the <Link href="/products">product catalog</Link> to compare categories and current options. Product pages show available details and packaging. Milano will confirm final arrangements when you order.</>,
   },
   {
     question: "How do I place an order?",
@@ -44,7 +44,7 @@ const questions = [
   },
   {
     question: "How can I ask about business orders?",
-    answer: <>Visit <Link href="/for-businesses">Milano for Businesses</Link> or contact our team to discuss current products and order arrangements.</>,
+    answer: <>Contact our team through the <Link href="/contact">Contact page</Link> to discuss wholesale orders and business arrangements.</>,
   },
 ];
 

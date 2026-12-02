@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Milano Foods in Addis Ababa",
-  description: "Contact Milano Foods in Addis Ababa by phone, WhatsApp, or email for product, order, delivery, and business inquiries.",
+  title: "Contact Us",
+  description:
+    "Contact Milano Foods in Addis Ababa by phone, WhatsApp, or email for product, retail, wholesale, and café supply inquiries.",
   alternates: { canonical: "/contact" },
   openGraph: {
-    title: "Contact Milano Foods",
+    title: "Contact Us | Milano Foods",
     description: "Reach Milano Foods by phone, WhatsApp, or email for product and order inquiries.",
     url: "/contact",
   },

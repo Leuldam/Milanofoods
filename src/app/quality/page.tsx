@@ -68,7 +68,7 @@ export default function QualityPage() {
           </div>
 
           <div className="quality-links">
-            <Link href="/product-guide">Compare product families <ArrowRight size={15} /></Link>
+            <Link href="/products">Explore all products <ArrowRight size={15} /></Link>
             <Link href="/faq">Read ordering FAQs <ArrowRight size={15} /></Link>
           </div>
         </div>
