@@ -5,14 +5,6 @@ import { isSecureOrderNumber } from "@/lib/order-number";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const reviewableStatuses = [
-  "CONFIRMED",
-  "PREPARING",
-  "READY_FOR_PICKUP",
-  "OUT_FOR_DELIVERY",
-  "COMPLETED",
-] as const;
-
 export async function POST(request: NextRequest) {
   try {
     const body: unknown = await request.json();
@@ -41,7 +33,6 @@ export async function POST(request: NextRequest) {
         id: true,
         customerPhone: true,
         status: true,
-        stockDeductedAt: true,
         items: {
           where: { productId: { not: null } },
           select: {
@@ -57,9 +48,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Order details could not be verified." }, { status: 404 });
     }
 
-    const canReview =
-      Boolean(order.stockDeductedAt) &&
-      reviewableStatuses.includes(order.status as (typeof reviewableStatuses)[number]);
+    // Orders are no longer manually confirmed, so any placed order can be reviewed.
+    const canReview = order.status !== "CANCELLED";
     const submittedProductIds = order.reviews.map((review) => review.productId);
     const products = canReview
       ? order.items
@@ -83,9 +73,7 @@ export async function POST(request: NextRequest) {
         ? products.length
           ? ""
           : "A review has already been submitted for every product in this order."
-        : order.status === "CANCELLED"
-          ? "Only confirmed purchases can be reviewed."
-          : "The review form will be available after your order is confirmed.",
+        : "Cancelled orders cannot be reviewed.",
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Review eligibility check failed:", error);

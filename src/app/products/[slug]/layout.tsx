@@ -39,7 +39,7 @@ export async function generateMetadata({
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
-    ) || "/images/milanoshowcase.png";
+    ) || "/images/banner.png";
 
   return {
     title: `${product.name} | ${product.category.name}`,
@@ -66,7 +66,7 @@ export default async function ProductLayout({
   const product = await getPublicProduct(slug);
   if (!product) notFound();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoods.vercel.app";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com";
   const image =
     getProductImageUrl(
       product.imageUrl,
@@ -76,7 +76,7 @@ export default async function ProductLayout({
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
-    ) || "/images/milanoshowcase.png";
+    ) || "/images/banner.png";
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",

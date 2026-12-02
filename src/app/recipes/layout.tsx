@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Drink & Dessert Recipes",
-  description: "Explore easy Milano drink and dessert recipes, including fruit mojitos and creamy milkshakes, with ingredients and step-by-step directions.",
+  title: "Recipes",
+  description:
+    "Explore Milano drink and dessert recipes with ingredients and preparation steps.",
   alternates: { canonical: "/recipes" },
   openGraph: {
-    title: "Milano Foods Recipes",
-    description: "Find easy drink and dessert recipes with ingredients and preparation steps.",
+    title: "Recipes | Milano Foods",
+    description:
+      "Explore Milano drink and dessert recipes with simple ingredients and preparation steps.",
     url: "/recipes",
   },
 };

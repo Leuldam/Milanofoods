@@ -207,7 +207,7 @@ export default function BusinessOrderBuilder() {
                       <p>{[product.variantType, product.size].filter(Boolean).join(" · ")}</p>
                     </div>
                     <div className="business-order-card-stock">
-                      <span>{product.availableStock} units available</span>
+                      <span>In stock</span>
                       <span>{cartonOption?.label || "Carton of 12"} · 12 units</span>
                     </div>
                     <label className="business-order-quantity">

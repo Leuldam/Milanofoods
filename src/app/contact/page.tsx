@@ -50,7 +50,7 @@ export default function ContactPage() {
 
   return (
     <main>
-      <section className="page-hero">
+      <section className="page-hero contact-page-hero">
         <div className="wrap">
           <div className="breadcrumb">Home / Contact</div>
           <span className="eyebrow">We&apos;re here to help</span>
@@ -61,31 +61,31 @@ export default function ContactPage() {
 
       <section className="section">
         <div className="wrap contact-grid">
-          <div>
+          <div className="contact-intro">
             <span className="eyebrow">Get in touch</span>
-            <h2 style={{ fontSize: 40 }}>We&apos;d love to hear from you.</h2>
-            <p style={{ color: "var(--muted)", lineHeight: 1.8, fontSize: 13 }}>
+            <h2>We&apos;d love to hear from you.</h2>
+            <p>
               Reach out to us directly via phone, WhatsApp, email, or by filling out the inquiry form below.
             </p>
             <div className="contact-method">
-              <strong><Phone size={15} style={{ display: "inline", marginRight: 8 }} />Telephone</strong>
+              <strong><Phone className="contact-method-icon" size={15} />Telephone</strong>
               <span><a href="tel:+251980637293">+251 980 637 293</a> &nbsp;·&nbsp; <a href="tel:+251933330065">+251 933 330 065</a></span>
             </div>
             <div className="contact-method">
-              <strong><Mail size={15} style={{ display: "inline", marginRight: 8 }} />Email</strong>
+              <strong><Mail className="contact-method-icon" size={15} />Email</strong>
               <span><a href="mailto:milanofoodprocessing@gmail.com">milanofoodprocessing@gmail.com</a></span>
             </div>
             <div className="contact-method">
-              <strong><MessageCircle size={15} style={{ display: "inline", marginRight: 8 }} />WhatsApp</strong>
+              <strong><MessageCircle className="contact-method-icon" size={15} />WhatsApp</strong>
               <span><a href="https://wa.me/251980637293" target="_blank" rel="noopener noreferrer">+251 980 637 293</a></span>
             </div>
             <div className="contact-method">
-              <strong><MapPin size={15} style={{ display: "inline", marginRight: 8 }} />Location</strong>
+              <strong><MapPin className="contact-method-icon" size={15} />Location</strong>
               <span>Addis Ababa, Ethiopia</span>
             </div>
           </div>
 
-          <div className="form-card">
+          <div className="form-card contact-form-card">
             <h2>Send an inquiry</h2>
             {sent ? (
               <div className="empty-state">

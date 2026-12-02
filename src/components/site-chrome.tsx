@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShoppingBag, Menu, X, Phone, Mail, MapPin, MessageCircle } from "lucide-react";
+import { ShoppingBag, X, Phone, Mail, MapPin, MessageCircle, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { LanguageSelector } from "./language-selector";
+import { LanguageSelector, MobileLanguagePills } from "./language-selector";
 import { useStore } from "./store-provider";
 
 export function SiteHeader() {
@@ -15,6 +15,8 @@ export function SiteHeader() {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 40);
@@ -28,7 +30,8 @@ export function SiteHeader() {
 
     function handlePointerDown(event: MouseEvent) {
       const target = event.target as Node | null;
-      if (!target || !headerRef.current || headerRef.current.contains(target)) return;
+      if (!target) return;
+      if (headerRef.current?.contains(target) || mobileMenuRef.current?.contains(target)) return;
       setOpen(false);
       setPhoneOpen(false);
     }
@@ -37,20 +40,62 @@ export function SiteHeader() {
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [open, phoneOpen]);
 
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/miniapp")) return null;
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleMenuKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+      const focusable = mobileMenuRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleMenuKeyDown);
+    mobileMenuRef.current
+      ?.querySelector<HTMLElement>(".mobile-nav-link")
+      ?.focus({ preventScroll: true });
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleMenuKeyDown);
+    };
+  }, [open]);
 
   const links = [
     ["Home", "/"],
     ["Products", "/products"],
-    ["Product Guide", "/product-guide"],
     ["Recipes", "/recipes"],
-    ["For Businesses", "/for-businesses"],
     ["About Us", "/about"],
     ["Contact", "/contact"],
   ];
   const isHome = pathname === "/";
+  const closeMenu = () => {
+    setOpen(false);
+    menuButtonRef.current?.focus({ preventScroll: true });
+  };
 
   return (
+    <>
     <header
       className={`site-header${isHome ? " site-header-home" : ""}${scrolled ? " is-scrolled" : ""}`}
       ref={headerRef}
@@ -61,7 +106,11 @@ export function SiteHeader() {
         </Link>
         <nav className="nav">
           {links.map(([label, href]) => (
-            <Link key={href} href={href}>
+            <Link
+              key={href}
+              href={href}
+              aria-current={pathname === href ? "page" : undefined}
+            >
               {label}
             </Link>
           ))}
@@ -92,45 +141,66 @@ export function SiteHeader() {
             Shop Now
           </Link>
           <button
+            type="button"
             className="icon-button mobile-menu"
+            ref={menuButtonRef}
             onClick={() => setOpen(!open)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-site-navigation"
           >
-            {open ? <X /> : <Menu />}
+            {open ? (
+              <X />
+            ) : (
+              <span className="mobile-menu-lines" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            )}
           </button>
         </div>
       </div>
-      {open && (
-        <nav className="mobile-nav" id="mobile-site-navigation" aria-label="Mobile navigation">
-          {links.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setOpen(false)}
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link
-            href="/cart"
-            onClick={() => setOpen(false)}
-            aria-current={pathname === "/cart" ? "page" : undefined}
-          >
-            Shopping Cart ({count})
-          </Link>
-        </nav>
-      )}
     </header>
+      {open && (
+        <div className="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="Milano Foods navigation">
+          <div className="mobile-menu-panel" ref={mobileMenuRef}>
+            <nav className="mobile-nav" id="mobile-site-navigation" aria-label="Main navigation">
+              {links.map(([label, href]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="mobile-nav-link"
+                  onClick={closeMenu}
+                  aria-current={pathname === href ? "page" : undefined}
+                >
+                  <span>{label}</span>
+                  <ArrowUpRight size={18} aria-hidden="true" />
+                </Link>
+              ))}
+              <Link
+                href="/cart"
+                className="mobile-nav-link mobile-nav-cart"
+                onClick={closeMenu}
+                aria-current={pathname === "/cart" ? "page" : undefined}
+              >
+                <span className="mobile-nav-cart-label">
+                  <ShoppingBag size={17} aria-hidden="true" />
+                  Shopping Cart
+                </span>
+                <span className="mobile-nav-cart-count">{count}</span>
+              </Link>
+            </nav>
+            <div className="mobile-nav-footer">
+              <MobileLanguagePills />
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
 export function SiteWhatsApp() {
-  const pathname = usePathname();
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/miniapp")) return null;
-
   return (
     <a
       className="whatsapp-float"
@@ -150,7 +220,6 @@ export function SiteFooter() {
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
 
   useEffect(() => {
-    if (pathname?.startsWith("/admin") || pathname?.startsWith("/miniapp")) return;
     let active = true;
     async function loadCategories() {
       try {
@@ -168,7 +237,6 @@ export function SiteFooter() {
     };
   }, [pathname]);
 
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/miniapp")) return null;
 
   return (
     <footer className="footer">
@@ -181,11 +249,8 @@ export function SiteFooter() {
               <Image src="/images/milanologo.png" alt="Milano Foods" width={136} height={42} className="brand-logo" />
             </Link>
             <p className="footer-tagline">
-              Premium flavors designed to inspire delicious drinks and desserts for home kitchens, cafés, and food-service professionals across Ethiopia.
+              Quality flavors for drinks and desserts, made in Ethiopia.
             </p>
-            <div className="footer-badge">
-              <span>Made with pride in Ethiopia</span>
-            </div>
           </div>
 
           {/* Explore Links */}
@@ -199,7 +264,6 @@ export function SiteFooter() {
                 </Link>
               ))}
               <Link href="/recipes">Recipes & Ideas</Link>
-              <Link href="/product-guide">Product Guide</Link>
               <Link href="/customer-stories">Milano in Everyday Kitchens</Link>
             </div>
           </div>
@@ -209,7 +273,6 @@ export function SiteFooter() {
             <h4>Company</h4>
             <div className="footer-links">
               <Link href="/about">About Milano</Link>
-              <Link href="/for-businesses">For Businesses</Link>
               <Link href="/quality">Product Information</Link>
               <Link href="/faq">Frequently Asked Questions</Link>
               <Link href="/delivery">Delivery Information</Link>
@@ -253,6 +316,56 @@ export function SiteFooter() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="footer-mobile">
+          <div className="footer-mobile-brand">
+            <Link href="/" className="brand" aria-label="Milano Foods home">
+              <Image src="/images/milanologo.png" alt="Milano Foods" width={136} height={42} className="brand-logo" />
+            </Link>
+            <p>Quality flavors for drinks and desserts, made in Ethiopia.</p>
+          </div>
+
+          <nav className="footer-mobile-primary" aria-label="Footer quick links">
+            <Link href="/products">Products</Link>
+            <Link href="/recipes">Recipes</Link>
+            <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
+          </nav>
+
+          <details className="footer-mobile-more">
+            <summary>More links</summary>
+            <div className="footer-mobile-more-grid">
+              <div>
+                <h4>Explore</h4>
+                <div className="footer-links">
+                  {categories.map((category) => (
+                    <Link key={category.id} href={`/products?category=${encodeURIComponent(category.name)}`}>
+                      {category.name}
+                    </Link>
+                  ))}
+                  <Link href="/customer-stories">Milano in Everyday Kitchens</Link>
+                </div>
+              </div>
+              <div>
+                <h4>Company</h4>
+                <div className="footer-links">
+                  <Link href="/quality">Product Information</Link>
+                  <Link href="/faq">Frequently Asked Questions</Link>
+                  <Link href="/delivery">Delivery Information</Link>
+                  <Link href="/pickup">Pickup Locations</Link>
+                  <Link href="/cart">Shopping Cart</Link>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <address className="footer-mobile-contact">
+            <a href="tel:+251980637293">+251 980 637 293</a>
+            <a href="tel:+251933330065">+251 933 330 065</a>
+            <a href="mailto:milanofoodprocessing@gmail.com">Email us</a>
+            <span>Addis Ababa, Ethiopia</span>
+          </address>
         </div>
 
         {/* Footer Bottom Bar */}

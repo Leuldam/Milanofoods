@@ -1,0 +1,1001 @@
+.milano-about {
+  --about-forest: #073d2e;
+  --about-forest-dark: #03291f;
+  --about-forest-light: #0d5c46;
+  --about-surface: #f8faf9;
+  --about-line: #e2ebe5;
+  --about-accent: #168b4b;
+  --about-accent-on-dark: #6ee7b7;
+  --about-ink: #073d2e;
+  --about-strong: #111827;
+  --about-muted: #52635c;
+  color: var(--about-strong);
+  background: #ffffff;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+}
+
+.milano-about * {
+  box-sizing: border-box;
+}
+
+.milano-about .container {
+  width: min(1180px, calc(100% - 64px));
+  margin: 0 auto;
+}
+
+@media (min-width: 1200px) {
+  .milano-about .container {
+    width: min(1400px, calc(100% - 96px));
+  }
+}
+
+.milano-about .section-space {
+  padding: clamp(48px, 6vw, 88px) 0;
+}
+
+.milano-about h1,
+.milano-about h2,
+.milano-about h3 {
+  margin-top: 0;
+  font-family: var(--font-display);
+  color: var(--about-ink);
+}
+
+.milano-about p {
+  margin-top: 0;
+}
+
+.milano-about h1 em,
+.milano-about h2 em,
+.milano-about h3 em {
+  color: var(--about-accent);
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.milano-about .kicker,
+.milano-about .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--about-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.milano-about .kicker-line {
+  width: 26px;
+  height: 1.5px;
+  background: var(--about-accent);
+}
+
+/* ─── Typographic Hero ─── */
+.milano-about .hero {
+  min-height: auto;
+  display: flex;
+  align-items: center;
+  padding: clamp(44px, 6vh, 72px) 0;
+  background: #ffffff;
+}
+
+.milano-about .hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.milano-about .breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--about-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  margin-bottom: clamp(16px, 2.4vw, 26px);
+}
+
+.milano-about .breadcrumb a {
+  color: var(--about-forest);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.milano-about .hero h1 {
+  margin: 8px 0 14px;
+  font-size: clamp(2.4rem, 5.3vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--about-forest);
+  max-width: 820px;
+}
+
+.milano-about .hero-description {
+  max-width: 580px;
+  margin: 0 auto;
+  color: var(--about-muted);
+  font-size: clamp(15px, 1.4vw, 17px);
+  line-height: 1.75;
+}
+
+.milano-about .hero-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.milano-about .button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.milano-about .button:hover {
+  transform: translateY(-2px);
+}
+
+.milano-about .button-dark {
+  color: #ffffff;
+  background: var(--about-forest);
+  box-shadow: 0 6px 18px rgba(7, 61, 46, 0.18);
+}
+
+.milano-about .button-dark:hover {
+  background: var(--about-forest-dark);
+  box-shadow: 0 10px 24px rgba(3, 41, 31, 0.24);
+}
+
+.milano-about .button-outline-brand {
+  color: var(--about-forest);
+  background: #ffffff;
+  border-color: var(--about-forest);
+}
+
+.milano-about .button-outline-brand:hover {
+  background: var(--about-forest);
+  color: #ffffff;
+}
+
+.milano-about .button-light {
+  margin-top: 22px;
+  color: var(--about-forest-dark);
+  background: #ffffff;
+}
+
+.milano-about .button-light:hover {
+  color: var(--about-forest-dark);
+  background: #e6f4ec;
+}
+
+.milano-about .text-link,
+.milano-about .underlined-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--about-forest);
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 0;
+  padding-bottom: 0;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.milano-about .underlined-link {
+  margin-top: 18px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--about-forest);
+}
+
+.milano-about .underlined-link:hover {
+  color: var(--about-forest-light);
+  gap: 11px;
+}
+
+.milano-about .hero-pills {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.milano-about .hero-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--about-surface);
+  border: 1px solid var(--about-line);
+  color: var(--about-forest);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.milano-about .hero-pill svg {
+  color: var(--about-accent);
+}
+
+/* ─── 5-Category Range Strip ─── */
+.milano-about .range-strip {
+  border-top: 1px solid var(--about-line);
+  border-bottom: 1px solid var(--about-line);
+  background: #ffffff;
+}
+
+.milano-about .range-grid {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  min-height: 96px;
+}
+
+.milano-about .range-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 18px 18px 18px 0;
+}
+
+.milano-about .range-intro span {
+  color: var(--about-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.milano-about .range-intro strong {
+  margin-top: 5px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  color: var(--about-forest);
+}
+
+.milano-about .range-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 14px;
+  border-left: 1px solid var(--about-line);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--about-forest);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.milano-about .range-item:hover {
+  background: var(--about-surface);
+}
+
+.milano-about .range-number {
+  color: var(--about-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.milano-about .range-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.milano-about .range-arrow {
+  color: var(--about-forest);
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.milano-about .range-item:hover .range-arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+/* ─── Text-only Story ─── */
+.milano-about .proof-points {
+  padding: clamp(22px, 3vw, 34px) 0;
+  background: var(--about-forest);
+  color: #ffffff;
+}
+
+.milano-about .proof-points-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.milano-about .proof-point {
+  padding: 10px clamp(12px, 2vw, 24px);
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.milano-about .proof-point:first-child {
+  border-left: 0;
+}
+
+.milano-about .proof-point-value {
+  display: block;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.4vw, 28px);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.milano-about .proof-point p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.milano-about .story {
+  background: #ffffff;
+}
+
+.milano-about .story-copy {
+  max-width: 880px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+@media (min-width: 1200px) {
+  .milano-about .story.section-space {
+    padding: clamp(40px, 4vw, 64px) 0;
+  }
+
+  .milano-about .story-copy {
+    max-width: 1080px;
+  }
+}
+
+.milano-about .story-copy .eyebrow {
+  justify-content: center;
+}
+
+.milano-about .story-copy h2,
+.milano-about .section-heading h2,
+.milano-about .reach-copy h2 {
+  margin: 16px 0 20px;
+  font-size: clamp(30px, 3.8vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.milano-about .story-copy h2 {
+  margin: 16px auto 24px;
+  max-width: 820px;
+  font-size: clamp(34px, 5vw, 58px);
+  line-height: 1.08;
+}
+
+.milano-about .story-copy h2 em {
+  display: inline-block;
+}
+
+.milano-about .story-copy p,
+.milano-about .reach-copy p {
+  color: var(--about-muted);
+  font-size: 15.5px;
+  line-height: 1.75;
+}
+
+.milano-about .story-copy p {
+  max-width: 760px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 1200px) {
+  .milano-about .story-copy h2 {
+    max-width: 1000px;
+  }
+
+  .milano-about .story-copy p {
+    max-width: 900px;
+  }
+}
+
+.milano-about .story-copy p + p {
+  margin-top: 14px;
+}
+
+.milano-about .story-copy .underlined-link {
+  justify-content: center;
+}
+
+/* ─── Values Section ─── */
+.milano-about .values,
+.milano-about .team {
+  background: var(--about-surface);
+}
+
+.milano-about .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+
+.milano-about .section-heading h2 {
+  margin-bottom: 0;
+}
+
+.milano-about .section-heading > p {
+  max-width: 360px;
+  margin-bottom: 4px;
+  color: var(--about-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.milano-about .values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.milano-about .value-card {
+  padding: 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--about-line);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.milano-about .value-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--about-forest);
+  box-shadow: 0 12px 28px rgba(7, 61, 46, 0.08);
+}
+
+.milano-about .value-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.milano-about .value-number {
+  color: var(--about-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.milano-about .value-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--about-surface);
+  color: var(--about-forest);
+  display: grid;
+  place-items: center;
+}
+
+.milano-about .value-card h3 {
+  margin: 22px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.milano-about .value-card p,
+.milano-about .audience-card p {
+  margin-bottom: 0;
+  color: var(--about-muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* ─── Audience Section ─── */
+.milano-about .audience {
+  background: #ffffff;
+}
+
+.milano-about .audience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.milano-about .audience-card {
+  position: relative;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid var(--about-line);
+  background: #ffffff;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.milano-about .audience-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--about-forest);
+  box-shadow: 0 14px 32px rgba(7, 61, 46, 0.08);
+}
+
+.milano-about .audience-icon,
+.milano-about .role-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--about-forest);
+  background: var(--about-surface);
+  border-radius: 50%;
+}
+
+.milano-about .audience-card h3 {
+  margin: 22px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.milano-about .audience-card p {
+  max-width: 300px;
+}
+
+.milano-about .audience-arrow {
+  position: absolute;
+  right: 24px;
+  top: 26px;
+  color: var(--about-forest);
+}
+
+/* ─── Service Reach Section ─── */
+.milano-about .reach {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--about-forest-dark) 0%, var(--about-forest) 65%, var(--about-forest-light) 100%);
+}
+
+.milano-about .reach-grid {
+  display: grid;
+  grid-template-columns: 1fr 0.85fr;
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+
+.milano-about .reach .eyebrow {
+  color: var(--about-accent-on-dark);
+}
+
+.milano-about .reach-copy h2 {
+  margin-top: 16px;
+  color: #ffffff;
+}
+
+.milano-about .reach-copy h2 em {
+  color: var(--about-accent-on-dark);
+}
+
+.milano-about .reach-copy p {
+  max-width: 480px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.milano-about .reach-panel {
+  padding: 22px 0 22px 28px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.milano-about .reach-panel-label {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--about-accent-on-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.milano-about .reach-panel p {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 650;
+  line-height: 1.6;
+}
+
+/* ─── Upgraded Team Section ─── */
+.milano-about .team-feature {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  background: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--about-line);
+  box-shadow: 0 14px 36px rgba(7, 61, 46, 0.06);
+}
+
+.milano-about .chef-image {
+  position: relative;
+  min-height: 380px;
+  background: var(--about-surface);
+}
+
+.milano-about .cover-image {
+  object-fit: cover;
+}
+
+.milano-about .photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--about-forest);
+}
+
+.milano-about .photo-placeholder span {
+  color: var(--about-muted);
+  font-size: 13px;
+}
+
+.milano-about .photo-label {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: rgba(3, 41, 31, 0.86);
+  backdrop-filter: blur(8px);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.milano-about .team-feature-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(28px, 4vw, 52px);
+}
+
+.milano-about .team-feature-copy h3 {
+  margin: 14px 0 12px;
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 700;
+  color: var(--about-forest);
+}
+
+.milano-about .team-feature-copy p {
+  max-width: 440px;
+  color: var(--about-muted);
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+
+.milano-about .chef-specialties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.milano-about .chef-specialty-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--about-surface);
+  border: 1px solid var(--about-line);
+  color: var(--about-forest);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.milano-about .team-signoff {
+  margin-top: 20px;
+  color: var(--about-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.milano-about .team-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.milano-about .role-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--about-line);
+  border-top: 3px solid var(--about-forest);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.milano-about .role-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(7, 61, 46, 0.09);
+  border-top-color: var(--about-accent);
+}
+
+.milano-about .role-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.milano-about .role-initials {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #ffffff;
+  background: var(--about-forest);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.milano-about .role-card .eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+}
+
+.milano-about .role-card h3 {
+  margin: 0 0 3px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--about-forest);
+}
+
+.milano-about .role-subtitle {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--about-accent);
+  margin-bottom: 10px;
+}
+
+.milano-about .role-bio {
+  margin: 0 0 18px;
+  color: var(--about-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.milano-about .role-footer-link,
+.milano-about .role-footer-tag {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.milano-about .role-footer-link {
+  color: var(--about-forest);
+  text-decoration: none;
+  transition: gap 0.2s ease, color 0.2s ease;
+}
+
+.milano-about .role-footer-link:hover {
+  gap: 10px;
+  color: var(--about-forest-light);
+}
+
+.milano-about .role-footer-tag {
+  color: var(--about-forest);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--about-surface);
+  width: fit-content;
+}
+
+/* ─── Final CTA ─── */
+.milano-about .final-cta {
+  padding: clamp(54px, 7vw, 84px) 0;
+  background: #ffffff;
+}
+
+.milano-about .final-cta-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(28px, 4vw, 48px);
+  border-radius: 24px;
+  background: var(--about-surface);
+  border: 1px solid var(--about-line);
+}
+
+.milano-about .final-cta h2 {
+  margin: 12px 0 8px;
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.milano-about .final-cta p {
+  max-width: 480px;
+  margin: 0;
+  color: var(--about-muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.milano-about .final-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .milano-about .container {
+    width: min(100% - 40px, 760px);
+  }
+  .milano-about .reach-panel {
+    padding: 20px 0 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .milano-about .range-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .milano-about .range-intro {
+    grid-column: 1 / -1;
+    padding: 16px 0 10px;
+    border-bottom: 1px solid var(--about-line);
+  }
+  .milano-about .range-item {
+    border-bottom: 1px solid var(--about-line);
+  }
+  .milano-about .reach-grid,
+  .milano-about .team-feature {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .milano-about .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .milano-about .audience-grid,
+  .milano-about .team-roles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .milano-about .container {
+    width: calc(100% - 32px);
+  }
+  .milano-about .proof-points {
+    padding: 14px 0;
+  }
+  .milano-about .proof-points-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .milano-about .proof-point {
+    padding: 16px 12px;
+  }
+  .milano-about .proof-point:nth-child(odd) {
+    border-left: 0;
+  }
+  .milano-about .proof-point:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  .milano-about .hero {
+    min-height: auto;
+    padding: 22px 0 28px;
+  }
+  .milano-about .story.section-space {
+    padding: 36px 0 48px;
+  }
+  .milano-about .hero h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(2rem, 8.5vw, 2.8rem);
+  }
+  .milano-about .breadcrumb {
+    margin-bottom: 14px;
+  }
+  .milano-about .hero-actions {
+    margin-top: 18px;
+  }
+  .milano-about .hero-actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .milano-about .hero-actions .button {
+    width: 100%;
+  }
+  .milano-about .hero-contact-button {
+    display: none;
+  }
+  .milano-about .hero-pills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .milano-about .hero-pill {
+    justify-content: center;
+    min-width: 0;
+    padding: 8px;
+    font-size: 11px;
+  }
+  .milano-about .hero-pill svg {
+    flex: 0 0 auto;
+  }
+  .milano-about .range-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .milano-about .range-item:nth-child(even) {
+    border-left: 0;
+  }
+  .milano-about .section-heading {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .milano-about .section-heading > p {
+    margin-top: 12px;
+  }
+  .milano-about .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .milano-about .value-card {
+    padding: 16px 14px;
+  }
+  .milano-about .audience-grid,
+  .milano-about .team-roles {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .milano-about .chef-image {
+    min-height: 290px;
+  }
+  .milano-about .final-cta-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .milano-about .final-cta-actions .button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milano-about .button,
+  .milano-about .value-card,
+  .milano-about .audience-card,
+  .milano-about .role-card {
+    transition: none;
+  }
+  .milano-about .button:hover,
+  .milano-about .value-card:hover,
+  .milano-about .audience-card:hover,
+  .milano-about .role-card:hover {
+    transform: none;
+  }
+}

@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
     }
     if (!isSecureOrderNumber(orderNumber)) {
       return NextResponse.json(
-        { error: "Enter the secure order number from your confirmed order." },
+        { error: "Enter the secure order number from your order." },
         { status: 400 },
       );
     }
@@ -86,7 +86,6 @@ export async function POST(request: NextRequest) {
         customerName: true,
         customerPhone: true,
         status: true,
-        stockDeductedAt: true,
         items: { select: { productId: true } },
       },
     });
@@ -94,11 +93,10 @@ export async function POST(request: NextRequest) {
     if (
       !order ||
       order.customerPhone.replace(/\D/g, "") !== phone ||
-      !order.stockDeductedAt ||
-      !["CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED"].includes(order.status)
+      order.status === "CANCELLED"
     ) {
       return NextResponse.json(
-        { error: "We couldn't verify a confirmed purchase with those details." },
+        { error: "We couldn't verify a purchase with those details." },
         { status: 400 },
       );
     }

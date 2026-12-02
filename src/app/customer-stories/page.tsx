@@ -50,7 +50,7 @@ export default function CustomerStoriesPage() {
           <h1>One range. Lots of ways to enjoy it.</h1>
           <p>From café menus to home kitchens, discover where Milano drink and dessert products could fit. These are product-use ideas—not customer testimonials.</p>
           <div className="info-page-actions">
-            <Link href="/product-guide" className="btn">Explore the product guide <ArrowRight size={16} /></Link>
+            <Link href="/products" className="btn">Explore all products <ArrowRight size={16} /></Link>
             <Link href="/recipes" className="info-text-link">Get recipe ideas <ArrowRight size={15} /></Link>
           </div>
         </div>

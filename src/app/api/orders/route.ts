@@ -1,19 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@/generated/prisma/client";
 import { createOrderNumber } from "@/lib/order-number";
-import { releaseExpiredReservations } from "@/lib/stock-reservations";
 import {
   calculatePackageTotalCents,
   calculateUnitPriceCents,
   decimalToCents,
 } from "@/lib/product-pricing";
-import { sendNewOrderPushNotification } from "@/lib/web-push-notifications";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const RESERVATION_MINUTES = 15;
 const MAX_PAYMENT_PROOF_BYTES = 5 * 1024 * 1024;
 
 function clean(value: unknown, max = 500): string {
@@ -114,7 +110,8 @@ export async function POST(req: NextRequest) {
     const phone = clean((body.customer as Record<string, unknown> | undefined)?.phone, 60);
     const email = clean((body.customer as Record<string, unknown> | undefined)?.email, 180);
     const company = clean((body.customer as Record<string, unknown> | undefined)?.company, 160);
-    const method = (body.fulfillment as Record<string, unknown> | undefined)?.method;
+    const rawMethod = (body.fulfillment as Record<string, unknown> | undefined)?.method;
+    const method = rawMethod === "pickup" ? "pickup" : "delivery";
     const selectedPaymentCode = clean(body.payment, 40);
     const fulfillment = (body.fulfillment as Record<string, unknown> | undefined) || {};
     const items = body.items;
@@ -149,13 +146,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (typeof method !== "string" || !["delivery", "pickup"].includes(method)) {
-      return NextResponse.json(
-        { error: "Choose delivery or pickup." },
-        { status: 400 }
-      );
-    }
-
     if (items.length > 50) {
       return NextResponse.json(
         { error: "Too many different products in one order." },
@@ -168,34 +158,13 @@ export async function POST(req: NextRequest) {
     const pickupLocation = clean(fulfillment.pickupLocation, 250);
     const notes = clean(fulfillment.notes, 500);
 
-    if (method === "delivery" && (!city || !deliveryAddress)) {
-      return NextResponse.json(
-        { error: "Please provide your delivery city and address." },
-        { status: 400 }
-      );
-    }
-
-    if (method === "pickup" && !pickupLocation) {
-      return NextResponse.json(
-        { error: "Please provide a preferred pickup location." },
-        { status: 400 }
-      );
-    }
-
     const orderNumber = createOrderNumber();
 
-    const now = new Date();
-    const reservationExpiresAt = new Date(
-      now.getTime() + RESERVATION_MINUTES * 60 * 1000
-    );
-
     const result = await prisma.$transaction(async (tx) => {
-      // Release reservations belonging to expired pending orders.
-      await releaseExpiredReservations(tx, now);
-
       const normalized: NormalizedItem[] = [];
 
-      // Resolve every product from the database and reserve its stock.
+      // Resolve every product from the database. Products are always available,
+      // so there is no stock check or reservation.
       for (const line of items) {
         const productKey = clean(line?.id, 150);
         const packageQuantity = Number(line?.qty);
@@ -210,26 +179,13 @@ export async function POST(req: NextRequest) {
           throw new Error("INVALID_CART");
         }
 
-        const product = await tx.product.findFirst({
+        const currentProduct = await tx.product.findFirst({
           where: {
             OR: [
               { id: productKey },
               { slug: productKey },
             ],
           },
-        });
-
-        if (!product) {
-          throw new Error("PRODUCT_UNAVAILABLE");
-        }
-
-        // Lock the product row so simultaneous orders cannot oversell it.
-        await tx.$queryRaw(
-          Prisma.sql`SELECT "id" FROM "Product" WHERE "id" = ${product.id} FOR UPDATE`
-        );
-
-        const currentProduct = await tx.product.findUnique({
-          where: { id: product.id },
           include: {
             category: { select: { isActive: true } },
             packagingOptions: {
@@ -261,25 +217,6 @@ export async function POST(req: NextRequest) {
         if (quantity < currentProduct.minimumOrderQuantity) {
           throw new Error("MINIMUM_ORDER_QUANTITY");
         }
-
-        const availableStock =
-          currentProduct.stock - currentProduct.reservedStock;
-
-        if (availableStock < quantity) {
-          throw new Error(
-            `INSUFFICIENT_STOCK:${currentProduct.name}:${Math.max(
-              0,
-              availableStock
-            )}`
-          );
-        }
-
-        await tx.product.update({
-          where: { id: currentProduct.id },
-          data: {
-            reservedStock: { increment: quantity },
-          },
-        });
 
         let listUnitPriceCents: number;
         let unitPriceCents: number;
@@ -374,7 +311,6 @@ export async function POST(req: NextRequest) {
           subtotal: money(subtotalCents),
           deliveryFee: "0.00",
           total: money(subtotalCents),
-          reservationExpiresAt,
           statusHistory: {
             create: {
               status: "PENDING",
@@ -438,19 +374,19 @@ export async function POST(req: NextRequest) {
         `Fulfillment: ${method.toUpperCase()}`,
         `Location: ${
           method === "delivery"
-            ? `${city} — ${deliveryAddress}`
-            : pickupLocation
+            ? (city || deliveryAddress ? [city, deliveryAddress].filter(Boolean).join(" — ") : "To be arranged by phone")
+            : (pickupLocation || "To be arranged by phone")
         }`,
         `Payment: ${payment}`,
-        paymentProof ? "Payment screenshot: attached for admin review." : "",
+        paymentProof ? "Payment screenshot: attached below." : "",
         "",
         "ITEMS",
         ...result.normalized.map(
           (item) =>
               `• ${item.name} [${item.sku}]${item.size ? ` · ${item.size}` : ""}${item.flavor ? ` · ${item.flavor}` : ""} — ${item.packageQuantity} × ${item.packagingLabel} (${item.quantity} individual units)`
         ),
-        "Status: PENDING CONFIRMATION",
-        `Stock reserved for ${RESERVATION_MINUTES} minutes.`,
+        "",
+        `Total: ETB ${(result.subtotal).toLocaleString("en-ET")}`,
         `Notes: ${notes || "None"}`,
       ]
         .filter(Boolean)
@@ -465,20 +401,6 @@ export async function POST(req: NextRequest) {
             body: JSON.stringify({
               chat_id: chatId,
               text: textMessage,
-              reply_markup: {
-                inline_keyboard: [
-                  [
-                    {
-                      text: "✅ Confirm order",
-                      callback_data: `confirm:${orderNumber}`,
-                    },
-                    {
-                      text: "❌ Reject order",
-                      callback_data: `reject:${orderNumber}`,
-                    },
-                  ],
-                ],
-              },
             }),
             signal: AbortSignal.timeout(8000),
           }
@@ -488,17 +410,27 @@ export async function POST(req: NextRequest) {
 
         if (!response.ok) {
           console.error("Telegram notification failed:", response.status);
+        } else if (paymentProof) {
+          // Forward the payment screenshot so the team can see it in the chat.
+          const form = new FormData();
+          form.append("chat_id", chatId);
+          form.append("caption", `Payment screenshot — order ${orderNumber}`);
+          form.append(
+            "photo",
+            new Blob([Uint8Array.from(paymentProof.data)], { type: paymentProof.mimeType }),
+            `payment-${orderNumber}.${paymentProof.mimeType === "image/png" ? "png" : paymentProof.mimeType === "image/webp" ? "webp" : "jpg"}`,
+          );
+          const photoResponse = await fetch(
+            `https://api.telegram.org/bot${token}/sendPhoto`,
+            { method: "POST", body: form, signal: AbortSignal.timeout(15000) },
+          );
+          if (!photoResponse.ok) {
+            console.error("Telegram payment screenshot failed:", photoResponse.status);
+          }
         }
       } catch (error) {
         console.error("Telegram notification could not be delivered:", error);
       }
-    }
-
-    let pushSent = 0;
-    try {
-      pushSent = await sendNewOrderPushNotification({ orderNumber });
-    } catch (error) {
-      console.error("Web Push order notification could not be delivered:", error);
     }
 
     return NextResponse.json(
@@ -519,11 +451,9 @@ export async function POST(req: NextRequest) {
           quantity: item.quantity,
         })),
         telegramSent,
-        pushSent,
         status: "PENDING",
-        reservationExpiresAt: reservationExpiresAt.toISOString(),
         message:
-          "Order received. Milano Foods will contact you to confirm the details.",
+          "Order received. Milano Foods will contact you shortly.",
       },
       { status: 201 }
     );
@@ -557,17 +487,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           { error: "One or more products do not meet their minimum order quantity." },
           { status: 400 },
-        );
-      }
-
-      if (error.message.startsWith("INSUFFICIENT_STOCK:")) {
-        const [, productName, available] = error.message.split(":");
-
-        return NextResponse.json(
-          {
-            error: `Not enough stock for ${productName}. Available quantity: ${available}.`,
-          },
-          { status: 409 }
         );
       }
 

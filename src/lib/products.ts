@@ -52,36 +52,60 @@ export const categories = [
 ];
 export const recipes = [
  {
-  slug:"strawberry-mojito",
-  title:"Strawberry Mojito",
-  category:"Mojito & Fruit Drinks",
+  slug:"ice-cream-bowl",
+  title:"Classic Ice Cream Scoop & Soft Serve",
+  category:"Ice Cream Powder",
   time:"5 min",
-  serves:"1 glass",
-  image:"https://images.unsplash.com/photo-1497534446932-c925b458314e?auto=format&fit=crop&w=1000&q=85",
-  description:"A bright, berry-inspired cooler with Milano strawberry syrup, fresh lime, mint, and sparkling water.",
-  ingredients:["1 cup ice","30 ml Milano strawberry mojito syrup, or to taste","20 ml fresh lime juice","6–8 fresh mint leaves","180 ml chilled sparkling water","Fresh strawberry and lime to garnish"],
-  steps:["Add the mint and lime juice to a tall glass. Press the mint gently to release its aroma without tearing it into small pieces.","Fill the glass with ice, then pour in the Milano strawberry syrup.","Top with sparkling water and stir gently to combine.","Garnish with strawberry and lime. Serve cold."]
- },
- {
-  slug:"tropical-refresh",
-  title:"Tropical Refresh",
-  category:"Mojito & Fruit Drinks",
-  time:"6 min",
-  serves:"2 glasses",
-  image:"https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=1000&q=85",
-  description:"A sunny fruit cooler that brings tropical syrup, citrus, and bubbles together.",
-  ingredients:["60 ml Milano tropical mojito syrup, or to taste","200 ml chilled orange juice","150 ml chilled pineapple juice","150 ml sparkling water","2 cups ice","Orange or pineapple slices to garnish"],
-  steps:["Add the tropical syrup, orange juice, and pineapple juice to a jug.","Stir until evenly mixed, then add the ice.","Pour into two glasses and top each with sparkling water.","Garnish with fresh fruit and serve immediately."]
+  serves:"2 bowls",
+  image:"/images/milanoice.png",
+  description:"Smooth, creamy scoops or soft-serve made with Milano Ice Cream Powder (Fasting & Non-Fasting).",
+  ingredients:["Milano Ice Cream Powder (Mango, Strawberry, Chocolate, or Vanilla)","Chilled water or milk as directed on pack","Fresh fruit or crushed biscuits to top"],
+  steps:["Whisk Milano Ice Cream Powder with chilled liquid according to package ratios until smooth.","Churn in your soft-serve or hard ice cream machine until thick and set.","Scoop into chilled bowls and finish with fresh fruit."]
  },
  {
   slug:"creamy-milkshake",
   title:"Creamy Milano Milkshake",
-  category:"Milkshakes",
-  time:"5 min",
-  serves:"1 tall glass",
-  image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=1000&q=85",
-  description:"A thick, café-style shake made with chilled milk and Milano milkshake powder.",
-  ingredients:["250 ml cold milk","1 serving Milano milkshake powder, measured according to the package directions","1 cup ice, optional","Whipped cream or fruit to garnish, optional"],
-  steps:["Pour the cold milk into a blender.","Add one serving of Milano milkshake powder using the measurement on its package.","Blend until smooth and creamy. Add ice if you prefer a colder, thicker shake.","Pour into a chilled glass, garnish as desired, and serve immediately."]
+  category:"Milkshake Powder",
+  time:"3 min",
+  serves:"1 glass",
+  image:"/images/milanomilk.png",
+  description:"A thick, café-style shake blended with cold milk and Milano Milkshake Powder.",
+  ingredients:["250 ml cold milk","1 serving Milano Milkshake Powder","1 cup ice cubes"],
+  steps:["Pour cold milk into a blender pitcher.","Add one serving of Milano Milkshake Powder and ice.","Blend for 25–30 seconds until velvety and frothy, then pour into a chilled glass."]
+ },
+ {
+  slug:"strawberry-mojito",
+  title:"Strawberry Mint Mojito",
+  category:"Mojito Syrup",
+  time:"4 min",
+  serves:"1 glass",
+  image:"/product/strawberry.png",
+  description:"Refreshing sparkling cooler crafted with Milano Strawberry Mojito Syrup, lime, and fresh mint.",
+  ingredients:["30 ml Milano Strawberry Mojito Syrup","20 ml fresh lime juice","6–8 fresh mint leaves","180 ml chilled sparkling water","1 cup ice cubes"],
+  steps:["Gently press mint leaves and lime juice at the bottom of a tall glass.","Fill with ice cubes and pour in Milano Strawberry Mojito Syrup.","Top with chilled sparkling water, stir gently, and garnish with lime."]
+ },
+ /*
+ {
+  slug:"sparkling-lemonade",
+  title:"Crisp Citrus Lemonade",
+  category:"Lemonade",
+  time:"3 min",
+  serves:"1 glass",
+  image:"/product/lemon.png",
+  description:"Bright, cooling citrus lemonade mixed effortlessly with Milano Lemonade.",
+  ingredients:["30 ml Milano Lemonade","200 ml chilled still or sparkling water","1 cup crushed ice","Fresh lemon slice & mint sprig"],
+  steps:["Fill a tall glass three-quarters full with crushed ice.","Pour in Milano Lemonade and top with chilled water.","Stir briskly and garnish with a lemon slice."]
+ },
+ {
+  slug:"iced-coffee-latte",
+  title:"Iced Coffee Syrup Latte",
+  category:"Coffee Syrup",
+  time:"4 min",
+  serves:"1 glass",
+  image:"/images/mojitol.png",
+  description:"Barista-style iced espresso layered over cold milk and aromatic Milano Coffee Syrup.",
+  ingredients:["20 ml Milano Coffee Syrup","180 ml cold milk","Double shot espresso (or strong coffee)","1 cup ice cubes"],
+  steps:["Pour Milano Coffee Syrup into a tall glass and fill with ice.","Pour cold milk over the ice.","Top slowly with freshly brewed espresso and stir before sipping."]
  }
+ */
 ];
