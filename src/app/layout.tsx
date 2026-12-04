@@ -1,24 +1,28 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { StoreProvider } from "@/components/store-provider";
 import { LocalizationProvider } from "@/components/localization-provider";
 import { SiteHeader, SiteFooter, SiteWhatsApp } from "@/components/site-chrome";
 import { ScrollAnimations } from "@/components/scroll-animations";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+// Fonts are self-hosted (variable latin subsets from Google Fonts) so the
+// build never depends on fetching from fonts.googleapis.com.
+const jakarta = localFont({
+  src: [{ path: "./fonts/plus-jakarta-sans-latin.woff2", weight: "400 800", style: "normal" }],
   variable: "--font-jakarta",
-  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
+  fallback: ["-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-garamond-latin.woff2", weight: "500 700", style: "normal" },
+    { path: "./fonts/cormorant-garamond-latin-italic.woff2", weight: "500 700", style: "italic" },
+  ],
   variable: "--font-cormorant",
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
 const siteUrl = (

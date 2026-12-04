@@ -11,11 +11,31 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/*": [
       "./src/generated/prisma/**/*",
-      "./node_modules/@prisma/**/*",
+      "./node_modules/@prisma/adapter-pg/**/*",
+      "./node_modules/@prisma/driver-adapter-utils/**/*",
+      "./node_modules/@prisma/client-runtime-utils/**/*",
       "./node_modules/pg/**/*",
       "./node_modules/pg-*/*",
       "./node_modules/postgres-*/*",
       "./node_modules/pgpass/**/*",
+    ],
+  },
+
+  // Prisma's CLI, Studio, dev server and engines are build-time tooling only.
+  // Keeping them out of the server function holds it under the 250 MB limit.
+  outputFileTracingExcludes: {
+    "/*": [
+      "./node_modules/@prisma/studio-core/**/*",
+      "./node_modules/@prisma/dev/**/*",
+      "./node_modules/@prisma/engines/**/*",
+      "./node_modules/@prisma/fetch-engine/**/*",
+      "./node_modules/@prisma/streams-local/**/*",
+      "./node_modules/prisma/**/*",
+      "./node_modules/typescript/**/*",
+      "./node_modules/@prisma/client/runtime/*mysql*",
+      "./node_modules/@prisma/client/runtime/*sqlite*",
+      "./node_modules/@prisma/client/runtime/*sqlserver*",
+      "./node_modules/@prisma/client/runtime/*cockroachdb*",
     ],
   },
 
