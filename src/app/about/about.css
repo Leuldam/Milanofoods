@@ -425,6 +425,122 @@
   justify-content: center;
 }
 
+/* ─── Mission & Credentials ─── */
+.milano-about .mission-credentials {
+  background: var(--about-surface);
+}
+
+.milano-about .mission-credentials-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(300px, 0.9fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+}
+
+.milano-about .mission-copy h2 {
+  margin: 16px 0 18px;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.milano-about .mission-copy > p {
+  max-width: 620px;
+  color: var(--about-muted);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.milano-about .mission-goals {
+  display: grid;
+  gap: 16px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milano-about .mission-goals li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--about-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.milano-about .mission-goal-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  color: var(--about-forest);
+  background: #e8f2ec;
+  border-radius: 12px;
+}
+
+.milano-about .mission-goals strong {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--about-forest);
+  font-size: 14px;
+}
+
+.milano-about .credentials-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(24px, 4vw, 40px);
+  border: 1px solid var(--about-line);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(7, 61, 46, 0.07);
+  text-align: center;
+}
+
+.milano-about .credentials-card > .eyebrow {
+  justify-content: center;
+  text-align: center;
+}
+
+.milano-about .aafda-logo {
+  display: block;
+  width: min(148px, 38vw);
+  height: auto;
+  margin: 16px auto 10px;
+  object-fit: contain;
+}
+
+.milano-about .credentials-card h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.milano-about .credentials-card > p {
+  max-width: 330px;
+  margin: 0;
+  color: var(--about-muted);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.milano-about .pioneer-note {
+  width: 100%;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--about-line);
+  text-align: left;
+}
+
+.milano-about .pioneer-note p {
+  margin: 8px 0 0;
+  color: var(--about-forest);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.55;
+}
+
 /* ─── Values Section ─── */
 .milano-about .values,
 .milano-about .team {
@@ -617,6 +733,66 @@
 }
 
 /* ─── Upgraded Team Section ─── */
+.milano-about .team-carousel {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 0 24px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 3%,
+    #000 97%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 3%,
+    #000 97%,
+    transparent 100%
+  );
+}
+
+.milano-about .team-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.milano-about .team-carousel:focus-visible {
+  outline: 2px solid var(--about-accent);
+  outline-offset: 4px;
+}
+
+.milano-about .team-carousel-track {
+  display: flex;
+  width: max-content;
+  animation: milano-team-marquee 58s linear infinite;
+  will-change: transform;
+}
+
+.milano-about .team-carousel-group {
+  display: flex;
+  flex: 0 0 max-content;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 0 9px;
+}
+
+.milano-about .team-carousel:hover .team-carousel-track,
+.milano-about .team-carousel:focus-within .team-carousel-track,
+.milano-about .team-carousel:active .team-carousel-track {
+  animation-play-state: paused;
+}
+
+@keyframes milano-team-marquee {
+  to {
+    transform: translateX(-33.333333%);
+  }
+}
+
 .milano-about .team-feature {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
@@ -625,6 +801,11 @@
   overflow: hidden;
   border: 1px solid var(--about-line);
   box-shadow: 0 14px 36px rgba(7, 61, 46, 0.06);
+}
+
+.milano-about .team-carousel .team-feature {
+  flex: 0 0 clamp(520px, 55vw, 680px);
+  scroll-snap-align: start;
 }
 
 .milano-about .chef-image {
@@ -712,13 +893,6 @@
   font-weight: 600;
 }
 
-.milano-about .team-roles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 20px;
-}
-
 .milano-about .role-card {
   position: relative;
   display: flex;
@@ -729,6 +903,12 @@
   border: 1px solid var(--about-line);
   border-top: 3px solid var(--about-forest);
   transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.milano-about .team-carousel .role-card {
+  flex: 0 0 clamp(280px, 27vw, 340px);
+  min-height: 320px;
+  scroll-snap-align: start;
 }
 
 .milano-about .role-card:hover {
@@ -873,16 +1053,25 @@
   .milano-about .range-item {
     border-bottom: 1px solid var(--about-line);
   }
-  .milano-about .reach-grid,
-  .milano-about .team-feature {
+  .milano-about .reach-grid {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+  .milano-about .mission-credentials-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+    gap: 28px;
+  }
+  .milano-about .team-carousel .team-feature {
+    flex-basis: min(76vw, 600px);
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+  .milano-about .team-carousel .role-card {
+    flex-basis: 300px;
   }
   .milano-about .values-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .milano-about .audience-grid,
-  .milano-about .team-roles {
+  .milano-about .audience-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -933,6 +1122,13 @@
   .milano-about .hero-contact-button {
     display: none;
   }
+  .milano-about .mission-credentials-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .milano-about .credentials-card {
+    padding: 24px 20px;
+  }
   .milano-about .hero-pills {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -968,13 +1164,33 @@
   .milano-about .value-card {
     padding: 16px 14px;
   }
-  .milano-about .audience-grid,
-  .milano-about .team-roles {
+  .milano-about .audience-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
+  .milano-about .team-carousel {
+    padding: 8px 0 20px;
+  }
+  .milano-about .team-carousel-group {
+    gap: 12px;
+    padding: 0 6px;
+  }
+  .milano-about .team-carousel .team-feature {
+    flex-basis: min(84vw, 420px);
+    grid-template-columns: 1fr;
+  }
+  .milano-about .team-carousel .role-card {
+    flex-basis: min(82vw, 320px);
+    min-height: 300px;
+  }
   .milano-about .chef-image {
     min-height: 290px;
+  }
+  .milano-about .team-carousel .chef-image {
+    min-height: 220px;
+  }
+  .milano-about .team-carousel .team-feature-copy {
+    padding: 22px;
   }
   .milano-about .final-cta-inner {
     flex-direction: column;
@@ -986,6 +1202,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .milano-about .team-carousel {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .milano-about .team-carousel-track {
+    animation: none;
+    will-change: auto;
+  }
+  .milano-about .team-carousel-group[aria-hidden="true"] {
+    display: none;
+  }
   .milano-about .button,
   .milano-about .value-card,
   .milano-about .audience-card,

@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  CheckCircle2,
   Phone,
   ShoppingBag,
   User,
@@ -126,9 +125,7 @@ export default function CheckoutPage() {
           orderNumber: result.orderNumber,
           createdAt: result.createdAt,
           cart: cart.map((item) => ({ ...item, price: 0 })),
-          method: "delivery",
           customer,
-          fulfillment: {},
         }),
       );
 
@@ -241,13 +238,20 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              className="mf-cart-checkout-btn"
+              className={`mf-cart-checkout-btn${busy || !productsLoaded ? " mf-shimmer-button is-loading" : ""}`}
               disabled={busy || !productsLoaded}
+              aria-busy={busy || !productsLoaded}
               style={{ marginTop: 22, height: 48 }}
             >
-              {busy ? "Submitting order..." : "Submit Order"}
-              {!busy && <ArrowRight size={16} />}
+              {busy ? "Submitting order..." : !productsLoaded ? "Loading products..." : "Submit Order"}
+              {!busy && productsLoaded && <ArrowRight size={16} />}
             </button>
+            {busy && (
+              <div className="mf-checkout-submit-status" role="status" aria-live="polite">
+                <span className="mf-checkout-submit-progress mf-shimmer" aria-hidden="true" />
+                <span>Sending your order securely…</span>
+              </div>
+            )}
           </form>
 
           {/* Right: Order Summary */}
@@ -286,12 +290,6 @@ export default function CheckoutPage() {
               <div className="mf-cart-summary-row">
                 <span>Total units</span>
                 <strong>{totalUnitsAll} units</strong>
-              </div>
-              <div className="mf-cart-summary-row">
-                <span>Status</span>
-                <span className="mf-cart-status-ok">
-                  <CheckCircle2 size={14} /> Instant Telegram alert
-                </span>
               </div>
             </div>
           </aside>

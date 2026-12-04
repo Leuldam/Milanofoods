@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, Outfit } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/store-provider";
 import { LocalizationProvider } from "@/components/localization-provider";
 import { SiteHeader, SiteFooter, SiteWhatsApp } from "@/components/site-chrome";
 import { ScrollAnimations } from "@/components/scroll-animations";
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
-const outfit = Outfit({
+const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  variable: "--font-cormorant",
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -31,6 +34,15 @@ export const metadata: Metadata = {
     "Milano Food Processing (Milano Foods) in Addis Ababa, Ethiopia — premium mojito syrups, ice cream powders, and milkshake powders for homes, cafés, and food businesses.",
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "en_ET",
@@ -56,17 +68,20 @@ const structuredData = [
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
     name: "Milano Foods",
-    alternateName: "Milano Food Processing",
+    alternateName: ["Milano Food Processing", "Milano Foods Ethiopia"],
     legalName: "Milano Food Processing",
     url: siteUrl,
     logo: {
       "@type": "ImageObject",
-      url: `${siteUrl}/favicon-192.png`,
-      width: 192,
-      height: 192,
+      url: `${siteUrl}/images/milano-brand-badge.png`,
+      width: 512,
+      height: 512,
     },
     image: `${siteUrl}/images/banner.png`,
     description: "Ethiopian food and beverage manufacturer offering mojito syrups, ice cream powders, and milkshake products.",
+    email: "milanofoodprocessing@gmail.com",
+    telephone: "+251980637293",
+    sameAs: ["https://www.tiktok.com/@milanofoodprocessing"],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Addis Ababa",
@@ -142,5 +157,5 @@ const structuredData = [
 ];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${inter.variable} ${outfit.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><head><link rel="preconnect" href="https://api.fontshare.com" /><link href="https://api.fontshare.com/v2/css?f[]=montserrat@100,101,200,201,300,301,400,401,500,501,600,601,700,701,800,801,900,901,1&display=swap" rel="stylesheet" /></head><body><LocalizationProvider><StoreProvider><ScrollAnimations /><SiteHeader />{children}<SiteFooter /><SiteWhatsApp /></StoreProvider></LocalizationProvider>{structuredData.map((schema) => <script key={schema["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />)}</body></html>;
+  return <html lang="en" className={`${jakarta.variable} ${cormorant.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><body><LocalizationProvider><StoreProvider><ScrollAnimations /><SiteHeader />{children}<SiteFooter /><SiteWhatsApp /></StoreProvider></LocalizationProvider>{structuredData.map((schema) => <script key={schema["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />)}</body></html>;
 }

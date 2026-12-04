@@ -236,7 +236,12 @@ export function ProductReviewForm({
                     {success}
                   </p>
                 )}
-                <button className="btn" type="submit" disabled={submitting}>
+                <button
+                  className={`btn${submitting ? " mf-shimmer-button is-loading" : ""}`}
+                  type="submit"
+                  disabled={submitting}
+                  aria-busy={submitting}
+                >
                   {submitting ? "Submitting..." : "Submit review"}
                 </button>
               </form>

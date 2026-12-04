@@ -8,6 +8,9 @@ export type CategorySummary = {
   imageUrl: string | null;
 };
 
+export const ALL_PRODUCTS_DESCRIPTION =
+  "Browse Milano Foods mojito syrups, ice cream powders, and milkshake powders made in Addis Ababa for homes, cafés, and food businesses across Ethiopia.";
+
 export function getCategoryDisplayName(slug: string, fallbackName: string): string {
   switch (slug) {
     case "mojito-syrups":
@@ -22,6 +25,24 @@ export function getCategoryDisplayName(slug: string, fallbackName: string): stri
       return "Coffee Syrup";
     default:
       return fallbackName;
+  }
+}
+
+export function getCategoryDescription(
+  slug: string,
+  dbDescription?: string | null,
+  displayName?: string,
+): string {
+  if (dbDescription?.trim()) return dbDescription.trim();
+  switch (slug) {
+    case "mojito-syrups":
+      return "Refreshing fruit-inspired mojito syrups in 750 ml bottles crafted in Addis Ababa for cafés, restaurants, and home mocktails across Ethiopia.";
+    case "ice-cream-powders":
+      return "Milano Ice Cream Powders in hard and soft styles, with fasting and non-fasting flavor options for ice cream shops, cafés, and home kitchens across Ethiopia.";
+    case "milkshake-powders":
+      return "Creamy Milano Milkshake mixes available in powder and liquid formats for cafés, dessert bars, and home kitchens across Ethiopia.";
+    default:
+      return `Explore Milano Foods ${displayName || "products"} crafted in Addis Ababa for homes, cafés, and food businesses across Ethiopia.`;
   }
 }
 

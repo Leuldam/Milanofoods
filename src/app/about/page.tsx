@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ChefHat,
   Coffee,
+  Factory,
   HeartHandshake,
   PackageCheck,
   Sparkles,
@@ -106,6 +107,97 @@ const chefPhotoAvailable = existsSync(
   join(process.cwd(), "public", "images", "chief.png"),
 );
 
+function TeamProfileCards() {
+  return (
+    <>
+      <article className="team-feature">
+        <div className="chef-image">
+          {chefPhotoAvailable ? (
+            <Image
+              src="/images/chief.png"
+              alt="Chef Sam, Milano Foods product development chef"
+              fill
+              sizes="(max-width: 760px) 100vw, 45vw"
+              className="cover-image"
+            />
+          ) : (
+            <div className="photo-placeholder">
+              <ChefHat size={42} strokeWidth={1.3} />
+              <span>Our kitchen team</span>
+            </div>
+          )}
+          <span className="photo-label">THE MILANO KITCHEN</span>
+        </div>
+        <div className="team-feature-copy">
+          <span className="eyebrow">PRODUCT DEVELOPMENT CHEF</span>
+          <h3>Chef Sam</h3>
+          <p>
+            Our chef leads the creative work behind Milano&apos;s syrup and
+            dessert range—developing flavors, shaping recipes, and exploring
+            ideas for kitchens across Ethiopia.
+          </p>
+          <div className="chef-specialties">
+            {chefSpecialties.map((pill) => (
+              <span className="chef-specialty-pill" key={pill}>
+                {pill}
+              </span>
+            ))}
+          </div>
+          <span className="team-signoff">Creating with care, every day.</span>
+        </div>
+      </article>
+
+      <article className="role-card">
+        <div className="role-card-head">
+          <span className="role-initials">DM</span>
+          <span className="eyebrow">CUSTOMER PARTNERSHIPS</span>
+        </div>
+        <h3>Dagim Mitiku</h3>
+        <span className="role-subtitle">Sales Manager</span>
+        <p className="role-bio">
+          Connects cafés, restaurants, and retail buyers with tailored product
+          mixes and wholesale carton support.
+        </p>
+        <Link href="/contact" className="role-footer-link">
+          Contact Sales <ArrowRight size={14} />
+        </Link>
+      </article>
+
+      <article className="role-card">
+        <div className="role-card-head">
+          <span className="role-icon">
+            <PackageCheck size={20} />
+          </span>
+          <span className="eyebrow">MAKING MILANO</span>
+        </div>
+        <h3>Production Manager</h3>
+        <span className="role-subtitle">Manufacturing &amp; Quality</span>
+        <p className="role-bio">
+          Oversees formulation consistency, hygiene standards, and batch
+          production across every syrup and powder line.
+        </p>
+        <span className="role-footer-tag">Quality &amp; Consistency</span>
+      </article>
+
+      <article className="role-card">
+        <div className="role-card-head">
+          <span className="role-icon">
+            <HeartHandshake size={20} />
+          </span>
+          <span className="eyebrow">OUR PEOPLE</span>
+        </div>
+        <h3>Operations Team</h3>
+        <span className="role-subtitle">Logistics &amp; Fulfillment</span>
+        <p className="role-bio">
+          Coordinates packing, scheduling, and reliable delivery handoffs from
+          Addis Ababa to partner cities.
+        </p>
+        <span className="role-footer-tag">Nationwide Dispatch</span>
+      </article>
+    </>
+  );
+}
+
 export default function AboutPage() {
   return (
     <main className="milano-about" data-custom-animate="true">
@@ -188,6 +280,84 @@ export default function AboutPage() {
               Explore our products <ArrowUpRight size={17} />
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section
+        className="mission-credentials section-space"
+        aria-labelledby="mission-heading"
+        data-anim-group
+      >
+        <div className="container mission-credentials-grid">
+          <div className="mission-copy" data-anim-item>
+            <span className="eyebrow">OUR PURPOSE</span>
+            <h2 id="mission-heading">
+              Made in Ethiopia.
+              <br />
+              <em>Made for what&apos;s next.</em>
+            </h2>
+            <p>
+              Our aim is to meet Ethiopia&apos;s national demand with
+              high-quality products made locally, reduce reliance on imports,
+              and grow toward exporting products that express the quality we
+              provide.
+            </p>
+            <ul className="mission-goals">
+              <li>
+                <span className="mission-goal-icon">
+                  <Factory size={19} />
+                </span>
+                <span>
+                  <strong>Meet local demand</strong>
+                  Create dependable, high-quality products for customers across
+                  Ethiopia.
+                </span>
+              </li>
+              <li>
+                <span className="mission-goal-icon">
+                  <PackageCheck size={19} />
+                </span>
+                <span>
+                  <strong>Build local alternatives</strong>
+                  Help reduce reliance on imported products through local
+                  production.
+                </span>
+              </li>
+              <li>
+                <span className="mission-goal-icon">
+                  <ArrowUpRight size={19} />
+                </span>
+                <span>
+                  <strong>Reach new markets</strong>
+                  Work toward exporting Ethiopian-made products and their
+                  quality.
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <aside className="credentials-card" data-anim-item>
+            <span className="eyebrow">QUALITY &amp; REGULATORY COMMITMENT</span>
+            <Image
+              src="/aafdalogo.png"
+              alt="Addis Ababa Food and Drug Authority (AAFDA) logo"
+              width={640}
+              height={640}
+              className="aafda-logo"
+            />
+            <h3>Licensed by AAFDA</h3>
+            <p>
+              Milano Foods is licensed by the Addis Ababa Food and Drug
+              Authority.
+            </p>
+            <div className="pioneer-note">
+              <span className="eyebrow">A LOCAL FIRST</span>
+              <p>
+                We are proud to be the first company in Ethiopia to manufacture
+                mojito syrups and ice cream products.
+              </p>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -305,91 +475,24 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="team-feature" data-anim-item>
-            <div className="chef-image">
-              {chefPhotoAvailable ? (
-                <Image
-                  src="/images/chief.png"
-                  alt="Chef Sam, Milano Foods product development chef"
-                  fill
-                  sizes="(max-width: 760px) 100vw, 45vw"
-                  className="cover-image"
-                />
-              ) : (
-                <div className="photo-placeholder">
-                  <ChefHat size={42} strokeWidth={1.3} />
-                  <span>Our kitchen team</span>
-                </div>
-              )}
-              <span className="photo-label">THE MILANO KITCHEN</span>
+          <div
+            className="team-carousel"
+            role="region"
+            aria-label="Milano Foods team"
+            tabIndex={0}
+            data-anim-item
+          >
+            <div className="team-carousel-track">
+              <div className="team-carousel-group">
+                <TeamProfileCards />
+              </div>
+              <div className="team-carousel-group" aria-hidden="true" inert>
+                <TeamProfileCards />
+              </div>
+              <div className="team-carousel-group" aria-hidden="true" inert>
+                <TeamProfileCards />
+              </div>
             </div>
-            <div className="team-feature-copy">
-              <span className="eyebrow">PRODUCT DEVELOPMENT CHEF</span>
-              <h3>Chef Sam</h3>
-              <p>
-                Our chef leads the creative work behind Milano&apos;s syrup and
-                dessert range—developing flavors, shaping recipes, and exploring
-                ideas for kitchens across Ethiopia.
-              </p>
-              <div className="chef-specialties">
-                {chefSpecialties.map((pill) => (
-                  <span className="chef-specialty-pill" key={pill}>
-                    {pill}
-                  </span>
-                ))}
-              </div>
-              <span className="team-signoff">Creating with care, every day.</span>
-            </div>
-          </div>
-
-          <div className="team-roles">
-            <article className="role-card" data-anim-item>
-              <div className="role-card-head">
-                <span className="role-initials">DM</span>
-                <span className="eyebrow">CUSTOMER PARTNERSHIPS</span>
-              </div>
-              <h3>Dagim Mitiku</h3>
-              <span className="role-subtitle">Sales Manager</span>
-              <p className="role-bio">
-                Connects cafés, restaurants, and retail buyers with tailored
-                product mixes and wholesale carton support.
-              </p>
-              <Link href="/contact" className="role-footer-link">
-                Contact Sales <ArrowRight size={14} />
-              </Link>
-            </article>
-
-            <article className="role-card" data-anim-item>
-              <div className="role-card-head">
-                <span className="role-icon">
-                  <PackageCheck size={20} />
-                </span>
-                <span className="eyebrow">MAKING MILANO</span>
-              </div>
-              <h3>Production Manager</h3>
-              <span className="role-subtitle">Manufacturing &amp; Quality</span>
-              <p className="role-bio">
-                Oversees formulation consistency, hygiene standards, and batch
-                production across every syrup and powder line.
-              </p>
-              <span className="role-footer-tag">Quality &amp; Consistency</span>
-            </article>
-
-            <article className="role-card" data-anim-item>
-              <div className="role-card-head">
-                <span className="role-icon">
-                  <HeartHandshake size={20} />
-                </span>
-                <span className="eyebrow">OUR PEOPLE</span>
-              </div>
-              <h3>Operations Team</h3>
-              <span className="role-subtitle">Logistics &amp; Fulfillment</span>
-              <p className="role-bio">
-                Coordinates packing, scheduling, and reliable delivery handoffs
-                from Addis Ababa to partner cities.
-              </p>
-              <span className="role-footer-tag">Nationwide Dispatch</span>
-            </article>
           </div>
         </div>
       </section>

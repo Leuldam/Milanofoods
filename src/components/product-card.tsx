@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ShoppingBag, X } from "lucide-react";
 import { Product } from "@/lib/products";
 import { getPreferredProductVariant } from "@/lib/product-variants";
-import { getIceCreamDietaryType } from "@/lib/category-helpers";
 import { useStore } from "./store-provider";
 
 export type StoreProduct = Product & {
@@ -79,20 +78,6 @@ export function ProductCard({
     ? typeProducts.every((candidate) => candidate?.isPublished === false)
     : defaultProduct.isPublished === false;
 
-  const dietaryLabel = isIceCream
-    ? getIceCreamDietaryType(defaultProduct) === "FASTING"
-      ? "Fasting"
-      : "Non-Fasting"
-    : null;
-
-  const variantTitle = [
-    dietaryLabel,
-    isDessertFamily && types.length > 0 ? types.join(" / ") : null,
-  ].filter(Boolean);
-  const visibleSize = defaultProduct.size && !/kg/i.test(defaultProduct.size)
-    ? defaultProduct.size
-    : null;
-
   function addProductToCart(candidate: StoreProduct) {
     if (isUnavailable(candidate)) return;
     const minimumOrderQuantity = candidate.minimumOrderQuantity || 1;
@@ -156,12 +141,14 @@ export function ProductCard({
           {displayName}
         </Link>
 
-        {variantTitle.length > 0 && (
-          <p className="mf-pcard-variant-title">{variantTitle.join(" · ")}</p>
-        )}
-
-        {visibleSize && (
-          <p className="mf-pcard-meta">{visibleSize}</p>
+        {types.length > 0 && (
+          <div className="mf-pcard-tags">
+            {types.map((tag) => (
+              <span key={tag} className="mf-pcard-tag">
+                {tag}
+              </span>
+            ))}
+          </div>
         )}
 
         <button

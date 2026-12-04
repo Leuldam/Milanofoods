@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import { CatalogView } from "@/components/catalog-view";
-import { getCategoryDisplayName } from "@/lib/category-helpers";
-import { isHiddenCategorySlug } from "@/lib/category-visibility";
 import { notFound } from "next/navigation";
+import { CatalogView } from "@/components/catalog-view";
+import {
+  getCachedPublicCategories,
+  getCachedPublicCategoryBySlug,
+  getCachedPublicProducts,
+} from "@/lib/catalog-data";
+import { getCategoryDescription, getCategoryDisplayName } from "@/lib/category-helpers";
+import { isHiddenCategorySlug } from "@/lib/category-visibility";
 
-function formatFallbackCategoryName(slug: string): string {
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -19,18 +19,30 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   if (isHiddenCategorySlug(slug)) notFound();
-  const categoryName = getCategoryDisplayName(slug, formatFallbackCategoryName(slug));
-  const title = categoryName;
-  const description = `Browse Milano Foods ${categoryName.toLowerCase()} for cafés, restaurants, and home kitchens across Ethiopia.`;
+
+  const category = await getCachedPublicCategoryBySlug(slug);
+  if (!category) notFound();
+
+  const categoryName = getCategoryDisplayName(category.slug, category.name);
+  const description = getCategoryDescription(
+    category.slug,
+    category.description,
+    categoryName,
+  );
 
   return {
-    title,
+    title: categoryName,
     description,
-    alternates: { canonical: `/categories/${slug}` },
+    alternates: { canonical: `/categories/${category.slug}` },
+    robots: { index: true, follow: true },
     openGraph: {
+      type: "website",
       title: `${categoryName} | Milano Foods`,
       description,
-      url: `/categories/${slug}`,
+      url: `/categories/${category.slug}`,
+      ...(category.imageUrl
+        ? { images: [{ url: category.imageUrl, alt: categoryName }] }
+        : {}),
     },
   };
 }
@@ -42,5 +54,20 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params;
   if (isHiddenCategorySlug(slug)) notFound();
-  return <CatalogView initialCategorySlug={slug} />;
+
+  const [category, categories, products] = await Promise.all([
+    getCachedPublicCategoryBySlug(slug),
+    getCachedPublicCategories(),
+    getCachedPublicProducts(slug),
+  ]);
+
+  if (!category) notFound();
+
+  return (
+    <CatalogView
+      initialCategorySlug={category.slug}
+      initialCategories={categories}
+      initialProducts={products}
+    />
+  );
 }

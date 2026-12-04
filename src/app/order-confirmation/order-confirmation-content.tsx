@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -21,17 +22,11 @@ type SavedOrder = {
   orderNumber: string;
   createdAt?: string;
   cart: CartLine[];
-  method: "delivery" | "pickup";
   customer?: {
     name?: string;
     phone?: string;
     email?: string;
     company?: string;
-  };
-  fulfillment?: {
-    city?: string;
-    address?: string;
-    pickupLocation?: string;
   };
 };
 
@@ -40,8 +35,7 @@ function isSavedOrder(value: unknown): value is SavedOrder {
   const order = value as Record<string, unknown>;
   return (
     typeof order.orderNumber === "string" &&
-    Array.isArray(order.cart) &&
-    (order.method === "delivery" || order.method === "pickup")
+    Array.isArray(order.cart)
   );
 }
 
@@ -54,6 +48,18 @@ function formatReceiptDate(value?: string) {
     year: "numeric",
     timeZone: "Africa/Addis_Ababa",
   }).format(date);
+}
+
+function getReceiptItemSubtitle(item: CartLine) {
+  const productName = item.name.toLowerCase();
+  const descriptors = [item.flavor, item.variantType, item.size].filter(
+    (descriptor): descriptor is string =>
+      typeof descriptor === "string" &&
+      descriptor.trim().length > 0 &&
+      !productName.includes(descriptor.toLowerCase()),
+  );
+  descriptors.push(`${item.qty} × ${item.packagingLabel || "Single unit"}`);
+  return descriptors.join(" · ");
 }
 
 export function OrderConfirmationContent() {
@@ -161,12 +167,26 @@ export function OrderConfirmationContent() {
   const totalUnits = receiptOrder
     ? receiptOrder.cart.reduce((sum, item) => sum + item.qty * (item.unitsPerPackage || 1), 0)
     : 0;
+  const canDownloadReceipt = Boolean(receiptOrder);
 
   const copyOrderCode = () => {
     if (!displayOrderNumber) return;
     navigator.clipboard?.writeText(displayOrderNumber);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
+  };
+
+  const downloadReceipt = () => {
+    const previousTitle = document.title;
+    document.title = `Milano-Order-Receipt-${displayOrderNumber || "Order"}`;
+    window.addEventListener(
+      "afterprint",
+      () => {
+        document.title = previousTitle;
+      },
+      { once: true },
+    );
+    window.print();
   };
 
   return (
@@ -211,9 +231,6 @@ export function OrderConfirmationContent() {
             <Sparkles size={13} /> Order Received
           </span>
           <h1 className="mf-oc-hero-anim">Thank you. Your order is with Milano.</h1>
-          <p className="mf-oc-lead mf-oc-hero-anim">
-            Our team has been notified on Telegram and will call you shortly to confirm delivery details.
-          </p>
 
           {displayOrderNumber && (
             <button
@@ -231,27 +248,38 @@ export function OrderConfirmationContent() {
 
         {/* High-End Animated Digital Receipt */}
         {receiptOrder ? (
-          <article className="mf-receipt-card" aria-label="Order summary receipt">
+          <article className="mf-receipt-card" aria-label="Milano Foods order receipt">
             <div className="mf-receipt-accent-bar" />
 
             <header className="mf-receipt-head">
-              <div>
-                <span className="mf-receipt-eyebrow">MILANO FOODS · ETHIOPIA</span>
-                <h2>Order Summary</h2>
+              <div className="mf-invoice-brand">
+                <Image
+                  src="/images/milanologo.png"
+                  alt="Milano Food Processing"
+                  width={132}
+                  height={42}
+                  className="mf-invoice-logo"
+                />
+                <div className="mf-invoice-company-details">
+                  <strong>Milano Food Processing</strong>
+                  <span>Addis Ababa, Ethiopia</span>
+                  <span>+251 980 637 293 · +251 933 330 065</span>
+                  <span>milanofoodprocessing@gmail.com</span>
+                </div>
               </div>
-              <div className="mf-receipt-status">
-                <span className="mf-receipt-status-dot" />
-                Received
+              <div className="mf-invoice-title-block">
+                <span className="mf-receipt-eyebrow">MILANO FOODS · ETHIOPIA</span>
+                <h2>Order Receipt</h2>
               </div>
             </header>
 
             <div className="mf-receipt-meta-grid">
               <div className="mf-receipt-meta-cell">
-                <span>Order Number</span>
+                <span>Order Reference</span>
                 <strong>#{displayOrderNumber || receiptOrder.orderNumber.slice(0, 6).toUpperCase()}</strong>
               </div>
               <div className="mf-receipt-meta-cell">
-                <span>Date</span>
+                <span>Order Date</span>
                 <strong>{formatReceiptDate(receiptOrder.createdAt)}</strong>
               </div>
               <div className="mf-receipt-meta-cell">
@@ -263,14 +291,9 @@ export function OrderConfirmationContent() {
             <div className="mf-receipt-parties">
               <div className="mf-receipt-party">
                 <h3>Customer</h3>
-                <strong>{receiptOrder.customer?.name || "Milano Customer"}</strong>
-                {receiptOrder.customer?.phone && <span>{receiptOrder.customer.phone}</span>}
+                {receiptOrder.customer?.name && <strong>{receiptOrder.customer.name}</strong>}
                 {receiptOrder.customer?.company && <span>{receiptOrder.customer.company}</span>}
-              </div>
-              <div className="mf-receipt-party">
-                <h3>Next Step</h3>
-                <strong>Direct Phone Confirmation</strong>
-                <span>Our sales team will call your number shortly to finalize delivery.</span>
+                {receiptOrder.customer?.phone && <span>{receiptOrder.customer.phone}</span>}
               </div>
             </div>
 
@@ -281,16 +304,13 @@ export function OrderConfirmationContent() {
               </div>
               <div className="mf-receipt-items-body">
                 {receiptOrder.cart.map((item, index) => {
-                  const subtitle = [item.flavor, item.variantType, item.size, item.packagingLabel]
-                    .filter(Boolean)
-                    .join(" · ");
                   const lineUnits = item.qty * (item.unitsPerPackage || 1);
 
                   return (
                     <div className="mf-receipt-item-row" key={`${item.id}-${index}`}>
                       <div className="mf-receipt-item-info">
                         <strong>{item.name}</strong>
-                        {subtitle && <small>{subtitle}</small>}
+                        <small>{getReceiptItemSubtitle(item)}</small>
                       </div>
                       <div className="mf-receipt-item-qty">
                         <strong>{item.qty} × {item.unitsPerPackage || 1}</strong>
@@ -305,13 +325,11 @@ export function OrderConfirmationContent() {
             <footer className="mf-receipt-foot">
               <div>
                 <strong>MILANO FOODS</strong>
-                <span>
-                  Addis Ababa · <a href="tel:+251980637293">+251 980 637 293</a>
-                </span>
+                <span>Thank you for choosing Milano Food Processing.</span>
               </div>
               <div className="mf-receipt-thanks">
                 <PackageCheck size={17} />
-                <span>Thank you for choosing Milano</span>
+                <span>Locally made in Ethiopia</span>
               </div>
             </footer>
           </article>
@@ -324,9 +342,14 @@ export function OrderConfirmationContent() {
 
         {/* Action Buttons */}
         <div className="mf-oc-actions confirmation-nonprint">
-          {receiptOrder && (
-            <button type="button" className="mf-oc-btn-primary" onClick={() => window.print()}>
-              <Download size={16} /> Download / Print Summary
+          {canDownloadReceipt && (
+            <button
+              type="button"
+              className="mf-oc-btn-primary"
+              onClick={downloadReceipt}
+              aria-label="Download the order receipt as a PDF"
+            >
+              <Download size={16} /> Download receipt PDF
             </button>
           )}
           <Link href="/products" className="mf-oc-btn-outline">

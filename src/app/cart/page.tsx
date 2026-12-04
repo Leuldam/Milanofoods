@@ -8,6 +8,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Info,
   Minus,
   Plus,
   ShoppingBag,
@@ -127,7 +128,6 @@ export default function CartPage() {
         <header className="mf-cart-header">
           <div>
             <h1>Shopping Cart</h1>
-            <p>Review your Milano selection before proceeding to checkout.</p>
           </div>
           <Link href="/products" className="mf-cart-back-link">
             <ArrowLeft size={15} /> Continue shopping
@@ -223,6 +223,20 @@ export default function CartPage() {
                         <div className="mf-cart-stepper">
                           <button
                             type="button"
+                            className="mf-stepper-btn is-minus"
+                            onClick={() => handleQtyChange(item.id, item.qty - 1)}
+                            aria-label="Decrease quantity"
+                            disabled={item.qty <= minimumQty}
+                          >
+                            <Minus size={14} strokeWidth={2.3} />
+                          </button>
+
+                          <span className={`mf-stepper-val${pulsingId === item.id ? " is-pulsing" : ""}`}>
+                            {item.qty}
+                          </span>
+
+                          <button
+                            type="button"
                             className="mf-stepper-btn is-plus"
                             onClick={() => handleQtyChange(item.id, item.qty + 1)}
                             aria-label="Increase quantity"
@@ -234,20 +248,6 @@ export default function CartPage() {
                             }
                           >
                             <Plus size={14} strokeWidth={2.5} />
-                          </button>
-
-                          <span className={`mf-stepper-val${pulsingId === item.id ? " is-pulsing" : ""}`}>
-                            {item.qty}
-                          </span>
-
-                          <button
-                            type="button"
-                            className="mf-stepper-btn is-minus"
-                            onClick={() => handleQtyChange(item.id, item.qty - 1)}
-                            aria-label="Decrease quantity"
-                            disabled={item.qty <= minimumQty}
-                          >
-                            <Minus size={14} strokeWidth={2.3} />
                           </button>
                         </div>
                       </div>
@@ -274,38 +274,42 @@ export default function CartPage() {
               </div>
             </div>
 
-            {/* Right: Rounded Order Summary Card */}
-            <aside className="mf-cart-summary">
-              <h2>Order summary</h2>
+            <div className="mf-cart-summary-column">
+              <aside className="mf-cart-summary">
+                <h2>Order summary</h2>
 
-              <div className="mf-cart-summary-rows">
-                <div className="mf-cart-summary-row">
-                  <span>Products</span>
-                  <strong>{cart.length} {cart.length === 1 ? "item" : "items"}</strong>
+                <div className="mf-cart-summary-rows">
+                  <div className="mf-cart-summary-row">
+                    <span>Products</span>
+                    <strong>{cart.length} {cart.length === 1 ? "item" : "items"}</strong>
+                  </div>
+                  <div className="mf-cart-summary-row">
+                    <span>Total units</span>
+                    <strong>{totalUnitsAll} {totalUnitsAll === 1 ? "unit" : "units"}</strong>
+                  </div>
+                  <div className="mf-cart-summary-row">
+                    <span>Availability</span>
+                    <span className="mf-cart-status-ok">
+                      <CheckCircle2 size={14} /> Ready to order
+                    </span>
+                  </div>
                 </div>
-                <div className="mf-cart-summary-row">
-                  <span>Total units</span>
-                  <strong>{totalUnitsAll} {totalUnitsAll === 1 ? "unit" : "units"}</strong>
+
+                <div className="mf-cart-summary-divider" />
+
+                <div className="mf-cart-summary-note">
+                  <Info size={17} aria-hidden="true" />
+                  <p>
+                    Our team will contact you shortly after checkout to confirm delivery and final arrangements.
+                  </p>
                 </div>
-                <div className="mf-cart-summary-row">
-                  <span>Availability</span>
-                  <span className="mf-cart-status-ok">
-                    <CheckCircle2 size={14} /> Ready to order
-                  </span>
-                </div>
-              </div>
 
-              <div className="mf-cart-summary-divider" />
-
-              <p className="mf-cart-summary-note">
-                Our team will contact you shortly after checkout to confirm delivery and final arrangements.
-              </p>
-
-              {hasUnavailableItems && (
-                <p className="mf-cart-warning" role="alert" style={{ marginBottom: 14 }}>
-                  Please remove unavailable products or adjust quantities before checkout.
-                </p>
-              )}
+                {hasUnavailableItems && (
+                  <p className="mf-cart-warning" role="alert" style={{ marginBottom: 14 }}>
+                    Please remove unavailable products or adjust quantities before checkout.
+                  </p>
+                )}
+              </aside>
 
               <Link
                 href={canCheckout ? "/checkout" : "#"}
@@ -313,12 +317,13 @@ export default function CartPage() {
                 onClick={(event) => {
                   if (!canCheckout) event.preventDefault();
                 }}
-                className={`mf-cart-checkout-btn${!canCheckout ? " is-disabled" : ""}`}
+                aria-busy={!productsLoaded}
+                className={`mf-cart-checkout-btn${!productsLoaded ? " mf-shimmer-button is-loading" : ""}${!canCheckout ? " is-disabled" : ""}`}
               >
                 {productsLoaded ? "Checkout" : "Loading..."}
                 <ArrowRight size={16} />
               </Link>
-            </aside>
+            </div>
           </div>
         )}
       </div>

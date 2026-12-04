@@ -3,20 +3,46 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const REVEAL_SELECTOR = [
-  "main section",
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
+
+const HEADING_SELECTOR = [
+  ".mf-corp-sec-head",
+  ".category-circle-head",
+  ".category-showcase-head",
+  ".mf-catalog-header",
+  ".mf-reviews-hero-copy",
+  ".mf-reviews-toolbar",
+  ".mf-reviews-submit-intro",
+  ".info-page-hero .wrap",
+  ".section-head",
+].join(", ");
+
+const CARD_BATCH_SELECTOR = [
   ".category-circle-item",
   ".mf-pcard",
+  ".mf-pillar-card",
+  ".mf-home-review-card",
+  ".mf-promise-card",
   ".mf-recipe-card",
-  ".mf-recipe-hero",
   ".mf-recipe-ingredients-card",
   ".mf-recipe-method-card",
-  ".about-value-card",
-  ".about-customer-card",
-  ".about-city",
+  ".info-card",
+  ".value-card",
+  ".audience-card",
   ".contact-method",
+  ".mf-reviews-score-card",
+  ".mf-reviews-form-card",
   ".footer-grid > div",
+].join(", ");
+
+const PARALLAX_SELECTOR = [
+  ".mf-promise-cta",
+  ".mf-reviews-score-card",
+  ".mf-recipe-hero",
 ].join(", ");
 
 export function ScrollAnimations() {
@@ -46,76 +72,135 @@ export function ScrollAnimations() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const animated = new WeakSet<Element>();
-    const pendingBatch: Element[] = [];
-    let batchTimer: number | null = null;
 
-    const flushBatch = () => {
-      batchTimer = null;
-      if (pendingBatch.length === 0) return;
-      const targets = pendingBatch.splice(0, pendingBatch.length);
-      gsap.fromTo(
-        targets,
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.055,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        },
-      );
-    };
+    const ctx = gsap.context(() => {
+      const bindKineticReveals = () => {
+        // 1. Bold kinetic section header reveals
+        const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).filter(
+          (el) => !animated.has(el) && !el.closest('[data-custom-animate="true"]'),
+        );
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const el = entry.target;
-          observer.unobserve(el);
-          if (animated.has(el)) continue;
-          animated.add(el);
-          pendingBatch.push(el);
-        }
-        if (pendingBatch.length > 0 && batchTimer === null) {
-          batchTimer = window.requestAnimationFrame(flushBatch);
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -36px 0px" },
-    );
+        for (const heading of headings) {
+          animated.add(heading);
+          const rect = heading.getBoundingClientRect();
+          if (rect.bottom < 0) continue;
 
-    const registerElements = () => {
-      const nodes = document.querySelectorAll(REVEAL_SELECTOR);
-      nodes.forEach((node) => {
-        if (animated.has(node)) return;
-        if (node.closest('[data-custom-animate="true"]')) return;
-        const rect = node.getBoundingClientRect();
-        // Keep elements already above the fold visible immediately without flicker
-        if (rect.bottom < 0) {
-          animated.add(node);
-          return;
+          gsap.fromTo(
+            heading,
+            {
+              y: 54,
+              scale: 0.96,
+              opacity: 0,
+            },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.88,
+              ease: "expo.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: heading,
+                start: "top 92%",
+                once: true,
+              },
+            },
+          );
         }
-        if (rect.top > window.innerHeight * 0.95) {
-          (node as HTMLElement).style.opacity = "0";
+
+        // 2. High-energy cascading card & grid entrances
+        const cards = Array.from(document.querySelectorAll<HTMLElement>(CARD_BATCH_SELECTOR)).filter(
+          (el) => !animated.has(el) && !el.closest('[data-custom-animate="true"]'),
+        );
+
+        if (cards.length > 0) {
+          cards.forEach((c) => animated.add(c));
+
+          const belowFoldCards = cards.filter(
+            (c) => c.getBoundingClientRect().top > window.innerHeight * 0.94,
+          );
+          if (belowFoldCards.length > 0) {
+            gsap.set(belowFoldCards, { opacity: 0, y: 68, scale: 0.91 });
+          }
+
+          ScrollTrigger.batch(cards, {
+            start: "top 93%",
+            once: true,
+            onEnter: (batch) => {
+              gsap.fromTo(
+                batch,
+                {
+                  y: 68,
+                  scale: 0.91,
+                  opacity: 0,
+                },
+                {
+                  y: 0,
+                  scale: 1,
+                  opacity: 1,
+                  duration: 0.82,
+                  stagger: { each: 0.075, from: "start" },
+                  ease: "power4.out",
+                  overwrite: true,
+                  clearProps: "transform,opacity",
+                },
+              );
+            },
+          });
         }
-        observer.observe(node);
+
+        // 3. Smooth scroll-scrubbed depth parallax on feature banners
+        const parallaxNodes = Array.from(
+          document.querySelectorAll<HTMLElement>(PARALLAX_SELECTOR),
+        ).filter((el) => !el.dataset.mfParallaxBound);
+
+        for (const node of parallaxNodes) {
+          node.dataset.mfParallaxBound = "true";
+          gsap.fromTo(
+            node,
+            { y: 28 },
+            {
+              y: -18,
+              ease: "none",
+              scrollTrigger: {
+                trigger: node,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.7,
+              },
+            },
+          );
+        }
+      };
+
+      const rafId = window.requestAnimationFrame(() => {
+        bindKineticReveals();
+        ScrollTrigger.refresh();
       });
-    };
 
-    const initFrame = window.requestAnimationFrame(registerElements);
-    const mutationObserver = new MutationObserver(() => {
-      registerElements();
+      let debounceTimer: number | null = null;
+      const mutationObserver = new MutationObserver(() => {
+        if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => {
+          bindKineticReveals();
+          ScrollTrigger.refresh();
+        }, 120);
+      });
+
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        mutationObserver.observe(mainEl, { childList: true, subtree: true });
+      }
+
+      return () => {
+        window.cancelAnimationFrame(rafId);
+        if (debounceTimer !== null) window.clearTimeout(debounceTimer);
+        mutationObserver.disconnect();
+      };
     });
-    const mainEl = document.querySelector("main");
-    if (mainEl) {
-      mutationObserver.observe(mainEl, { childList: true, subtree: true });
-    }
 
     return () => {
-      window.cancelAnimationFrame(initFrame);
-      if (batchTimer !== null) window.cancelAnimationFrame(batchTimer);
-      observer.disconnect();
-      mutationObserver.disconnect();
+      ctx.revert();
     };
   }, [pathname]);
 

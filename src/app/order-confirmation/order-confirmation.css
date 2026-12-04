@@ -130,6 +130,51 @@
   border-bottom: 1px solid #f1f5f9;
 }
 
+.mf-invoice-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.mf-invoice-logo {
+  display: block;
+  width: 132px;
+  height: 42px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.mf-invoice-company-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.mf-invoice-company-details strong {
+  color: var(--ink, #111827);
+  font-size: 12px;
+}
+
+.mf-invoice-title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.mf-invoice-title-block h2 {
+  margin: 0 0 9px;
+  color: var(--ink, #111827);
+  font-size: 19px;
+  font-weight: 800;
+}
+
 .mf-receipt-eyebrow {
   display: block;
   font-size: 10.5px;
@@ -145,32 +190,6 @@
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--ink, #111827);
-}
-
-.mf-receipt-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: #ecfdf5;
-  border: 1px solid #bbf7d0;
-  color: #15803d;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.mf-receipt-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #16a34a;
-  animation: mf-pulse-dot 1.8s infinite;
-}
-
-@keyframes mf-pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(1.25); }
 }
 
 .mf-receipt-meta-grid {
@@ -198,7 +217,7 @@
 
 .mf-receipt-parties {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 20px;
   padding: 20px 28px;
   border-bottom: 1px solid #f1f5f9;
@@ -233,8 +252,10 @@
 }
 
 .mf-receipt-items-head {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 12px;
+  align-items: center;
   font-size: 11.5px;
   font-weight: 700;
   text-transform: uppercase;
@@ -242,13 +263,18 @@
   color: var(--muted, #64748b);
   padding-bottom: 10px;
   border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+}
+
+.mf-receipt-items-head span:first-child {
+  text-align: left;
 }
 
 .mf-receipt-item-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 12px;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   padding: 13px 0;
   border-bottom: 1px dashed #e2e8f0;
 }
@@ -262,6 +288,7 @@
   font-size: 14.5px;
   font-weight: 600;
   color: var(--ink, #111827);
+  overflow-wrap: anywhere;
 }
 
 .mf-receipt-item-info small {
@@ -269,11 +296,11 @@
   margin-top: 2px;
   font-size: 12px;
   color: var(--muted, #64748b);
+  line-height: 1.45;
 }
 
 .mf-receipt-item-qty {
   text-align: right;
-  flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
@@ -282,6 +309,7 @@
   font-size: 14px;
   font-weight: 700;
   color: var(--ink, #111827);
+  white-space: nowrap;
 }
 
 .mf-receipt-item-qty small {
@@ -381,6 +409,31 @@
     padding-inline: 18px;
   }
 
+  .mf-receipt-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .mf-invoice-brand {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .mf-invoice-logo {
+    width: 104px;
+    height: 34px;
+  }
+
+  .mf-invoice-company-details {
+    font-size: 10px;
+  }
+
+  .mf-invoice-title-block {
+    align-items: flex-start;
+    text-align: left;
+  }
+
   .mf-receipt-meta-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -388,6 +441,33 @@
   .mf-receipt-parties {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .mf-receipt-items-head,
+  .mf-receipt-item-row {
+    grid-template-columns: minmax(0, 1fr) 70px;
+    gap: 5px;
+  }
+
+  .mf-receipt-items-head {
+    font-size: 9px;
+    letter-spacing: 0.035em;
+  }
+
+  .mf-receipt-item-info strong {
+    font-size: 12px;
+  }
+
+  .mf-receipt-item-info small {
+    font-size: 10px;
+  }
+
+  .mf-receipt-item-qty strong {
+    font-size: 10px;
+  }
+
+  .mf-receipt-item-qty small {
+    font-size: 9px;
   }
 
   .mf-oc-actions {
@@ -401,15 +481,45 @@
 }
 
 @media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  .site-header,
+  .footer,
+  .whatsapp-float,
+  .mf-oc-hero,
   .confirmation-nonprint {
     display: none !important;
   }
+
   .mf-oc-page {
     background: #fff !important;
     padding: 0 !important;
   }
+
+  .mf-oc-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+
   .mf-receipt-card {
+    overflow: visible !important;
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
+    border-radius: 0 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mf-receipt-item-row {
+    break-inside: avoid;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
   }
 }

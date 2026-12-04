@@ -6,6 +6,7 @@ import {
   calculateUnitPriceCents,
   decimalToCents,
 } from "@/lib/product-pricing";
+import { getStandardPackagingOption } from "@/lib/product-packaging";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,6 +15,19 @@ const MAX_PAYMENT_PROOF_BYTES = 5 * 1024 * 1024;
 
 function clean(value: unknown, max = 500): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function getTelegramItemLine(item: NormalizedItem): string {
+  const productName = item.name.toLowerCase();
+  const descriptors = [item.flavor, item.size, item.variantType].filter(
+    (descriptor): descriptor is string =>
+      descriptor !== null && !productName.includes(descriptor.toLowerCase()),
+  );
+  const displayName = descriptors.length
+    ? `${item.name} (${descriptors.join(", ")})`
+    : item.name;
+
+  return `• ${displayName} — ${item.packageQuantity} × ${item.packagingLabel}`;
 }
 
 type NormalizedItem = {
@@ -203,9 +217,13 @@ export async function POST(req: NextRequest) {
           throw new Error("PRODUCT_UNAVAILABLE");
         }
 
-        const packagingOption = packagingOptionId
+        const configuredPackagingOption = packagingOptionId
           ? currentProduct.packagingOptions.find((option) => option.id === packagingOptionId)
           : null;
+        const supplementalPackagingOption = packagingOptionId && !configuredPackagingOption
+          ? getStandardPackagingOption(packagingOptionId)
+          : undefined;
+        const packagingOption = configuredPackagingOption || supplementalPackagingOption;
         if (packagingOptionId && !packagingOption) {
           throw new Error("PACKAGING_UNAVAILABLE");
         }
@@ -248,7 +266,7 @@ export async function POST(req: NextRequest) {
           size: currentProduct.size,
           flavor: currentProduct.flavor,
           variantType: currentProduct.variantType,
-          packagingLabel: packagingOption?.label || "Single unit",
+          packagingLabel: packagingOption?.label || "1 Pack",
           unitsPerPackage,
           packageQuantity,
           quantity,
@@ -363,31 +381,26 @@ export async function POST(req: NextRequest) {
     let telegramSent = false;
 
     if (token && chatId) {
+      const location =
+        method === "delivery"
+          ? [city, deliveryAddress].filter(Boolean).join(" — ")
+          : pickupLocation;
       const textMessage = [
-        "🛍️ NEW MILANO FOODS ORDER",
-        `Order: ${orderNumber}`,
+        "🛍️ NEW ORDER",
+        `#${orderNumber}`,
         "",
         `Customer: ${name}`,
-        company ? `Café / restaurant / business: ${company}` : "",
+        company ? `Business: ${company}` : "",
         `Phone: ${phone}`,
         email ? `Email: ${email}` : "",
-        `Fulfillment: ${method.toUpperCase()}`,
-        `Location: ${
-          method === "delivery"
-            ? (city || deliveryAddress ? [city, deliveryAddress].filter(Boolean).join(" — ") : "To be arranged by phone")
-            : (pickupLocation || "To be arranged by phone")
-        }`,
-        `Payment: ${payment}`,
-        paymentProof ? "Payment screenshot: attached below." : "",
+        `Fulfillment: ${method === "delivery" ? "Delivery" : "Pickup"}`,
+        location ? `Location: ${location}` : "",
+        paymentConfig ? `Payment: ${payment}` : "",
+        paymentProof ? "Payment screenshot attached." : "",
         "",
-        "ITEMS",
-        ...result.normalized.map(
-          (item) =>
-              `• ${item.name} [${item.sku}]${item.size ? ` · ${item.size}` : ""}${item.flavor ? ` · ${item.flavor}` : ""} — ${item.packageQuantity} × ${item.packagingLabel} (${item.quantity} individual units)`
-        ),
-        "",
-        `Total: ETB ${(result.subtotal).toLocaleString("en-ET")}`,
-        `Notes: ${notes || "None"}`,
+        "Items:",
+        ...result.normalized.map(getTelegramItemLine),
+        notes ? `Notes: ${notes}` : "",
       ]
         .filter(Boolean)
         .join("\n");

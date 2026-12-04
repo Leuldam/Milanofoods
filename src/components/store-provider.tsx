@@ -147,7 +147,9 @@ export function StoreProvider({
             : null;
           const packageStillAvailable = !item.packagingOptionId || Boolean(packaging);
           const unitsPerPackage = packaging?.unitsPerPackage ?? (item.packagingOptionId ? item.unitsPerPackage || 1 : 1);
-          const packagingLabel = packaging?.label ?? (item.packagingOptionId ? item.packagingLabel : "Single unit");
+          const packagingLabel =
+            packaging?.label ??
+            (item.packagingOptionId ? item.packagingLabel : item.packagingLabel || "Single unit");
           const key = lineId(product.slug, item.packagingOptionId);
           return {
             ...item,
@@ -217,7 +219,7 @@ export function StoreProvider({
         flavor: product?.flavor ?? input.flavor,
         variantType: product?.variantType ?? input.variantType,
         packagingOptionId: option?.id || null,
-        packagingLabel: option?.label || "Single unit",
+        packagingLabel: option?.label || input.packagingLabel || "Single unit",
         unitsPerPackage,
         packagingOptions: product?.packagingOptions ?? input.packagingOptions,
         minimumOrderQuantity,

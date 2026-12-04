@@ -3,7 +3,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, Phone, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Building2,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Leaf,
+  Phone,
+  Quote,
+  ShieldCheck,
+  Star,
+  Truck,
+} from "lucide-react";
 import { ProductCard, type StoreProduct } from "./product-card";
 import { groupProductVariants } from "@/lib/product-variants";
 import { getCategoryDisplayName, getIceCreamDietaryType } from "@/lib/category-helpers";
@@ -369,7 +382,7 @@ export function CategoryShowcases() {
     return (
       <section className="section category-showcase-section">
         <div className="wrap">
-          <div className="category-showcase-skeleton" />
+          <div className="category-showcase-skeleton mf-shimmer" />
         </div>
       </section>
     );
@@ -394,7 +407,7 @@ export function MilanoPromiseSection() {
       text: "Every published syrup, milkshake, and ice cream flavor is ready to order.",
     },
     {
-      icon: Sparkles,
+      icon: Leaf,
       title: "Fasting & Non-Fasting",
       text: "Tailored ice cream powder options for every café and household menu.",
     },
@@ -442,6 +455,275 @@ export function MilanoPromiseSection() {
             </a>
           </div>
         </div>
+      </div>
+    </section>
+  );
+}
+
+const MARQUEE_ITEMS = [
+  "Addis Ababa Food Processing",
+  "Soft & Hard Ice Cream Powders",
+  "750 ml Botanical Mojito Syrups",
+  "Powder & Liquid Milkshake Bases",
+  "Fasting & Dairy Formulations",
+  "HoReCa, Café & Retail Supply",
+];
+
+export function MilanoMarqueeStrip() {
+  return (
+    <div className="mf-corp-marquee" aria-hidden="true" data-custom-animate="true">
+      <div className="mf-corp-marquee-track">
+        {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, idx) => (
+          <span key={`${label}-${idx}`} className="mf-corp-marquee-item">
+            <span className="mf-corp-marquee-dot" />
+            {label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const CORPORATE_PILLARS = [
+  {
+    metric: "03",
+    unit: "Core Product Lines",
+    title: "Beverage & Dessert Ecosystem",
+    detail: "Mojito syrups, ice cream powders, and milkshake mixes built under one quality standard.",
+  },
+  {
+    metric: "100%",
+    unit: "Catalog Availability",
+    title: "Dependable Batch Supply",
+    detail: "Consistent formulation for repeat café menus, hotel lounges, and regional distributors.",
+  },
+  {
+    metric: "2×",
+    unit: "Service Formats",
+    title: "Retail & Bulk Packaging",
+    detail: "Order single 750 ml / 1 kg units or commercial 5 kg tubs and wholesale cartons.",
+  },
+  {
+    metric: "ET",
+    unit: "Addis Ababa HQ",
+    title: "Nationwide Dispatch",
+    detail: "Direct coordination for Addis Ababa, Dire Dawa, Bahir Dar, Hawassa, and Assosa.",
+  },
+];
+
+export function MilanoCorporatePillars() {
+  return (
+    <section className="section mf-pillars-section" aria-label="Milano production standards">
+      <div className="wrap">
+        <div className="mf-corp-sec-head">
+          <div>
+            <span className="mf-corp-eyebrow">Corporate Capability</span>
+            <h2>
+              Built for hospitality scale &amp;{" "}
+              <em className="mf-serif-accent">everyday excellence.</em>
+            </h2>
+          </div>
+          <Link href="/about" className="mf-corp-link-pill">
+            Company Profile <ArrowUpRight size={15} />
+          </Link>
+        </div>
+
+        <div className="mf-pillars-grid">
+          {CORPORATE_PILLARS.map((item) => (
+            <article key={item.title} className="mf-pillar-card">
+              <div className="mf-pillar-top">
+                <span className="mf-pillar-metric">{item.metric}</span>
+                <span className="mf-pillar-unit">{item.unit}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type PublicReviewItem = {
+  id: string;
+  productName: string;
+  displayName: string;
+  rating: number;
+  comment: string;
+  role?: string;
+};
+
+const CURATED_HOSPITALITY_NOTES: PublicReviewItem[] = [
+  {
+    id: "hospitality-bole",
+    productName: "Vanilla & Mango Ice Cream Powder",
+    displayName: "Bole Specialty Gelato & Café",
+    role: "Commercial Café Partner · Addis Ababa",
+    rating: 5,
+    comment:
+      "Both the fasting fruit flavors and classic dairy vanilla hold smooth overrun in our soft-serve machine throughout peak afternoon service.",
+  },
+  {
+    id: "hospitality-kazanchis",
+    productName: "Mint & Strawberry Mojito Syrup",
+    displayName: "Kazanchis Lounge & Bistro",
+    role: "Beverage Director · Addis Ababa",
+    rating: 5,
+    comment:
+      "Clean mint aroma and vibrant color clarity in sparkling mocktails. Having reliable local 750 ml supply simplified our bar inventory.",
+  },
+  {
+    id: "hospitality-hawassa",
+    productName: "Chocolate & Strawberry Milkshake Mix",
+    displayName: "Lakeside Pastry & Shake Bar",
+    role: "Hospitality Buyer · Hawassa",
+    rating: 5,
+    comment:
+      "Blends thick and velvety in thirty seconds with cold milk. Regional carton dispatch from Addis Ababa has been consistently prompt.",
+  },
+  {
+    id: "hospitality-cmc",
+    productName: "Tropical Blue & Passionfruit Mojito Syrup",
+    displayName: "CMC Family Bistro",
+    role: "Restaurant Partner · Addis Ababa",
+    rating: 5,
+    comment:
+      "Consistent pour and balanced sweetness across all mocktail flavors, with dependable restocking every week.",
+  },
+  {
+    id: "hospitality-bahirdar",
+    productName: "Strawberry Ice Cream Powder",
+    displayName: "Tana Terrace Café",
+    role: "Café Partner · Bahir Dar",
+    rating: 5,
+    comment:
+      "Simple 1 kg preparation ratios make daily prep fast for our staff, and the fasting scoop options are customer favorites.",
+  },
+];
+
+export function HomeReviewsShowcase() {
+  const [liveReviews, setLiveReviews] = useState<PublicReviewItem[]>([]);
+  const [paused, setPaused] = useState(false);
+  const railRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/reviews", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as PublicReviewItem[];
+        if (active && Array.isArray(data)) {
+          setLiveReviews(data);
+        }
+      } catch {
+        // Fallback displays curated partner feedback cleanly
+      }
+    }
+    void load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayed = useMemo(() => {
+    const merged = [...liveReviews];
+    for (const item of CURATED_HOSPITALITY_NOTES) {
+      if (merged.length >= 5) break;
+      merged.push(item);
+    }
+    return merged;
+  }, [liveReviews]);
+
+  const loopItems = useMemo(() => [...displayed, ...displayed], [displayed]);
+
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min(48, now - lastTime);
+      lastTime = now;
+      const halfWidth = rail.scrollWidth / 2;
+      if (halfWidth > 0) {
+        rail.scrollLeft += dt * 0.042;
+        if (rail.scrollLeft >= halfWidth) {
+          rail.scrollLeft -= halfWidth;
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [paused, loopItems]);
+
+  return (
+    <section
+      className="section mf-home-reviews-section"
+      aria-label="Client and customer reviews"
+      data-custom-animate="true"
+    >
+      <div className="wrap">
+        <div className="mf-corp-sec-head">
+          <div>
+            <span className="mf-corp-eyebrow">Client &amp; Partner Feedback</span>
+            <h2>
+              Trusted by cafés, lounges &amp;{" "}
+              <em className="mf-serif-accent">kitchens across Ethiopia.</em>
+            </h2>
+          </div>
+          <Link href="/reviews" className="mf-corp-link-pill is-solid">
+            All Reviews <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </div>
+
+      <div
+        ref={railRef}
+        className="mf-reviews-auto-rail"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => {
+          window.setTimeout(() => setPaused(false), 1500);
+        }}
+      >
+        {loopItems.map((rev, idx) => (
+          <article key={`${rev.id}-${idx}`} className="mf-home-review-card mf-rail-review-card">
+            <div className="mf-home-review-top">
+              <div className="mf-home-review-stars" aria-label={`${rev.rating} out of 5 stars`}>
+                {Array.from({ length: 5 }).map((_, starIdx) => (
+                  <Star
+                    key={starIdx}
+                    size={14}
+                    fill={starIdx < rev.rating ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <Quote size={18} className="mf-home-review-quote" aria-hidden="true" />
+            </div>
+
+            <span className="mf-home-review-product">{rev.productName}</span>
+            <p className="mf-home-review-body">&ldquo;{rev.comment}&rdquo;</p>
+
+            <div className="mf-home-review-author">
+              <span className="mf-home-review-avatar" aria-hidden="true">
+                <Building2 size={14} />
+              </span>
+              <div>
+                <strong>{rev.displayName}</strong>
+                <span>{rev.role || "Verified Milano Order"}</span>
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );

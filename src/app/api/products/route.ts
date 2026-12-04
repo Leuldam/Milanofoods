@@ -1,87 +1,12 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { HIDDEN_CATEGORY_SLUGS } from "@/lib/category-visibility";
-import { getProductGalleryImageUrls, getProductImageUrl } from "@/lib/product-images";
-import { getMojitoSyrupImage } from "@/lib/products";
+import { getPublicProducts } from "@/lib/catalog-data";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Products are always available: there is no stock tracking on the storefront.
-const ALWAYS_AVAILABLE_UNITS = 1_000_000;
-
 export async function GET() {
   try {
-    const databaseProducts = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        isPublished: true,
-        category: {
-          isActive: true,
-          slug: { notIn: [...HIDDEN_CATEGORY_SLUGS] },
-        },
-      },
-      include: { category: true, packagingOptions: { where: { isEnabled: true }, orderBy: { unitsPerPackage: "asc" } } },
-      orderBy: { createdAt: "desc" },
-    });
-
-    const products = databaseProducts.map((product) => {
-      const availableStock = ALWAYS_AVAILABLE_UNITS;
-      const minimumOrderQuantity = product.minimumOrderQuantity;
-      const mojitoImage = product.category.slug === "mojito-syrups"
-        ? getMojitoSyrupImage(product.flavor, product.name, product.slug)
-        : undefined;
-      const storedImage = getProductImageUrl(
-        product.imageUrl,
-        product.id,
-        product.updatedAt,
-        product.category.imageUrl,
-        product.category.id,
-        product.category.slug,
-        product.category.updatedAt,
-      );
-      const databaseGalleryImageUrls = getProductGalleryImageUrls(
-        product.imageUrl,
-        product.galleryImageUrls,
-        product.id,
-        product.updatedAt,
-        product.category.imageUrl,
-        product.category.id,
-        product.category.slug,
-        product.category.updatedAt,
-      );
-      const image = mojitoImage || storedImage || "/images/milano-mint-bottle-cutout.png";
-      const galleryImageUrls = mojitoImage
-        ? [mojitoImage, ...databaseGalleryImageUrls.filter((galleryImage) => galleryImage !== storedImage)]
-        : databaseGalleryImageUrls;
-
-      return {
-        id: product.slug,
-        databaseId: product.id,
-        sku: product.sku,
-        slug: product.slug,
-        name: product.name,
-        category: product.category.name,
-        categorySlug: product.category.slug,
-        minimumOrderQuantity,
-        packagingOptions: product.packagingOptions.map((option) => ({
-          id: option.id,
-          label: option.label,
-          unitsPerPackage: option.unitsPerPackage,
-        })),
-        galleryImageUrls,
-        image,
-        imageUrl: image,
-        description: product.description || "",
-        badge: product.badge || undefined,
-        size: product.size || "",
-        flavor: product.flavor,
-        variantType: product.variantType,
-        availableStock,
-        isPublished: product.isPublished,
-        inStock: true,
-      };
-    });
+    const products = await getPublicProducts();
 
     return NextResponse.json(products, {
       headers: { "Cache-Control": "no-store" },
