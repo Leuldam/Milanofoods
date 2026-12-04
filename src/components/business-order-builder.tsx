@@ -176,7 +176,18 @@ export default function BusinessOrderBuilder() {
           </label>
         </div>
 
-        {loading && <p className="business-order-status">Loading current products and carton availability…</p>}
+        {loading && (
+          <div className="business-order-grid business-order-loading" role="status" aria-label="Loading current products and carton availability">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <article className="business-order-loading-card" aria-hidden="true" key={index}>
+                <span className="mf-shimmer business-order-loading-label" />
+                <span className="mf-shimmer business-order-loading-title" />
+                <span className="mf-shimmer business-order-loading-line" />
+                <span className="mf-shimmer business-order-loading-line is-short" />
+              </article>
+            ))}
+          </div>
+        )}
         {!loading && error && <p className="business-order-error" role="alert">{error}</p>}
         {!loading && !error && visibleProducts.length === 0 && (
           <div className="business-order-empty">

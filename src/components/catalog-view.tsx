@@ -3,41 +3,74 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { CheckCircle2, Search, X } from "lucide-react";
 import { ProductCard, type StoreProduct } from "@/components/product-card";
 import { groupProductVariants } from "@/lib/product-variants";
 import {
+  ALL_PRODUCTS_DESCRIPTION,
   type CategorySummary,
+  getCategoryDescription,
   getCategoryDisplayName,
   getIceCreamDietaryType,
 } from "@/lib/category-helpers";
 import { isHiddenCategorySlug } from "@/lib/category-visibility";
 
-export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: string }) {
-  const [categories, setCategories] = useState<CategorySummary[]>([]);
-  const [products, setProducts] = useState<StoreProduct[]>([]);
-  const [activeSlug, setActiveSlug] = useState<string>(initialCategorySlug || "all");
+export function CatalogView({
+  initialCategorySlug,
+  initialCategories,
+  initialProducts,
+}: {
+  initialCategorySlug?: string;
+  initialCategories?: CategorySummary[];
+  initialProducts?: StoreProduct[];
+}) {
+  const hasInitialData = initialCategories !== undefined && initialProducts !== undefined;
+  const [categories, setCategories] = useState<CategorySummary[]>(() => initialCategories ?? []);
+  const [products, setProducts] = useState<StoreProduct[]>(() => initialProducts ?? []);
+  const [activeSlug, setActiveSlug] = useState<string>(() =>
+    initialCategorySlug && !isHiddenCategorySlug(initialCategorySlug)
+      ? initialCategorySlug
+      : "all",
+  );
   const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "FASTING" | "NON_FASTING">("ALL");
-  const [variantType, setVariantType] = useState<string>("");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"featured" | "name-asc" | "name-desc">("featured");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !hasInitialData);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (initialCategories !== undefined) {
+      setCategories(initialCategories);
+    }
+  }, [initialCategories]);
+
+  useEffect(() => {
+    if (initialProducts !== undefined) {
+      setProducts(initialProducts);
+    }
+  }, [initialProducts]);
+
+  useEffect(() => {
+    setDietaryFilter("ALL");
     if (initialCategorySlug) {
       if (!isHiddenCategorySlug(initialCategorySlug)) {
         setActiveSlug(initialCategorySlug);
       }
+    } else if (hasInitialData) {
+      setActiveSlug("all");
     } else {
       const param = new URLSearchParams(window.location.search).get("category");
       if (param && !isHiddenCategorySlug(param)) {
         setActiveSlug(param);
       }
     }
-  }, [initialCategorySlug]);
+  }, [initialCategorySlug, hasInitialData]);
 
   useEffect(() => {
+    if (hasInitialData) {
+      setLoading(false);
+      return;
+    }
+
     let active = true;
     async function load() {
       try {
@@ -73,7 +106,7 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
     return () => {
       active = false;
     };
-  }, [initialCategorySlug]);
+  }, [initialCategorySlug, hasInitialData]);
 
   const activeCategory = useMemo(
     () =>
@@ -95,28 +128,10 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
     );
   }, [products, activeSlug, activeCategory]);
 
-  const variantTypes = useMemo(() => {
-    const types = Array.from(
-      new Set(categoryProducts.map((p) => p.variantType).filter((v): v is string => Boolean(v))),
-    );
-    const preferredOrder = isIceCream ? ["Hard", "Soft"] : ["Powder", "Liquid"];
-    return types.sort((a, b) => {
-      const ia = preferredOrder.indexOf(a);
-      const ib = preferredOrder.indexOf(b);
-      if (ia < 0 && ib < 0) return a.localeCompare(b);
-      if (ia < 0) return 1;
-      if (ib < 0) return -1;
-      return ia - ib;
-    });
-  }, [categoryProducts, isIceCream]);
-
   const filteredProducts = useMemo(() => {
     const search = q.trim().toLowerCase();
     return categoryProducts.filter((p) => {
       if (isIceCream && dietaryFilter !== "ALL" && getIceCreamDietaryType(p) !== dietaryFilter) {
-        return false;
-      }
-      if (variantType && p.variantType !== variantType) {
         return false;
       }
       if (
@@ -129,71 +144,52 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
       }
       return true;
     });
-  }, [categoryProducts, isIceCream, dietaryFilter, variantType, q]);
+  }, [categoryProducts, isIceCream, dietaryFilter, q]);
 
-  const productGroups = useMemo(() => {
-    const groups = groupProductVariants(filteredProducts);
-    if (sort === "name-asc") {
-      return [...groups].sort((a, b) => a.product.name.localeCompare(b.product.name));
-    }
-    if (sort === "name-desc") {
-      return [...groups].sort((a, b) => b.product.name.localeCompare(a.product.name));
-    }
-    return groups;
-  }, [filteredProducts, sort]);
+  const productGroups = useMemo(
+    () => groupProductVariants(filteredProducts),
+    [filteredProducts],
+  );
 
   const pageTitle = activeCategory
     ? getCategoryDisplayName(activeCategory.slug, activeCategory.name)
     : "All Products";
+  const pageDescription = activeCategory
+    ? getCategoryDescription(activeCategory.slug, activeCategory.description, pageTitle)
+    : ALL_PRODUCTS_DESCRIPTION;
 
   return (
     <main className="mf-catalog-page">
       <div className="wrap">
-        {/* Clean Enterprise Catalog Header */}
         <header className="mf-catalog-header">
-          <div className="mf-catalog-heading-row">
-            <div>
-              <h1>{pageTitle}</h1>
-              {activeCategory?.description && (
-                <p className="mf-catalog-subtitle">{activeCategory.description}</p>
+          <div className="mf-catalog-top-meta">
+            <nav className="mf-catalog-breadcrumb" aria-label="Breadcrumb">
+              <Link href="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              {activeCategory ? (
+                <>
+                  <Link href="/products">Products</Link>
+                  <span aria-hidden="true">/</span>
+                  <span>{pageTitle}</span>
+                </>
+              ) : (
+                <span>Products</span>
               )}
-            </div>
-            {!loading && (
-              <span className="mf-catalog-count-pill">
-                {productGroups.length} {productGroups.length === 1 ? "product" : "products"}
-              </span>
-            )}
+            </nav>
+
+            <span className="mf-catalog-ready-badge">
+              <CheckCircle2 size={13} strokeWidth={2.4} aria-hidden="true" />
+              Ready for Retail &amp; Café Dispatch
+            </span>
           </div>
 
-          {/* Horizontal Category Switcher Pills */}
-          <nav className="mf-cat-pills" aria-label="Product categories">
-            <Link
-              href="/products"
-              className={`mf-cat-pill${activeSlug === "all" ? " is-active" : ""}`}
-              onClick={() => {
-                setActiveSlug("all");
-                setDietaryFilter("ALL");
-                setVariantType("");
-              }}
-            >
-              All Products
-            </Link>
-            {categories.map((cat) => {
-              const isSelected = activeCategory?.slug === cat.slug || activeSlug === cat.slug;
-              return (
-                <Link
-                  key={cat.id}
-                  href={`/categories/${cat.slug}`}
-                  className={`mf-cat-pill${isSelected ? " is-active" : ""}`}
-                >
-                  {getCategoryDisplayName(cat.slug, cat.name)}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="mf-catalog-heading-row">
+            <h1>{pageTitle}</h1>
+          </div>
+
         </header>
 
-        {/* Search, Dietary & Style Filters */}
+        {/* Search and dietary filters */}
         <div className="mf-catalog-toolbar">
           <div className="mf-catalog-search-box">
             <Search size={16} className="mf-catalog-search-icon" aria-hidden="true" />
@@ -216,71 +212,31 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
             )}
           </div>
 
-          <div className="mf-catalog-sort-wrap">
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <select
-              aria-label="Sort products"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as "featured" | "name-asc" | "name-desc")}
-            >
-              <option value="featured">Featured</option>
-              <option value="name-asc">Name: A to Z</option>
-              <option value="name-desc">Name: Z to A</option>
-            </select>
-          </div>
         </div>
 
-        {/* Sub-category Pills (Fasting / Non-Fasting for Ice Cream + Style Pills) */}
-        {(isIceCream || variantTypes.length > 1) && (
+        {/* Dietary filters are only relevant to ice cream products. */}
+        {isIceCream && (
           <div className="mf-catalog-subfilters">
-            {isIceCream && (
-              <div className="category-sub-tabs" role="tablist" aria-label="Dietary category">
-                {(
-                  [
-                    ["ALL", "All Ice Cream"],
-                    ["FASTING", "Fasting"],
-                    ["NON_FASTING", "Non-Fasting"],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    role="tab"
-                    aria-selected={dietaryFilter === val}
-                    className={`category-sub-tab${dietaryFilter === val ? " is-active" : ""}`}
-                    onClick={() => setDietaryFilter(val)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {variantTypes.length > 1 && (
-              <div className="category-sub-tabs" role="tablist" aria-label="Product style or format">
+            <div className="category-sub-tabs" role="tablist" aria-label="Dietary category">
+              {(
+                [
+                  ["ALL", "All Ice Cream"],
+                  ["FASTING", "Fasting"],
+                  ["NON_FASTING", "Non-Fasting"],
+                ] as const
+              ).map(([val, label]) => (
                 <button
+                  key={val}
                   type="button"
                   role="tab"
-                  aria-selected={variantType === ""}
-                  className={`category-sub-tab${variantType === "" ? " is-active" : ""}`}
-                  onClick={() => setVariantType("")}
+                  aria-selected={dietaryFilter === val}
+                  className={`category-sub-tab${dietaryFilter === val ? " is-active" : ""}`}
+                  onClick={() => setDietaryFilter(val)}
                 >
-                  All {isIceCream ? "Styles" : "Formats"}
+                  {label}
                 </button>
-                {variantTypes.map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    role="tab"
-                    aria-selected={variantType === type}
-                    className={`category-sub-tab${variantType === type ? " is-active" : ""}`}
-                    onClick={() => setVariantType(type)}
-                  >
-                    {type}
-                  </button>
-                ))}
-              </div>
-            )}
+              ))}
+            </div>
           </div>
         )}
 
@@ -288,7 +244,7 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
         {loading ? (
           <div className="mf-catalog-grid">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="mf-pcard-skeleton" />
+              <div key={i} className="mf-pcard-skeleton mf-shimmer" />
             ))}
           </div>
         ) : error ? (
@@ -317,10 +273,7 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
             </div>
             <div className="category-coming-soon-copy">
               <h3>{pageTitle} — Launching Soon</h3>
-              <p>
-                {activeCategory.description ||
-                  `We are preparing our ${pageTitle} lineup. Contact Milano Foods for wholesale inquiries or pre-orders.`}
-              </p>
+              <p>{pageDescription}</p>
               <div className="category-coming-soon-actions">
                 <Link href="/contact" className="btn btn-small">
                   Contact Sales
@@ -341,7 +294,6 @@ export function CatalogView({ initialCategorySlug }: { initialCategorySlug?: str
               onClick={() => {
                 setQ("");
                 setDietaryFilter("ALL");
-                setVariantType("");
               }}
             >
               Reset filters

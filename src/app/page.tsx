@@ -2,551 +2,1420 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { CategorySection, CategoryShowcases, MilanoPromiseSection } from "@/components/sections";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Award,
+  Check,
+  CupSoda,
+  Droplets,
+  IceCreamCone,
+  Leaf,
+  Milk,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Star,
+} from "lucide-react";
+import {
+  CategorySection,
+  CategoryShowcases,
+  HomeReviewsShowcase,
+  MilanoCorporatePillars,
+  MilanoPromiseSection,
+} from "@/components/sections";
+import type { StoreProduct } from "@/components/product-card";
+import { useStore } from "@/components/store-provider";
+import { getPreferredProductVariant } from "@/lib/product-variants";
 
-type HeroSlide = {
+type HeroFeature = {
+  tone: "dark" | "mid" | "soft";
+  kind: "scoop" | "leaf" | "award" | "droplet" | "soda" | "shield" | "milk";
+  title: string;
+  description: string;
+};
+
+type HeroShowcaseItem = {
   id: string;
-  name: string;
-  lines: [string, string];
-  text: string;
-  cta: string;
+  indexLabel: string;
+  categorySlug: string;
+  cardTitle: string;
+  sizeTag: string;
+  headlineTop: string;
+  headlineAccent: string;
+  description: string;
+  badgeTop: string;
+  badgeBottom: string;
   href: string;
   image: string;
   alt: string;
-  washFrom: string;
-  washTo: string;
-  accent: string;
+  tiltDeg: number;
+  features: [HeroFeature, HeroFeature, HeroFeature];
 };
 
-const heroSlides: HeroSlide[] = [
+const AUTO_ROTATE_MS = 4800;
+
+const HERO_ITEMS: HeroShowcaseItem[] = [
   {
-    id: "mojito-syrup",
-    name: "Mojito Syrup",
-    lines: ["Bright flavors,", "ready to pour."],
-    text: "Fruit-forward syrup for mocktails and creative drinks.",
-    cta: "Shop mojito syrup",
-    href: "/products?category=mojito-syrups",
-    image: "/images/mojitol.png",
-    alt: "Milano Mojito Syrup bottle",
-    washFrom: "#DDF0DF",
-    washTo: "#ADD7B4",
-    accent: "#286648",
-  },
-  {
-    id: "ice-cream-powder",
-    name: "Ice Cream Powder",
-    lines: ["Make every scoop", "a Milano moment."],
-    text: "Choose your favorite flavor in hard or soft style.",
-    cta: "Shop ice cream powder",
-    href: "/products?category=ice-cream-powders",
+    id: "ice-cream-powders",
+    indexLabel: "01 / ICE CREAM LINE",
+    categorySlug: "ice-cream-powders",
+    cardTitle: "ICE CREAM POWDER",
+    sizeTag: "1 KG",
+    headlineTop: "COMMERCIAL & HOME",
+    headlineAccent: "Ice Cream Powder",
+    description:
+      "Precision-milled soft-serve and hard-scoop ice cream formulations crafted in Addis Ababa for consistent overrun, clean melt, and rich flavor.",
+    badgeTop: "HARD & SOFT SERVE",
+    badgeBottom: "Fasting & Dairy",
+    href: "/categories/ice-cream-powders",
     image: "/images/milanoice.png",
-    alt: "Milano Ice Cream Powder",
-    washFrom: "#FFF0D7",
-    washTo: "#EBC98E",
-    accent: "#795722",
+    alt: "Milano Ice Cream Powder 1 kg pack",
+    tiltDeg: -6,
+    features: [
+      {
+        tone: "dark",
+        kind: "scoop",
+        title: "DUAL MACHINE FORMAT",
+        description: "Engineered for commercial soft-serve dispensers and artisan batch freezers.",
+      },
+      {
+        tone: "mid",
+        kind: "leaf",
+        title: "FASTING & DAIRY OPTIONS",
+        description: "Fruit-based fasting recipes alongside classic vanilla and chocolate cream.",
+      },
+      {
+        tone: "soft",
+        kind: "award",
+        title: "HIGH-YIELD 1 KG PACK",
+        description: "Dissolves cleanly in chilled water or milk for dependable daily service.",
+      },
+    ],
   },
   {
-    id: "milkshake-powder",
-    name: "Milkshake Powder",
-    lines: ["Make it creamy,", "make it Milano."],
-    text: "Powder and liquid options for cafés and home.",
-    cta: "Shop milkshake",
-    href: "/products?category=milkshake-powders",
+    id: "mojito-syrups",
+    indexLabel: "02 / BEVERAGE SYRUPS",
+    categorySlug: "mojito-syrups",
+    cardTitle: "MOJITO SYRUP",
+    sizeTag: "750 ML",
+    headlineTop: "CRISP BOTANICAL",
+    headlineAccent: "Mojito Syrups",
+    description:
+      "Concentrated fruit and mint beverage syrups bottled for specialty coffee bars, hotel lounges, restaurants, and refreshing home mocktails.",
+    badgeTop: "750 ML BAR SERIES",
+    badgeBottom: "10+ Signature Flavors",
+    href: "/categories/mojito-syrups",
+    image: "/mojitosyrup/apple.png",
+    alt: "Milano Apple Mojito Syrup bottle and apple drink",
+    tiltDeg: -4.5,
+    features: [
+      {
+        tone: "dark",
+        kind: "droplet",
+        title: "VIBRANT AROMA PROFILE",
+        description: "Mint, strawberry, mango, tropical blue, passionfruit, and citrus varieties.",
+      },
+      {
+        tone: "mid",
+        kind: "soda",
+        title: "BARISTA & BAR READY",
+        description: "Balanced density for layered iced sodas, lemonades, and signature coolers.",
+      },
+      {
+        tone: "soft",
+        kind: "shield",
+        title: "CONSISTENT POUR",
+        description: "Uniform sweetness and clarity from the first glass to the final serving.",
+      },
+    ],
+  },
+  {
+    id: "milkshake-powders",
+    indexLabel: "03 / DESSERT BASES",
+    categorySlug: "milkshake-powders",
+    cardTitle: "MILKSHAKE MIX",
+    sizeTag: "1 & 5 KG",
+    headlineTop: "VELVETY CAFÉ",
+    headlineAccent: "Milkshake Mixes",
+    description:
+      "Full-bodied powder and liquid milkshake bases formulated to blend thick, creamy café shakes in under thirty seconds.",
+    badgeTop: "POWDER & LIQUID",
+    badgeBottom: "Café Grade Texture",
+    href: "/categories/milkshake-powders",
     image: "/images/milanomilk.png",
-    alt: "Milano Milkshake Powder",
-    washFrom: "#F8E2DF",
-    washTo: "#EABDB3",
-    accent: "#8B4F46",
+    alt: "Milano Milkshake Powder 5 kg tub",
+    tiltDeg: -5.5,
+    features: [
+      {
+        tone: "dark",
+        kind: "milk",
+        title: "TWO SERVICE FORMATS",
+        description: "Available in 1 kg retail pouches and 5 kg commercial food-service tubs.",
+      },
+      {
+        tone: "mid",
+        kind: "leaf",
+        title: "FOUR CLASSIC FLAVORS",
+        description: "Strawberry, chocolate, vanilla bean, and ripe tropical mango.",
+      },
+      {
+        tone: "soft",
+        kind: "award",
+        title: "RAPID 30-SECOND BLEND",
+        description: "Holds stable foam and smooth body with cold milk and crushed ice.",
+      },
+    ],
   },
 ];
 
+function FeatureGlyph({ kind }: { kind: HeroFeature["kind"] }) {
+  switch (kind) {
+    case "scoop":
+      return <IceCreamCone size={19} strokeWidth={2} />;
+    case "droplet":
+      return <Droplets size={19} strokeWidth={2} />;
+    case "soda":
+      return <CupSoda size={19} strokeWidth={2} />;
+    case "shield":
+      return <ShieldCheck size={19} strokeWidth={2} />;
+    case "milk":
+      return <Milk size={19} strokeWidth={2} />;
+    case "award":
+      return <Award size={19} strokeWidth={2} />;
+    default:
+      return <Leaf size={19} strokeWidth={2} />;
+  }
+}
+
 const heroCss = `
-.hc-scroll {
-  --hc-height: max(540px, 100svh);
-  --hc-step: clamp(280px, 38svh, 400px);
-  --hc-top: 0px;
+.mf-lux-hero {
+  --lux-green: #0e4429;
+  --lux-green-deep: #072817;
+  --lux-emerald: #18683f;
+  --lux-leaf: #3ca365;
+  --lux-sage-bg: #f4f9f6;
+  --lux-sage-tint: #e8f2ec;
+  --lux-ink: #091c11;
+  --lux-muted: #4e6357;
   position: relative;
-  height: calc(var(--hc-height) + var(--hc-step) + var(--hc-step));
-}
-.hc {
-  --hc-art-h: clamp(190px, 34svh, 360px);
-  --ink: #03291f;
-  --cream: #faf7f0;
-  --pad: 20px;
-  --scroll-copy-x: 0px;
-  --scroll-copy-y: 0px;
-  --scroll-copy-opacity: 1;
-  --scroll-art-y: 0px;
-  --scroll-art-opacity: 1;
-  --scroll-art-scale: 1;
-  --scroll-bg-y: 0px;
-  --scroll-bg-scale: 1.02;
-  position: sticky;
-  top: var(--hc-top);
-  height: var(--hc-height);
-  overflow: hidden; isolation: isolate;
-  background: #ddf0df;
-  color: var(--ink);
-  touch-action: pan-y;
-}
-.hc, .hc *, .hc *::before, .hc *::after { box-sizing: border-box; }
-.hc :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.hc-sr {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 52% 36%, #ffffff 0%, #f9fcfa 42%, var(--lux-sage-bg) 78%, var(--lux-sage-tint) 100%);
+  color: var(--lux-ink);
+  padding-top: clamp(82px, 9vh, 104px);
+  padding-bottom: 0;
+  isolation: isolate;
 }
 
-.hc-bg {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-  transform: translate3d(0, var(--scroll-bg-y), 0) scale(var(--scroll-bg-scale));
-  transform-origin: center;
-  will-change: transform;
+.mf-lux-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(14, 68, 41, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 68, 41, 0.03) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 50% 42%, black 15%, transparent 78%);
+  pointer-events: none;
+  z-index: 0;
 }
-.hc-wash {
-  position: absolute; inset: 0;
-  background: linear-gradient(160deg, var(--wa), var(--wb));
-  opacity: 0;
-  transition: opacity 820ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hc-wash[data-active="true"] { opacity: 1; }
 
-.hc-slide {
-  position: absolute; inset: 0; z-index: 1;
-  display: flex; flex-direction: column; justify-content: center; gap: 14px;
-  padding: 16px var(--pad) 92px;
+.mf-lux-hero *,
+.mf-lux-hero *::before,
+.mf-lux-hero *::after {
+  box-sizing: border-box;
 }
-.hc-copy {
-  position: relative; display: grid; gap: 14px; justify-items: start;
-  transform: translate3d(var(--scroll-copy-x), var(--scroll-copy-y), 0);
-  opacity: var(--scroll-copy-opacity);
-  will-change: transform, opacity;
+
+.mf-lux-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
-.hc-title {
+
+.mf-lux-wrap {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: min(1340px, calc(100% - 48px));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(16px, 2.2vh, 30px);
+}
+
+/* 3-Column Stage */
+.mf-lux-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 1.12fr) minmax(300px, 1.12fr) minmax(255px, 0.88fr);
+  align-items: center;
+  align-content: center;
+  gap: clamp(20px, 2.8vw, 48px);
+  padding-block: clamp(6px, 1.5vh, 20px);
+}
+
+/* Left Column */
+.mf-lux-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  z-index: 3;
+}
+
+.mf-lux-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(14, 68, 41, 0.14);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lux-green);
+  box-shadow: 0 4px 14px rgba(14, 68, 41, 0.05);
+  animation: mf-lux-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mf-lux-kicker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lux-leaf);
+}
+
+.mf-lux-headline {
   margin: 0;
-  font-family: var(--font-sans, "Manrope", "Helvetica Neue", Arial, sans-serif);
-  font-size: clamp(2.3rem, 10.4vw, 3.6rem);
-  font-weight: 750; line-height: 1.04; letter-spacing: -0.045em;
-  text-wrap: balance;
-  animation: hc-copy-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 3.5vw, 3.55rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--lux-ink);
+  animation: mf-lux-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 35ms both;
 }
-.hc-line {
+
+.mf-lux-headline-top {
   display: block;
-}
-.hc-title em.hc-line { font-weight: 500; font-style: italic; color: var(--accent); }
-.hc-text {
-  margin: 0; max-width: 32rem; font-size: 1.0625rem; line-height: 1.6;
-  color: rgba(3, 41, 31, 0.84);
-  animation: hc-copy-in 760ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
-}
-.hc-actions {
-  display: flex; flex-wrap: wrap; gap: 10px 14px; width: 100%; margin-top: 4px;
-  animation: hc-copy-in 820ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
-}
-.hc-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: 0 24px; border-radius: 2px;
-  font-size: 1rem; font-weight: 600; text-decoration: none;
-  transition: background-color 0.25s, border-color 0.25s;
-}
-.hc-btn-solid { background: var(--ink); color: var(--cream); }
-.hc-btn-solid:hover { background: #073d2e; }
-.hc-btn-secondary {
-  border: 1px solid rgba(3, 41, 31, 0.34);
-  background: rgba(255, 255, 255, 0.26);
-  color: var(--ink);
-}
-.hc-btn-secondary:hover { background: rgba(255, 255, 255, 0.55); }
-
-.hc-art {
-  order: -1; position: relative; height: var(--hc-art-h); flex: 0 0 auto;
-  transform: translate3d(0, var(--scroll-art-y), 0) scale(var(--scroll-art-scale));
-  opacity: var(--scroll-art-opacity);
-  will-change: transform, opacity;
-}
-.hc-bottle {
-  position: absolute; inset: 0; width: min(86%, 520px); margin-inline: auto;
-}
-.hc-float {
-  position: absolute; inset: 0;
-  animation: hc-art-in 800ms cubic-bezier(0.22, 1, 0.36, 1) 50ms both;
-}
-.hc-float img {
-  object-fit: contain; -webkit-user-drag: none;
-  filter: drop-shadow(0 18px 22px rgba(3, 41, 31, 0.24));
-}
-.hc-controls {
-  position: absolute; z-index: 2; inset: auto 0 max(12px, env(safe-area-inset-bottom, 0px));
-  display: flex; align-items: center; gap: 14px;
-  padding: 0 var(--pad);
-}
-.hc-tabs { display: flex; flex: 1; gap: clamp(8px, 2vw, 24px); max-width: 820px; }
-.hc-tab {
-  position: relative; flex: 1; min-width: 0; padding: 12px 0;
-  background: none; border: 0; color: inherit; font: inherit;
-  text-align: center; cursor: pointer; opacity: 0.65; transition: opacity 0.2s;
-}
-.hc-tab-label {
-  display: block; font-size: clamp(0.7rem, 1vw, 0.875rem); font-weight: 600; line-height: 1.3;
-}
-.hc-tab[aria-current="true"], .hc-tab:hover { opacity: 1; }
-.hc-tab[aria-current="true"] .hc-tab-label { color: var(--accent); }
-.hc-tab::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px;
-  background: var(--accent); transform: scaleX(0); transform-origin: left;
-  transition: transform 280ms ease;
-}
-.hc-tab[aria-current="true"]::after { transform: scaleX(1); }
-.hc-buttons { display: flex; gap: 8px; }
-.hc-iconbtn {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 2px;
-  border: 0; background: rgba(255, 255, 255, 0.45);
-  color: var(--ink); cursor: pointer; transition: background-color 0.25s, opacity 0.25s;
-}
-.hc-iconbtn:hover:not(:disabled) { background: #fff; }
-.hc-iconbtn:disabled { opacity: 0.35; cursor: default; }
-
-@keyframes hc-copy-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-@keyframes hc-art-in {
-  from { opacity: 0; transform: translate3d(22px, 8px, 0) scale(0.96); }
-  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  text-transform: uppercase;
 }
 
-@media (max-width: 599px) {
-  .hc-scroll {
-    --hc-height: max(500px, 100svh);
-    --hc-step: clamp(200px, 28svh, 280px);
+.mf-lux-headline-accent {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.65rem, 4.15vw, 4.15rem);
+  letter-spacing: -0.015em;
+  color: var(--lux-green);
+  line-height: 0.98;
+  margin-top: 2px;
+}
+
+.mf-lux-desc {
+  margin: 0;
+  max-width: 40ch;
+  font-size: clamp(0.92rem, 1vw, 0.99rem);
+  line-height: 1.66;
+  color: var(--lux-muted);
+  animation: mf-lux-fade-up 540ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
+}
+
+/* CTA + Stepper */
+.mf-lux-cta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 6px;
+  animation: mf-lux-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 105ms both;
+}
+
+.mf-lux-cart-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  height: 54px;
+  padding: 6px 26px 6px 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lux-green);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.83rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow: 0 16px 32px rgba(14, 68, 41, 0.22);
+  transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mf-lux-cart-btn:hover {
+  background: var(--lux-green-deep);
+  transform: translateY(-2px);
+  box-shadow: 0 20px 36px rgba(7, 40, 23, 0.28);
+}
+
+.mf-lux-cart-btn.is-added {
+  background: var(--lux-emerald);
+}
+
+.mf-lux-cart-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--lux-green);
+  flex-shrink: 0;
+}
+
+.mf-lux-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mf-lux-step-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(14, 68, 41, 0.14);
+  background: #ffffff;
+  color: var(--lux-ink);
+  box-shadow: 0 6px 14px rgba(14, 68, 41, 0.06);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.mf-lux-step-btn:hover:not(:disabled) {
+  border-color: var(--lux-green);
+  background: var(--lux-sage-bg);
+  transform: scale(1.06);
+}
+
+.mf-lux-step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mf-lux-qty-pill {
+  display: grid;
+  place-items: center;
+  min-width: 42px;
+  height: 42px;
+  padding-inline: 8px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--lux-green);
+  box-shadow:
+    0 0 0 4px rgba(14, 68, 41, 0.1),
+    0 8px 18px rgba(14, 68, 41, 0.08);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--lux-green);
+}
+
+/* Center Stage Product + Luxury Architectural Badges */
+.mf-lux-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(320px, 44vh, 460px);
+  z-index: 2;
+  user-select: none;
+}
+
+.mf-lux-halo {
+  position: absolute;
+  width: min(82%, 350px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(60, 163, 101, 0.16) 0%, rgba(14, 68, 41, 0.05) 55%, transparent 74%);
+  border: 1px solid rgba(14, 68, 41, 0.08);
+  pointer-events: none;
+}
+
+.mf-lux-halo::after {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(14, 68, 41, 0.12);
+}
+
+.mf-lux-pack-stage {
+  position: relative;
+  width: min(100%, 415px);
+  height: clamp(320px, 45vh, 460px);
+  transform: rotate(var(--pack-tilt, -6deg));
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: mf-lux-pack-in 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mf-lux-visual:hover .mf-lux-pack-stage {
+  transform: rotate(calc(var(--pack-tilt, -6deg) + 2deg)) translateY(-6px) scale(1.025);
+}
+
+.mf-lux-pack-float {
+  position: absolute;
+  inset: 0;
+  animation: mf-lux-idle 5.4s ease-in-out infinite;
+}
+
+.mf-lux-pack-img {
+  object-fit: contain;
+  filter:
+    drop-shadow(0 28px 36px rgba(7, 40, 23, 0.22))
+    drop-shadow(0 8px 14px rgba(7, 40, 23, 0.1));
+}
+
+/* Luxury White & Green Overlapping Badges */
+.mf-lux-badges {
+  position: absolute;
+  left: -2%;
+  bottom: 13%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  pointer-events: none;
+  animation: mf-lux-badge-in 580ms cubic-bezier(0.22, 1, 0.36, 1) 85ms both;
+}
+
+.mf-lux-badge-white {
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid var(--lux-green);
+  box-shadow: 0 12px 24px rgba(7, 40, 23, 0.14);
+  transform: rotate(-3deg);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lux-green);
+  white-space: nowrap;
+}
+
+.mf-lux-badge-green {
+  margin-top: -6px;
+  margin-left: 28px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  background: var(--lux-green);
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 14px 26px rgba(7, 40, 23, 0.22);
+  transform: rotate(-1.5deg);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.08rem;
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+/* Right Column: 3 Tonal Green Specification Callouts */
+.mf-lux-features {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 3;
+  animation: mf-lux-fade-up 540ms cubic-bezier(0.22, 1, 0.36, 1) 75ms both;
+}
+
+.mf-lux-feature {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.mf-lux-ficon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 10px 20px rgba(7, 40, 23, 0.1);
+}
+
+.mf-lux-ficon[data-tone="dark"] {
+  background: var(--lux-green);
+  color: #ffffff;
+}
+
+.mf-lux-ficon[data-tone="mid"] {
+  background: var(--lux-emerald);
+  color: #ffffff;
+}
+
+.mf-lux-ficon[data-tone="soft"] {
+  background: #ffffff;
+  color: var(--lux-green);
+  border: 1.5px solid rgba(14, 68, 41, 0.2);
+}
+
+.mf-lux-ftitle {
+  margin: 0 0 3px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lux-ink);
+}
+
+.mf-lux-fdesc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--lux-muted);
+}
+
+/* Bottom Milano Emerald Dock */
+.mf-lux-dock-outer {
+  position: relative;
+}
+
+.mf-lux-dock {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px 30px 0 0;
+  background: linear-gradient(135deg, #0e4429 0%, #072918 100%);
+  background-image:
+    radial-gradient(circle at 50% 130%, rgba(116, 211, 152, 0.14) 0%, transparent 60%),
+    linear-gradient(135deg, #0f482b 0%, #072918 100%);
+  padding: 24px 32px 24px;
+  box-shadow: 0 -12px 36px rgba(7, 40, 23, 0.14);
+}
+
+.mf-lux-dock-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 30px);
+  align-items: center;
+}
+
+.mf-lux-mini {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 114px;
+  padding-left: 74px;
+  cursor: pointer;
+  outline: none;
+}
+
+.mf-lux-mini:focus-visible .mf-lux-mini-card {
+  box-shadow: 0 0 0 3px #74d398, 0 14px 26px rgba(5, 30, 18, 0.3);
+}
+
+.mf-lux-mini-thumb {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 88px;
+  height: 118px;
+  transform: translateY(-50%) rotate(-4deg);
+  z-index: 3;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.mf-lux-mini-thumb img {
+  object-fit: contain;
+  filter: drop-shadow(0 12px 16px rgba(4, 24, 14, 0.38));
+}
+
+.mf-lux-mini:hover .mf-lux-mini-thumb,
+.mf-lux-mini[data-active="true"] .mf-lux-mini-thumb {
+  transform: translateY(-54%) rotate(-6deg) scale(1.07);
+}
+
+.mf-lux-mini-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 14px 16px 14px 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 12px 24px rgba(4, 24, 14, 0.22);
+  transition: transform 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+}
+
+.mf-lux-mini:hover .mf-lux-mini-card {
+  transform: translateY(-2px);
+  background: #ffffff;
+}
+
+.mf-lux-mini[data-active="true"] .mf-lux-mini-card {
+  background: #ffffff;
+  border-color: #74d398;
+  box-shadow: 0 14px 28px rgba(4, 24, 14, 0.3);
+}
+
+.mf-lux-mini-title {
+  margin: 0 0 5px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lux-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mf-lux-mini-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mf-lux-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--lux-emerald);
+}
+
+.mf-lux-size-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--lux-muted);
+  white-space: nowrap;
+}
+
+.mf-lux-mini-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mf-lux-order-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding-inline: 13px;
+  border-radius: 999px;
+  background: var(--lux-green);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mf-lux-order-pill:hover {
+  background: var(--lux-green-deep);
+  transform: scale(1.03);
+}
+
+.mf-lux-active-dot {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--lux-emerald);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.mf-lux-mini[data-active="true"] .mf-lux-active-dot {
+  opacity: 1;
+}
+
+.mf-lux-mini-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--lux-green), var(--lux-leaf));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.mf-lux-mini[data-active="true"][data-paused="false"] .mf-lux-mini-progress {
+  animation: mf-lux-auto-bar ${AUTO_ROTATE_MS}ms linear forwards;
+}
+
+.mf-lux-mobile-pills {
+  display: none;
+}
+
+@keyframes mf-lux-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
   }
-  .hc { --hc-art-h: clamp(170px, 29svh, 250px); --pad: 16px; }
-  .hc-slide {
-    justify-content: center;
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mf-lux-pack-in {
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--pack-tilt, -6deg) - 4deg)) scale(0.93) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(var(--pack-tilt, -6deg)) scale(1) translateY(0);
+  }
+}
+
+@keyframes mf-lux-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translate3d(-10px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mf-lux-idle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes mf-lux-auto-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Tablet */
+@media (max-width: 1059px) {
+  .mf-lux-stage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+  }
+
+  .mf-lux-features {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .mf-lux-feature {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(14, 68, 41, 0.08);
+    border-radius: 16px;
+    padding: 12px 14px;
+    align-items: flex-start;
+  }
+
+  .mf-lux-dock {
+    padding: 20px 20px;
+    border-radius: 26px 26px 0 0;
+  }
+
+  .mf-lux-dock-grid {
+    grid-template-columns: repeat(3, minmax(236px, 1fr));
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 4px;
+  }
+
+  .mf-lux-dock-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mf-lux-mini {
+    scroll-snap-align: start;
+  }
+}
+
+/* Mobile */
+@media (max-width: 679px) {
+  .mf-lux-hero {
+    min-height: 100svh;
+    padding-top: 72px;
+  }
+
+  .mf-lux-wrap {
+    width: calc(100% - 28px);
     gap: 10px;
-    padding: clamp(72px, 10svh, 88px) var(--pad) 74px;
   }
-  .hc-copy { gap: 10px; }
-  .hc-title { font-size: clamp(2.15rem, 9.5vw, 3.2rem); }
-  .hc-text {
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-    overflow: hidden; font-size: 1rem;
+
+  .mf-lux-mobile-pills {
+    display: inline-flex;
+    align-self: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid rgba(14, 68, 41, 0.12);
+    box-shadow: 0 4px 14px rgba(14, 68, 41, 0.05);
   }
-  .hc-float img { filter: drop-shadow(0 12px 16px rgba(3, 41, 31, 0.2)); }
-  .hc-art {
+
+  .mf-lux-mobile-pill {
+    border: 0;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--lux-muted);
+    background: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .mf-lux-mobile-pill[aria-selected="true"] {
+    background: var(--lux-green);
+    color: #ffffff;
+  }
+
+  .mf-lux-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block: 0;
+  }
+
+  .mf-lux-visual {
     order: -1;
-    height: var(--hc-art-h);
     min-height: 0;
-    flex: 0 0 var(--hc-art-h);
   }
-  .hc-btn-solid, .hc-btn-secondary {
-    flex: 1 1 0; min-width: 0; padding-inline: 8px;
-    font-size: 0.8125rem; white-space: nowrap;
-  }
-  .hc-tabs { gap: 4px; }
-  .hc-tab { padding: 10px 0; }
-  .hc-buttons { display: none; }
-}
 
-@media (min-width: 600px) {
-  .hc { --pad: 32px; --hc-art-h: clamp(240px, 38svh, 440px); }
-  .hc-slide { gap: 18px; }
-  .hc-copy { gap: 18px; }
-  .hc-title { font-size: clamp(3rem, 8vw, 4.6rem); }
-  .hc-text { font-size: 1.125rem; }
-}
+  .mf-lux-pack-stage {
+    width: min(66vw, 228px);
+    height: clamp(180px, 25svh, 232px);
+  }
 
-@media (max-width: 899px) and (max-height: 800px) {
-  .hc-scroll { --hc-height: max(500px, 100svh); }
-  .hc { --hc-art-h: clamp(150px, 24svh, 240px); }
-}
-@media (max-width: 899px) and (max-height: 700px) {
-  .hc-scroll { --hc-height: max(480px, 100svh); }
-}
-@media (max-width: 899px) and (max-height: 700px) {
-  .hc-title { font-size: clamp(2rem, 8.6vw, 2.7rem); }
-}
-@media (max-width: 899px) and (max-height: 600px) {
-  .hc-text { display: none; }
-}
-@media (max-width: 599px) and (max-height: 600px) {
-  .hc-scroll { --hc-height: max(420px, 100svh); }
-}
+  .mf-lux-badges {
+    left: 4%;
+    bottom: 5%;
+  }
 
-@media (min-width: 900px) {
-  .hc-scroll {
-    --hc-height: max(560px, 100svh);
-    --hc-step: clamp(280px, 38svh, 400px);
+  .mf-lux-badge-white {
+    padding: 5px 12px;
+    font-size: 0.62rem;
   }
-  .hc {
-    --hc-art-h: min(70svh, 660px);
-    --pad: max(24px, calc((100vw - 1500px) / 2));
-  }
-  .hc-slide {
-    display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-    align-items: center; gap: clamp(24px, 4vw, 64px);
-    padding: 40px var(--pad) 96px;
-  }
-  .hc-copy { gap: 22px; }
-  .hc-art { order: 0; }
-  .hc-title { font-size: clamp(3.2rem, 5.6vw, 6rem); }
-  .hc-text { font-size: 1.1875rem; }
-  .hc-controls { gap: 24px; }
-  .hc-tab { text-align: left; }
-}
-@media (min-width: 1500px) {
-  .hc-title { font-size: clamp(4.5rem, 5vw, 6.8rem); }
-  .hc-text { max-width: 34rem; }
-}
 
-@media (min-width: 900px) and (max-height: 700px) {
-  .hc-scroll { --hc-height: max(500px, 100svh); }
-  .hc { --hc-art-h: 56svh; }
-  .hc-title { font-size: clamp(2.4rem, 5vw, 3.8rem); }
-  .hc-text { font-size: 1rem; }
-  .hc-slide { padding-bottom: 84px; }
-  .hc-copy { gap: 16px; }
-}
+  .mf-lux-badge-green {
+    margin-left: 20px;
+    padding: 6px 14px;
+    font-size: 0.92rem;
+  }
 
-@media (max-width: 899px) and (orientation: landscape) and (max-height: 540px) {
-  .hc-scroll {
-    --hc-height: max(220px, 100svh);
-    --hc-step: clamp(120px, 35svh, 220px);
+  .mf-lux-copy {
+    align-items: center;
+    text-align: center;
+    gap: 7px;
   }
-  .hc { --hc-art-h: min(42svh, 190px); --pad: 28px; }
-  .hc-slide {
-    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: center; gap: 20px; padding: 8px var(--pad) 56px;
+
+  .mf-lux-kicker {
+    display: none;
   }
-  .hc-actions { flex-wrap: nowrap; gap: 6px; }
-  .hc-btn { min-height: 40px; padding: 0 8px; font-size: 0.8125rem; white-space: nowrap; }
-  .hc-btn-solid { flex: 1 1 auto; }
-  .hc-btn-secondary { flex: 0 0 auto; }
-  .hc-art { order: 0; }
-  .hc-title { font-size: clamp(1.6rem, 4.2vw, 2.5rem); }
-  .hc-text { display: none; }
-  .hc-btn { min-height: 44px; }
-  .hc-tab { padding: 8px 0 6px; }
+
+  .mf-lux-headline {
+    font-size: clamp(1.6rem, 7.2vw, 2.05rem);
+  }
+
+  .mf-lux-headline-accent {
+    font-size: clamp(1.95rem, 8.6vw, 2.45rem);
+  }
+
+  .mf-lux-desc {
+    font-size: 0.83rem;
+    line-height: 1.45;
+    max-width: 36ch;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mf-lux-cta-row {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+
+  .mf-lux-cart-btn {
+    height: 46px;
+    padding: 4px 16px 4px 5px;
+    gap: 9px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  .mf-lux-cart-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .mf-lux-stepper {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mf-lux-step-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mf-lux-qty-pill {
+    min-width: 36px;
+    height: 36px;
+    font-size: 0.84rem;
+  }
+
+  .mf-lux-features {
+    display: none;
+  }
+
+  .mf-lux-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid rgba(14, 68, 41, 0.08);
+  }
+
+  .mf-lux-ficon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mf-lux-ftitle {
+    font-size: 0.6rem;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  .mf-lux-fdesc {
+    display: none;
+  }
+
+  .mf-lux-dock-outer {
+    margin-inline: -14px;
+  }
+
+  .mf-lux-dock {
+    border-radius: 22px 22px 0 0;
+    padding: 14px 14px 16px;
+  }
+
+  .mf-lux-dock-grid {
+    grid-template-columns: repeat(3, minmax(248px, 82vw));
+    gap: 14px;
+    padding-inline: max(8px, calc((100% - 248px) / 2));
+  }
+
+  .mf-lux-mini {
+    min-height: 98px;
+    padding-left: 62px;
+  }
+
+  .mf-lux-mini-thumb {
+    width: 72px;
+    height: 96px;
+  }
+
+  .mf-lux-mini-card {
+    padding: 11px 13px 12px 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hc, .hc *, .hc *::before, .hc *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .mf-lux-hero *,
+  .mf-lux-hero *::before,
+  .mf-lux-hero *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 `;
 
-function slideVars(slide: HeroSlide) {
-  return { "--accent": slide.accent } as CSSProperties;
-}
+function ShowcaseHero() {
+  const router = useRouter();
+  const { add } = useStore();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [qty, setQty] = useState(2);
+  const [addedFeedback, setAddedFeedback] = useState(false);
+  const [catalogProducts, setCatalogProducts] = useState<StoreProduct[]>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dockGridRef = useRef<HTMLDivElement>(null);
 
-function washVars(slide: HeroSlide) {
-  return { "--wa": slide.washFrom, "--wb": slide.washTo } as CSSProperties;
-}
+  const activeItem = HERO_ITEMS[activeIndex];
 
-function HeroCarousel() {
-  const count = heroSlides.length;
-  const [index, setIndex] = useState(0);
-  const wrapRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const activeIndexRef = useRef(0);
-  const metricsRef = useRef({ absTop: 0, range: 0, stickyTop: 0 });
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const activeSlide = heroSlides[index];
-  const goTo = (next: number) => {
-    const wrap = wrapRef.current;
-    const stage = stageRef.current;
-    if (!wrap || !stage) return;
+  const scrollDockHorizontally = useCallback((targetIndex: number) => {
+    const container = dockGridRef.current;
+    if (!container || container.scrollWidth <= container.clientWidth + 4) return;
+    const cardEl = container.children.item(targetIndex) as HTMLElement | null;
+    if (!cardEl) return;
+    const targetLeft =
+      cardEl.offsetLeft - (container.clientWidth - cardEl.offsetWidth) / 2;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: "smooth",
+    });
+  }, []);
 
-    const slide = Math.max(0, Math.min(count - 1, next));
-    const absTop = wrap.getBoundingClientRect().top + window.scrollY;
-    const range = wrap.offsetHeight - stage.offsetHeight;
-    const top = absTop + (slide / (count - 1)) * range;
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? "instant" as ScrollBehavior
-      : "smooth";
-    window.scrollTo({ top, behavior });
-  };
+  const selectSlide = useCallback(
+    (nextIndex: number) => {
+      const wrapped = (nextIndex + HERO_ITEMS.length) % HERO_ITEMS.length;
+      setActiveIndex(wrapped);
+      setAddedFeedback(false);
+      scrollDockHorizontally(wrapped);
+    },
+    [scrollDockHorizontally],
+  );
 
   useEffect(() => {
-    const wrap = wrapRef.current;
-    const stage = stageRef.current;
-    if (!wrap || !stage) return;
+    if (isPaused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-    const updateScrollState = () => {
-      const { absTop, range, stickyTop } = metricsRef.current;
-      const scrollProgress = range > 0
-        ? Math.min(1, Math.max(0, (window.scrollY - (absTop - stickyTop)) / range))
-        : 0;
-      const next = scrollProgress >= 1 ? count - 1 : Math.round(scrollProgress * (count - 1));
-      if (next !== activeIndexRef.current) {
-        activeIndexRef.current = next;
-        setIndex(next);
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => {
+        const next = (prev + 1) % HERO_ITEMS.length;
+        scrollDockHorizontally(next);
+        return next;
+      });
+      setAddedFeedback(false);
+    }, AUTO_ROTATE_MS);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused, activeIndex, scrollDockHorizontally]);
+
+  useEffect(() => {
+    let mounted = true;
+    async function fetchHeroProducts() {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        if (!res.ok) throw new Error("Unable to load products for homepage ordering.");
+        const data: unknown = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error("Homepage products response was not a list.");
+        }
+        if (mounted) setCatalogProducts(data);
+      } catch (error) {
+        console.error("Failed to load homepage products:", error);
       }
-
-      const progress = reduceMotion.matches
-        ? 0
-        : Math.min(1, Math.max(0, -stage.getBoundingClientRect().top / stage.offsetHeight));
-      stage.style.setProperty("--scroll-copy-x", `${-18 * progress}px`);
-      stage.style.setProperty("--scroll-copy-y", `${-24 * progress}px`);
-      stage.style.setProperty("--scroll-copy-opacity", `${1 - 0.45 * progress}`);
-      stage.style.setProperty("--scroll-art-y", `${-42 * progress}px`);
-      stage.style.setProperty("--scroll-art-opacity", `${1 - 0.35 * progress}`);
-      stage.style.setProperty("--scroll-art-scale", `${1 - 0.035 * progress}`);
-      stage.style.setProperty("--scroll-bg-y", `${-14 * progress}px`);
-      stage.style.setProperty("--scroll-bg-scale", `${1.02 + 0.04 * progress}`);
-    };
-    const measure = () => {
-      stage.style.setProperty("--hc-top", "0px");
-      metricsRef.current = {
-        absTop: wrap.getBoundingClientRect().top + window.scrollY,
-        range: wrap.offsetHeight - stage.offsetHeight,
-        stickyTop: 0,
-      };
-      updateScrollState();
-    };
-    const scheduleUpdate = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        updateScrollState();
-      });
-    };
-    const scheduleMeasure = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        measure();
-      });
-    };
-
-    measure();
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleMeasure);
-    window.addEventListener("load", scheduleMeasure);
-    reduceMotion.addEventListener("change", scheduleUpdate);
+    }
+    void fetchHeroProducts();
     return () => {
-      window.removeEventListener("scroll", scheduleUpdate);
-      window.removeEventListener("resize", scheduleMeasure);
-      window.removeEventListener("load", scheduleMeasure);
-      reduceMotion.removeEventListener("change", scheduleUpdate);
-      if (frame) cancelAnimationFrame(frame);
+      mounted = false;
     };
-  }, [count]);
+  }, []);
+
+  const matchedProduct = useMemo(() => {
+    const availableProducts = catalogProducts.filter((product) => {
+      const minimumOrderQuantity = product.minimumOrderQuantity || 1;
+      return (
+        product.isPublished !== false &&
+        product.inStock !== false &&
+        product.categorySlug === activeItem.categorySlug &&
+        (product.availableStock ?? 0) >= minimumOrderQuantity
+      );
+    });
+    const preferredType = availableProducts[0]?.variantType;
+    return (
+      getPreferredProductVariant(availableProducts, preferredType) ??
+      availableProducts[0] ??
+      null
+    );
+  }, [catalogProducts, activeItem.categorySlug]);
+
+  function handleAddToCart() {
+    if (matchedProduct) {
+      const minimumOrderQuantity = matchedProduct.minimumOrderQuantity || 1;
+      const orderQuantity = Math.max(qty, minimumOrderQuantity);
+      if (orderQuantity !== qty) setQty(orderQuantity);
+      add(
+        {
+          id: matchedProduct.id,
+          sku: matchedProduct.sku,
+          name: matchedProduct.name,
+          slug: matchedProduct.slug,
+          price: matchedProduct.price || 0,
+          image: matchedProduct.image,
+          size: matchedProduct.size,
+          flavor: matchedProduct.flavor,
+          variantType: matchedProduct.variantType,
+          minimumOrderQuantity,
+          packagingOptions: matchedProduct.packagingOptions,
+          promotionEnabled: matchedProduct.promotionEnabled,
+          promotionDiscountPercent: matchedProduct.promotionDiscountPercent,
+          availableStock: matchedProduct.availableStock,
+          inStock: matchedProduct.inStock,
+        },
+        orderQuantity,
+      );
+      setAddedFeedback(true);
+      window.setTimeout(() => setAddedFeedback(false), 1500);
+      return;
+    }
+    router.push(activeItem.href);
+  }
 
   return (
     <section
-      ref={wrapRef}
-      className="hc-scroll"
-      aria-roledescription="carousel"
-      aria-label="Featured Milano products"
+      className="mf-lux-hero"
+      data-custom-animate="true"
+      aria-label="Featured Milano Food Processing products"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={(e) => {
+        setIsPaused(true);
+        touchStartRef.current = {
+          x: e.touches[0].clientX,
+          y: e.touches[0].clientY,
+        };
+      }}
+      onTouchEnd={(e) => {
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        window.setTimeout(() => setIsPaused(false), 1200);
+        if (!start) return;
+        const target = e.target as HTMLElement | null;
+        if (target?.closest(".mf-lux-dock-grid")) return;
+        const dx = e.changedTouches[0].clientX - start.x;
+        const dy = e.changedTouches[0].clientY - start.y;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+          selectSlide(activeIndex + (dx < 0 ? 1 : -1));
+        }
+      }}
     >
       <style dangerouslySetInnerHTML={{ __html: heroCss }} />
-      <div
-        ref={stageRef}
-        className="hc"
-        style={slideVars(activeSlide)}
-        onKeyDown={(e) => {
-          if (e.key === "ArrowRight" && index < count - 1) {
-            e.preventDefault();
-            goTo(index + 1);
-          } else if (e.key === "ArrowLeft" && index > 0) {
-            e.preventDefault();
-            goTo(index - 1);
-          }
-        }}
-        onTouchStart={(e) => {
-          swipe.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        }}
-        onTouchEnd={(e) => {
-          const start = swipe.current;
-          swipe.current = null;
-          if (!start) return;
-          const dx = e.changedTouches[0].clientX - start.x;
-          const dy = e.changedTouches[0].clientY - start.y;
-          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            goTo(index + (dx < 0 ? 1 : -1));
-          }
-        }}
-      >
-        <div className="hc-bg" aria-hidden="true">
-          {heroSlides.map((s, i) => (
-            <div key={s.id} className="hc-wash" data-active={i === index} style={washVars(s)} />
+
+      <h1 className="mf-lux-sr">
+        Milano Food Processing — Ice Cream Powders, Mojito Syrups, and Milkshake Mixes in Ethiopia
+      </h1>
+
+      <div className="mf-lux-wrap">
+        <div className="mf-lux-mobile-pills" role="tablist" aria-label="Featured Milano range">
+          {HERO_ITEMS.map((item, idx) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === activeIndex}
+              className="mf-lux-mobile-pill"
+              onClick={() => selectSlide(idx)}
+            >
+              {idx === 0 ? "Ice Cream" : idx === 1 ? "Mojito Syrup" : "Milkshake"}
+            </button>
           ))}
         </div>
 
-        <h1 className="hc-sr">Milano Foods: Mojito Syrup, Ice Cream Powder, and Milkshake Powder</h1>
+        <div className="mf-lux-stage">
+          <div key={`copy-${activeItem.id}`} className="mf-lux-copy">
+            <span className="mf-lux-kicker">
+              <span className="mf-lux-kicker-dot" aria-hidden="true" />
+              {activeItem.indexLabel}
+            </span>
 
-        <div key={activeSlide.id} className="hc-slide" aria-live="polite">
-          <div className="hc-copy">
-            <h2 className="hc-title">
-              <span className="hc-line">{activeSlide.lines[0]}</span>
-              <em className="hc-line">{activeSlide.lines[1]}</em>
+            <h2 className="mf-lux-headline">
+              <span className="mf-lux-headline-top">{activeItem.headlineTop}</span>
+              <span className="mf-lux-headline-accent">{activeItem.headlineAccent}</span>
             </h2>
-            <p className="hc-text">{activeSlide.text}</p>
-            <div className="hc-actions">
-              <Link href={activeSlide.href} className="hc-btn hc-btn-solid">
-                {activeSlide.cta}
-              </Link>
-              <Link href="/recipes" className="hc-btn hc-btn-secondary">
-                Explore recipes
-              </Link>
+
+            <p className="mf-lux-desc">{activeItem.description}</p>
+
+            <div className="mf-lux-cta-row">
+              <button
+                type="button"
+                className={`mf-lux-cart-btn${addedFeedback ? " is-added" : ""}`}
+                onClick={handleAddToCart}
+              >
+                <span className="mf-lux-cart-icon" aria-hidden="true">
+                  {addedFeedback ? (
+                    <Check size={18} strokeWidth={2.8} />
+                  ) : (
+                    <ShoppingBag size={18} strokeWidth={2.2} />
+                  )}
+                </span>
+                <span>{addedFeedback ? "Added to Cart" : "Add to Cart"}</span>
+              </button>
+
+              <div className="mf-lux-stepper" role="group" aria-label="Select quantity">
+                <button
+                  type="button"
+                  className="mf-lux-step-btn"
+                  aria-label="Increase quantity"
+                  disabled={qty >= 99}
+                  onClick={() => setQty((current) => Math.min(99, current + 1))}
+                >
+                  <Plus size={15} strokeWidth={2.4} />
+                </button>
+
+                <span className="mf-lux-qty-pill" aria-live="polite">
+                  {qty}
+                </span>
+
+                <button
+                  type="button"
+                  className="mf-lux-step-btn"
+                  aria-label="Decrease quantity"
+                  disabled={qty <= 1}
+                  onClick={() => setQty((current) => Math.max(1, current - 1))}
+                >
+                  <Minus size={15} strokeWidth={2.4} />
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="hc-art">
-            <div className="hc-bottle">
-              <div className="hc-float">
+          <div className="mf-lux-visual">
+            <div className="mf-lux-halo" aria-hidden="true" />
+
+            <div
+              key={`pack-${activeItem.id}`}
+              className="mf-lux-pack-stage"
+              style={{ "--pack-tilt": `${activeItem.tiltDeg}deg` } as React.CSSProperties}
+            >
+              <div className="mf-lux-pack-float">
                 <Image
-                  src={activeSlide.image}
-                  alt={activeSlide.alt}
+                  src={activeItem.image}
+                  alt={activeItem.alt}
                   fill
-                  sizes="(min-width: 900px) 46vw, 80vw"
                   priority
+                  sizes="(min-width: 1060px) 415px, (min-width: 680px) 340px, 240px"
+                  className="mf-lux-pack-img"
                   draggable={false}
                 />
               </div>
             </div>
+
+            <div key={`badges-${activeItem.id}`} className="mf-lux-badges" aria-hidden="true">
+              <span className="mf-lux-badge-white">{activeItem.badgeTop}</span>
+              <span className="mf-lux-badge-green">{activeItem.badgeBottom}</span>
+            </div>
+          </div>
+
+          <div key={`features-${activeItem.id}`} className="mf-lux-features">
+            {activeItem.features.map((feat) => (
+              <div key={feat.title} className="mf-lux-feature">
+                <div className="mf-lux-ficon" data-tone={feat.tone} aria-hidden="true">
+                  <FeatureGlyph kind={feat.kind} />
+                </div>
+                <div>
+                  <h3 className="mf-lux-ftitle">{feat.title}</h3>
+                  <p className="mf-lux-fdesc">{feat.description}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="hc-controls">
-          <div className="hc-tabs" role="group" aria-label="Choose a featured product">
-            {heroSlides.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className="hc-tab"
-                style={slideVars(s)}
-                aria-label={`Show ${s.name}`}
-                aria-current={i === index}
-                onClick={() => goTo(i)}
-              >
-                <span className="hc-tab-label">{s.name}</span>
-              </button>
-            ))}
-          </div>
+        <div className="mf-lux-dock-outer">
+          <div className="mf-lux-dock">
+            <div ref={dockGridRef} className="mf-lux-dock-grid">
+              {HERO_ITEMS.map((item, idx) => {
+                const isSelected = idx === activeIndex;
+                return (
+                  <div
+                    key={item.id}
+                    role="button"
+                    tabIndex={0}
+                    data-active={isSelected}
+                    data-paused={isPaused}
+                    aria-pressed={isSelected}
+                    aria-label={`Preview ${item.cardTitle}`}
+                    className="mf-lux-mini"
+                    onClick={() => selectSlide(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectSlide(idx);
+                      }
+                    }}
+                  >
+                    <div className="mf-lux-mini-thumb">
+                      <Image
+                        src={item.image}
+                        alt={item.alt}
+                        fill
+                        sizes="92px"
+                        draggable={false}
+                      />
+                    </div>
 
-          <div className="hc-buttons">
-            <button
-              type="button"
-              className="hc-iconbtn"
-              onClick={() => goTo(index - 1)}
-              disabled={index === 0}
-              aria-label="Previous slide"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="hc-iconbtn"
-              onClick={() => goTo(index + 1)}
-              disabled={index === count - 1}
-              aria-label="Next slide"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
+                    <div className="mf-lux-mini-card">
+                      <h3 className="mf-lux-mini-title">{item.cardTitle}</h3>
+
+                      <div className="mf-lux-mini-meta">
+                        <span className="mf-lux-stars" aria-label="5 out of 5 stars">
+                          {Array.from({ length: 5 }).map((_, starIdx) => (
+                            <Star
+                              key={starIdx}
+                              size={11}
+                              fill="currentColor"
+                              stroke="currentColor"
+                              aria-hidden="true"
+                            />
+                          ))}
+                        </span>
+                        <span className="mf-lux-size-badge">{item.sizeTag}</span>
+                      </div>
+
+                      <div className="mf-lux-mini-actions">
+                        <Link
+                          href={item.href}
+                          className="mf-lux-order-pill"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          Order Now
+                        </Link>
+                        <span className="mf-lux-active-dot">Selected</span>
+                      </div>
+
+                      <span
+                        key={`prog-${activeIndex}-${isPaused ? "p" : "r"}`}
+                        className="mf-lux-mini-progress"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -557,11 +1426,13 @@ function HeroCarousel() {
 export default function HomePage() {
   return (
     <main className="home-page">
-      <HeroCarousel />
+      <ShowcaseHero />
 
       <div id="discover">
         <CategorySection />
         <CategoryShowcases />
+        <MilanoCorporatePillars />
+        <HomeReviewsShowcase />
         <MilanoPromiseSection />
       </div>
     </main>
