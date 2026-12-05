@@ -6,16 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  Building2,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Leaf,
-  Phone,
-  Quote,
-  ShieldCheck,
-  Star,
-  Truck,
 } from "lucide-react";
 import { ProductCard, type StoreProduct } from "./product-card";
 import { groupProductVariants } from "@/lib/product-variants";
@@ -141,7 +133,7 @@ export function CategorySection() {
             return (
               <a
                 className="category-circle-item"
-                href={`#category-${category.slug}`}
+                href={`/categories/${category.slug}`}
                 key={category.id}
                 onClick={(event) => {
                   const target = document.getElementById(`category-${category.slug}`);
@@ -390,76 +382,17 @@ export function CategoryShowcases() {
 
   return (
     <>
-      {categories.map((cat) => {
+      {categories.flatMap((cat) => {
         const catProducts = products.filter(
           (p) => p.category === cat.name || p.categorySlug === cat.slug,
         );
-        return <CategoryProductRow key={cat.id} category={cat} products={catProducts} />;
+        return catProducts.length > 0
+          ? [<CategoryProductRow key={cat.id} category={cat} products={catProducts} />]
+          : [];
       })}
     </>
   );
 }
-export function MilanoPromiseSection() {
-  const highlights = [
-    {
-      icon: CheckCircle2,
-      title: "Always Available",
-      text: "Every published syrup, milkshake, and ice cream flavor is ready to order.",
-    },
-    {
-      icon: Leaf,
-      title: "Fasting & Non-Fasting",
-      text: "Tailored ice cream powder options for every café and household menu.",
-    },
-    {
-      icon: Truck,
-      title: "Fast Follow-Up",
-      text: "Orders alert our team directly on Telegram for quick phone confirmation.",
-    },
-    {
-      icon: ShieldCheck,
-      title: "Café & Retail Ready",
-      text: "Order single packs or cartons in just a few taps from mobile or desktop.",
-    },
-  ];
-
-  return (
-    <section className="section mf-promise-section" aria-label="Why choose Milano Foods">
-      <div className="wrap">
-        <div className="mf-promise-grid">
-          {highlights.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div className="mf-promise-card" key={item.title}>
-                <span className="mf-promise-icon">
-                  <Icon size={18} strokeWidth={2.2} />
-                </span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mf-promise-cta">
-          <div className="mf-promise-cta-copy">
-            <h2>Ready to order for your home or café?</h2>
-            <p>Browse our full collection or call our sales team directly for wholesale carton orders.</p>
-          </div>
-          <div className="mf-promise-cta-actions">
-            <Link href="/products" className="mf-home-white-pill">
-              Browse Products <ArrowRight size={15} />
-            </Link>
-            <a href="tel:+251980637293" className="mf-home-ghost-pill">
-              <Phone size={14} /> +251 980 637 293
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
 const MARQUEE_ITEMS = [
   "Addis Ababa Food Processing",
   "Soft & Hard Ice Cream Powders",
@@ -545,185 +478,150 @@ export function MilanoCorporatePillars() {
   );
 }
 
-type PublicReviewItem = {
-  id: string;
-  productName: string;
-  displayName: string;
-  rating: number;
-  comment: string;
-  role?: string;
-};
-
-const CURATED_HOSPITALITY_NOTES: PublicReviewItem[] = [
+const HOME_PARTNERS = [
   {
-    id: "hospitality-bole",
-    productName: "Vanilla & Mango Ice Cream Powder",
-    displayName: "Bole Specialty Gelato & Café",
-    role: "Commercial Café Partner · Addis Ababa",
-    rating: 5,
-    comment:
-      "Both the fasting fruit flavors and classic dairy vanilla hold smooth overrun in our soft-serve machine throughout peak afternoon service.",
+    name: "LU Burger",
+    logo: "/partner/luburger.png",
+    headline: "A taste for good company",
+    highlight: "Good food brings people together. We're glad LU Burger is part of our partner community.",
   },
   {
-    id: "hospitality-kazanchis",
-    productName: "Mint & Strawberry Mojito Syrup",
-    displayName: "Kazanchis Lounge & Bistro",
-    role: "Beverage Director · Addis Ababa",
-    rating: 5,
-    comment:
-      "Clean mint aroma and vibrant color clarity in sparkling mocktails. Having reliable local 750 ml supply simplified our bar inventory.",
+    name: "Jony Juice",
+    logo: "/partner/jonyjuice.png",
+    headline: "Fresh ideas, shared moments",
+    highlight: "Memorable food and drink make everyday moments special. Jony Juice is part of our story.",
   },
   {
-    id: "hospitality-hawassa",
-    productName: "Chocolate & Strawberry Milkshake Mix",
-    displayName: "Lakeside Pastry & Shake Bar",
-    role: "Hospitality Buyer · Hawassa",
-    rating: 5,
-    comment:
-      "Blends thick and velvety in thirty seconds with cold milk. Regional carton dispatch from Addis Ababa has been consistently prompt.",
+    name: "Snow Bar",
+    logo: "/partner/snowbar.png",
+    headline: "A cool spark of creativity",
+    highlight: "Every business brings its own character to the food scene. We're pleased Snow Bar is one of our partners.",
   },
   {
-    id: "hospitality-cmc",
-    productName: "Tropical Blue & Passionfruit Mojito Syrup",
-    displayName: "CMC Family Bistro",
-    role: "Restaurant Partner · Addis Ababa",
-    rating: 5,
-    comment:
-      "Consistent pour and balanced sweetness across all mocktail flavors, with dependable restocking every week.",
-  },
-  {
-    id: "hospitality-bahirdar",
-    productName: "Strawberry Ice Cream Powder",
-    displayName: "Tana Terrace Café",
-    role: "Café Partner · Bahir Dar",
-    rating: 5,
-    comment:
-      "Simple 1 kg preparation ratios make daily prep fast for our staff, and the fasting scoop options are customer favorites.",
+    name: "Yami Premium",
+    logo: "/partner/yami.png",
+    headline: "Growing good things together",
+    highlight: "Our partner community is shaped by local businesses with their own ambitions. Yami Premium is part of it.",
   },
 ];
 
-export function HomeReviewsShowcase() {
-  const [liveReviews, setLiveReviews] = useState<PublicReviewItem[]>([]);
-  const [paused, setPaused] = useState(false);
-  const railRef = useRef<HTMLDivElement>(null);
+const PARTNER_COMPANY_COUNT = "40+";
+
+export function HomePartnersShowcase() {
+  const [activePartnerIndex, setActivePartnerIndex] = useState(1);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const isPaused = isHovered || isFocused || isTouching;
 
   useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const res = await fetch("/api/reviews", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = (await res.json()) as PublicReviewItem[];
-        if (active && Array.isArray(data)) {
-          setLiveReviews(data);
-        }
-      } catch {
-        // Fallback displays curated partner feedback cleanly
-      }
-    }
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (isPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const displayed = useMemo(() => {
-    const merged = [...liveReviews];
-    for (const item of CURATED_HOSPITALITY_NOTES) {
-      if (merged.length >= 5) break;
-      merged.push(item);
-    }
-    return merged;
-  }, [liveReviews]);
+    const intervalId = window.setInterval(() => {
+      setActivePartnerIndex((current) => (current + 1) % HOME_PARTNERS.length);
+    }, 5000);
 
-  const loopItems = useMemo(() => [...displayed, ...displayed], [displayed]);
+    return () => window.clearInterval(intervalId);
+  }, [isPaused]);
 
-  useEffect(() => {
-    const rail = railRef.current;
-    if (!rail || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const step = (now: number) => {
-      const dt = Math.min(48, now - lastTime);
-      lastTime = now;
-      const halfWidth = rail.scrollWidth / 2;
-      if (halfWidth > 0) {
-        rail.scrollLeft += dt * 0.042;
-        if (rail.scrollLeft >= halfWidth) {
-          rail.scrollLeft -= halfWidth;
-        }
-      }
-      rafId = window.requestAnimationFrame(step);
-    };
-
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [paused, loopItems]);
+  function movePartner(direction: -1 | 1) {
+    setActivePartnerIndex((current) =>
+      (current + direction + HOME_PARTNERS.length) % HOME_PARTNERS.length,
+    );
+  }
 
   return (
     <section
-      className="section mf-home-reviews-section"
-      aria-label="Client and customer reviews"
+      id="home-partners"
+      className="section mf-home-partners-section"
+      aria-labelledby="home-partners-heading"
+      aria-roledescription="carousel"
       data-custom-animate="true"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={() => setIsFocused(false)}
     >
       <div className="wrap">
-        <div className="mf-corp-sec-head">
-          <div>
-            <span className="mf-corp-eyebrow">Client &amp; Partner Feedback</span>
-            <h2>
-              Trusted by cafés, lounges &amp;{" "}
-              <em className="mf-serif-accent">kitchens across Ethiopia.</em>
-            </h2>
-          </div>
-          <Link href="/reviews" className="mf-corp-link-pill is-solid">
-            All Reviews <ArrowUpRight size={15} />
-          </Link>
+        <div className="mf-partners-heading">
+          <span className="mf-partners-overline">Trusted</span>
+          <h2 id="home-partners-heading" aria-label={`Trusted by ${PARTNER_COMPANY_COUNT} companies`}>
+            <span className="mf-partners-count">
+              by 40<span className="mf-partners-count-plus">+</span>
+            </span>
+            <span className="mf-partners-title">Companies</span>
+          </h2>
         </div>
-      </div>
 
-      <div
-        ref={railRef}
-        className="mf-reviews-auto-rail"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => {
-          window.setTimeout(() => setPaused(false), 1500);
-        }}
-      >
-        {loopItems.map((rev, idx) => (
-          <article key={`${rev.id}-${idx}`} className="mf-home-review-card mf-rail-review-card">
-            <div className="mf-home-review-top">
-              <div className="mf-home-review-stars" aria-label={`${rev.rating} out of 5 stars`}>
-                {Array.from({ length: 5 }).map((_, starIdx) => (
-                  <Star
-                    key={starIdx}
-                    size={14}
-                    fill={starIdx < rev.rating ? "currentColor" : "none"}
+        <div
+          id="home-partners-list"
+          className="mf-partner-cards"
+          role="list"
+          aria-label="Milano Foods partners"
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches.item(0)?.clientX ?? null;
+            setIsTouching(true);
+          }}
+          onTouchEnd={(event) => {
+            const startX = touchStartX.current;
+            const endX = event.changedTouches.item(0)?.clientX;
+            touchStartX.current = null;
+            setIsTouching(false);
+
+            if (startX !== null && endX !== undefined && Math.abs(endX - startX) > 40) {
+              movePartner(endX < startX ? 1 : -1);
+            }
+          }}
+          onTouchCancel={() => {
+            touchStartX.current = null;
+            setIsTouching(false);
+          }}
+        >
+          {[-1, 0, 1].map((offset) => {
+            const index = (activePartnerIndex + offset + HOME_PARTNERS.length) % HOME_PARTNERS.length;
+            const partner = HOME_PARTNERS[index];
+
+            return (
+              <article
+                className={`mf-partner-card is-${offset === 0 ? "active" : offset < 0 ? "previous" : "next"}`}
+                key={partner.name}
+                role="listitem"
+                aria-roledescription="slide"
+                aria-label={`${partner.name}, partner ${index + 1} of ${HOME_PARTNERS.length}`}
+                data-anim-item
+              >
+                <h3>{partner.headline}</h3>
+                <p className="mf-partner-highlight">{partner.highlight}</p>
+                <div className="mf-partner-brand">
+                  <Image
+                    src={partner.logo}
+                    alt=""
+                    width={72}
+                    height={72}
+                    className="mf-partner-logo"
                     aria-hidden="true"
                   />
-                ))}
-              </div>
-              <Quote size={18} className="mf-home-review-quote" aria-hidden="true" />
-            </div>
+                  <span>{partner.name}</span>
+                </div>
+              </article>
+            );
+          })}
+        </div>
 
-            <span className="mf-home-review-product">{rev.productName}</span>
-            <p className="mf-home-review-body">&ldquo;{rev.comment}&rdquo;</p>
-
-            <div className="mf-home-review-author">
-              <span className="mf-home-review-avatar" aria-hidden="true">
-                <Building2 size={14} />
-              </span>
-              <div>
-                <strong>{rev.displayName}</strong>
-                <span>{rev.role || "Verified Milano Order"}</span>
-              </div>
-            </div>
-          </article>
-        ))}
+        <div className="mf-partner-controls" role="group" aria-label="Choose a partner">
+          {HOME_PARTNERS.map((partner, index) => (
+            <button
+              key={partner.name}
+              type="button"
+              className={`mf-partner-dot${index === activePartnerIndex ? " is-active" : ""}`}
+              aria-label={`Show partner ${index + 1} of ${HOME_PARTNERS.length}: ${partner.name}`}
+              aria-controls="home-partners-list"
+              aria-pressed={index === activePartnerIndex}
+              onClick={() => setActivePartnerIndex(index)}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

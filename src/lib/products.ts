@@ -79,7 +79,7 @@ export const recipes = [
   category:"Mojito Syrup",
   time:"4 min",
   serves:"1 glass",
-  image:"/product/strawberry.png",
+  image:"/mojitosyrup/strawberry.png",
   description:"Refreshing sparkling cooler crafted with Milano Strawberry Mojito Syrup, lime, and fresh mint.",
   ingredients:["30 ml Milano Strawberry Mojito Syrup","20 ml fresh lime juice","6–8 fresh mint leaves","180 ml chilled sparkling water","1 cup ice cubes"],
   steps:["Gently press mint leaves and lime juice at the bottom of a tall glass.","Fill with ice cubes and pour in Milano Strawberry Mojito Syrup.","Top with chilled sparkling water, stir gently, and garnish with lime."]

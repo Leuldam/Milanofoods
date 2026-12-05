@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChefHat,
+  BadgeCheck,
   Coffee,
   Factory,
   HeartHandshake,
   PackageCheck,
-  Sparkles,
   Utensils,
 } from "lucide-react";
 import { AboutAnimations } from "./about-animations";
+import { TeamCarousel } from "./team-carousel";
+import { LicensePreview } from "./license-preview";
 import "./about.css";
 
 export const metadata: Metadata = {
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
 const values = [
   {
     number: "01",
-    icon: Sparkles,
+    icon: BadgeCheck,
     title: "Quality in every detail",
     description:
       "We focus on dependable products and enjoyable flavors, from everyday refreshments to special desserts.",
@@ -101,103 +100,6 @@ const audiences = [
   },
 ];
 
-const chefSpecialties = ["Flavor R&D", "Recipe Craft", "Quality Tasting"];
-
-const chefPhotoAvailable = existsSync(
-  join(process.cwd(), "public", "images", "chief.png"),
-);
-
-function TeamProfileCards() {
-  return (
-    <>
-      <article className="team-feature">
-        <div className="chef-image">
-          {chefPhotoAvailable ? (
-            <Image
-              src="/images/chief.png"
-              alt="Chef Sam, Milano Foods product development chef"
-              fill
-              sizes="(max-width: 760px) 100vw, 45vw"
-              className="cover-image"
-            />
-          ) : (
-            <div className="photo-placeholder">
-              <ChefHat size={42} strokeWidth={1.3} />
-              <span>Our kitchen team</span>
-            </div>
-          )}
-          <span className="photo-label">THE MILANO KITCHEN</span>
-        </div>
-        <div className="team-feature-copy">
-          <span className="eyebrow">PRODUCT DEVELOPMENT CHEF</span>
-          <h3>Chef Sam</h3>
-          <p>
-            Our chef leads the creative work behind Milano&apos;s syrup and
-            dessert range—developing flavors, shaping recipes, and exploring
-            ideas for kitchens across Ethiopia.
-          </p>
-          <div className="chef-specialties">
-            {chefSpecialties.map((pill) => (
-              <span className="chef-specialty-pill" key={pill}>
-                {pill}
-              </span>
-            ))}
-          </div>
-          <span className="team-signoff">Creating with care, every day.</span>
-        </div>
-      </article>
-
-      <article className="role-card">
-        <div className="role-card-head">
-          <span className="role-initials">DM</span>
-          <span className="eyebrow">CUSTOMER PARTNERSHIPS</span>
-        </div>
-        <h3>Dagim Mitiku</h3>
-        <span className="role-subtitle">Sales Manager</span>
-        <p className="role-bio">
-          Connects cafés, restaurants, and retail buyers with tailored product
-          mixes and wholesale carton support.
-        </p>
-        <Link href="/contact" className="role-footer-link">
-          Contact Sales <ArrowRight size={14} />
-        </Link>
-      </article>
-
-      <article className="role-card">
-        <div className="role-card-head">
-          <span className="role-icon">
-            <PackageCheck size={20} />
-          </span>
-          <span className="eyebrow">MAKING MILANO</span>
-        </div>
-        <h3>Production Manager</h3>
-        <span className="role-subtitle">Manufacturing &amp; Quality</span>
-        <p className="role-bio">
-          Oversees formulation consistency, hygiene standards, and batch
-          production across every syrup and powder line.
-        </p>
-        <span className="role-footer-tag">Quality &amp; Consistency</span>
-      </article>
-
-      <article className="role-card">
-        <div className="role-card-head">
-          <span className="role-icon">
-            <HeartHandshake size={20} />
-          </span>
-          <span className="eyebrow">OUR PEOPLE</span>
-        </div>
-        <h3>Operations Team</h3>
-        <span className="role-subtitle">Logistics &amp; Fulfillment</span>
-        <p className="role-bio">
-          Coordinates packing, scheduling, and reliable delivery handoffs from
-          Addis Ababa to partner cities.
-        </p>
-        <span className="role-footer-tag">Nationwide Dispatch</span>
-      </article>
-    </>
-  );
-}
-
 export default function AboutPage() {
   return (
     <main className="milano-about" data-custom-animate="true">
@@ -248,7 +150,7 @@ export default function AboutPage() {
       </section>
 
       {/* Text-only brand story */}
-      <section className="story section-space" data-anim-group>
+      <section id="our-story" className="story section-space" data-anim-group>
         <div className="container">
           <div className="story-copy">
             <span className="eyebrow">OUR STORY</span>
@@ -285,6 +187,7 @@ export default function AboutPage() {
 
       <section
         className="mission-credentials section-space"
+        id="our-purpose"
         aria-labelledby="mission-heading"
         data-anim-group
       >
@@ -337,32 +240,33 @@ export default function AboutPage() {
           </div>
 
           <aside className="credentials-card" data-anim-item>
-            <span className="eyebrow">QUALITY &amp; REGULATORY COMMITMENT</span>
-            <Image
-              src="/aafdalogo.png"
-              alt="Addis Ababa Food and Drug Authority (AAFDA) logo"
-              width={640}
-              height={640}
-              className="aafda-logo"
-            />
-            <h3>Licensed by AAFDA</h3>
-            <p>
-              Milano Foods is licensed by the Addis Ababa Food and Drug
-              Authority.
+            <span className="eyebrow">QUALITY &amp; STANDARDS</span>
+            <h3>Quality, made for everyday confidence.</h3>
+            <p className="quality-commitment-copy">
+              We make drink and dessert products locally for homes, cafés, and
+              food businesses, with a focus on enjoyable flavor, dependable
+              availability, and value.
             </p>
-            <div className="pioneer-note">
-              <span className="eyebrow">A LOCAL FIRST</span>
+            <div className="aafda-license-mark">
+              <Image
+                src="/aafdalogo.png"
+                alt="Addis Ababa Food and Drug Authority (AAFDA) logo"
+                width={640}
+                height={640}
+                className="aafda-logo"
+              />
               <p>
-                We are proud to be the first company in Ethiopia to manufacture
-                mojito syrups and ice cream products.
+                <strong>Licensed by AAFDA</strong>
+                <span>Addis Ababa Food and Drug Authority</span>
               </p>
             </div>
+            <LicensePreview />
           </aside>
         </div>
       </section>
 
       {/* Values Section */}
-      <section className="values section-space" data-anim-group>
+      <section id="our-values" className="values section-space" data-anim-group>
         <div className="container">
           <div className="section-heading" data-anim-item>
             <div>
@@ -398,7 +302,7 @@ export default function AboutPage() {
       </section>
 
       {/* Audience Section */}
-      <section className="audience section-space" data-anim-group>
+      <section id="our-audience" className="audience section-space" data-anim-group>
         <div className="container">
           <div className="section-heading audience-heading" data-anim-item>
             <div>
@@ -434,7 +338,7 @@ export default function AboutPage() {
       </section>
 
       {/* Service Reach Section */}
-      <section className="reach section-space" data-anim-group>
+      <section id="our-reach" className="reach section-space" data-anim-group>
         <div className="container reach-grid">
           <div className="reach-copy" data-anim-item>
             <span className="eyebrow">ROOTED IN ETHIOPIA</span>
@@ -460,40 +364,28 @@ export default function AboutPage() {
       </section>
 
       {/* Upgraded Team Section */}
-      <section className="team section-space" data-anim-group>
+      <section id="our-team" className="team section-space" data-anim-group>
         <div className="container">
-          <div className="section-heading" data-anim-item>
-            <div>
-              <span className="eyebrow">THE PEOPLE BEHIND MILANO</span>
+          <div className="section-heading team-heading" data-anim-item>
+            <div className="team-heading-main">
+              <span className="eyebrow team-heading-eyebrow">
+                <span className="team-heading-line" aria-hidden="true" />
+                <span className="team-heading-label">Our Team</span>
+                <span className="team-heading-line team-heading-line-last" aria-hidden="true" />
+              </span>
               <h2>
-                A team with a <em>taste for detail.</em>
+                A team with a
+                <br />
+                <em>taste for detail.</em>
               </h2>
             </div>
             <p>
-              Product development, customer partnerships, and daily operations
-              come together to bring the Milano range to life.
+              Passionate professionals. Creative minds. United by a shared
+              commitment to bring the best to your table.
             </p>
           </div>
 
-          <div
-            className="team-carousel"
-            role="region"
-            aria-label="Milano Foods team"
-            tabIndex={0}
-            data-anim-item
-          >
-            <div className="team-carousel-track">
-              <div className="team-carousel-group">
-                <TeamProfileCards />
-              </div>
-              <div className="team-carousel-group" aria-hidden="true" inert>
-                <TeamProfileCards />
-              </div>
-              <div className="team-carousel-group" aria-hidden="true" inert>
-                <TeamProfileCards />
-              </div>
-            </div>
-          </div>
+          <TeamCarousel />
         </div>
       </section>
 

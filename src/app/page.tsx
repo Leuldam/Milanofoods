@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Award,
   Check,
+  Coffee,
   CupSoda,
   Droplets,
   IceCreamCone,
@@ -16,14 +17,12 @@ import {
   Plus,
   ShieldCheck,
   ShoppingBag,
-  Star,
 } from "lucide-react";
 import {
   CategorySection,
   CategoryShowcases,
-  HomeReviewsShowcase,
+  HomePartnersShowcase,
   MilanoCorporatePillars,
-  MilanoPromiseSection,
 } from "@/components/sections";
 import type { StoreProduct } from "@/components/product-card";
 import { useStore } from "@/components/store-provider";
@@ -31,15 +30,15 @@ import { getPreferredProductVariant } from "@/lib/product-variants";
 
 type HeroFeature = {
   tone: "dark" | "mid" | "soft";
-  kind: "scoop" | "leaf" | "award" | "droplet" | "soda" | "shield" | "milk";
+  kind: "scoop" | "leaf" | "award" | "droplet" | "soda" | "shield" | "milk" | "coffee";
   title: string;
   description: string;
 };
 
 type HeroShowcaseItem = {
   id: string;
-  indexLabel: string;
   categorySlug: string;
+  mobileLabel: string;
   cardTitle: string;
   sizeTag: string;
   headlineTop: string;
@@ -59,8 +58,8 @@ const AUTO_ROTATE_MS = 4800;
 const HERO_ITEMS: HeroShowcaseItem[] = [
   {
     id: "ice-cream-powders",
-    indexLabel: "01 / ICE CREAM LINE",
     categorySlug: "ice-cream-powders",
+    mobileLabel: "Ice Cream",
     cardTitle: "ICE CREAM POWDER",
     sizeTag: "1 KG",
     headlineTop: "COMMERCIAL & HOME",
@@ -96,8 +95,8 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
   },
   {
     id: "mojito-syrups",
-    indexLabel: "02 / BEVERAGE SYRUPS",
     categorySlug: "mojito-syrups",
+    mobileLabel: "Mojito Syrup",
     cardTitle: "MOJITO SYRUP",
     sizeTag: "750 ML",
     headlineTop: "CRISP BOTANICAL",
@@ -133,8 +132,8 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
   },
   {
     id: "milkshake-powders",
-    indexLabel: "03 / DESSERT BASES",
     categorySlug: "milkshake-powders",
+    mobileLabel: "Milkshake",
     cardTitle: "MILKSHAKE MIX",
     sizeTag: "1 & 5 KG",
     headlineTop: "VELVETY CAFÉ",
@@ -168,12 +167,51 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
       },
     ],
   },
+  {
+    id: "coffee-syrups",
+    categorySlug: "coffee-syrups",
+    mobileLabel: "Coffee Syrup",
+    cardTitle: "COFFEE SYRUP",
+    sizeTag: "COFFEE",
+    headlineTop: "CAFÉ-STYLE",
+    headlineAccent: "Coffee Syrup",
+    description:
+      "Milano Coffee Syrups bring a flavor-forward touch to coffee creations, café menus, and at-home drinks.",
+    badgeTop: "COFFEE SYRUP LINE",
+    badgeBottom: "Café & Home",
+    href: "/categories/coffee-syrups",
+    image: "/images/mojitol.png",
+    alt: "Temporary mojito syrup image for the Milano Coffee Syrup range",
+    tiltDeg: -4,
+    features: [
+      {
+        tone: "dark",
+        kind: "coffee",
+        title: "COFFEE SYRUP RANGE",
+        description: "Explore Milano Coffee Syrups for coffee drinks and café menus.",
+      },
+      {
+        tone: "mid",
+        kind: "soda",
+        title: "CAFÉ & HOME READY",
+        description: "Add a coffee syrup twist to your drink creations.",
+      },
+      {
+        tone: "soft",
+        kind: "award",
+        title: "DISCOVER THE RANGE",
+        description: "Browse the Coffee Syrups category for current product availability.",
+      },
+    ],
+  },
 ];
 
 function FeatureGlyph({ kind }: { kind: HeroFeature["kind"] }) {
   switch (kind) {
     case "scoop":
       return <IceCreamCone size={19} strokeWidth={2} />;
+    case "coffee":
+      return <Coffee size={19} strokeWidth={2} />;
     case "droplet":
       return <Droplets size={19} strokeWidth={2} />;
     case "soda":
@@ -275,29 +313,6 @@ const heroCss = `
   z-index: 3;
 }
 
-.mf-lux-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid rgba(14, 68, 41, 0.14);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--lux-green);
-  box-shadow: 0 4px 14px rgba(14, 68, 41, 0.05);
-  animation: mf-lux-fade-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mf-lux-kicker-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--lux-leaf);
-}
 
 .mf-lux-headline {
   margin: 0;
@@ -317,9 +332,9 @@ const heroCss = `
 
 .mf-lux-headline-accent {
   display: block;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 800;
   font-size: clamp(2.65rem, 4.15vw, 4.15rem);
   letter-spacing: -0.015em;
   color: var(--lux-green);
@@ -525,9 +540,9 @@ const heroCss = `
   border: 1.5px solid #ffffff;
   box-shadow: 0 14px 26px rgba(7, 40, 23, 0.22);
   transform: rotate(-1.5deg);
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 700;
   font-size: 1.08rem;
   line-height: 1;
   color: #ffffff;
@@ -613,8 +628,8 @@ const heroCss = `
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.4vw, 30px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 18px);
   align-items: center;
 }
 
@@ -692,16 +707,9 @@ const heroCss = `
 .mf-lux-mini-meta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   margin-bottom: 10px;
-}
-
-.mf-lux-stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--lux-emerald);
 }
 
 .mf-lux-size-badge {
@@ -847,7 +855,9 @@ const heroCss = `
   }
 
   .mf-lux-dock-grid {
-    grid-template-columns: repeat(3, minmax(236px, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 236px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -877,13 +887,20 @@ const heroCss = `
 
   .mf-lux-mobile-pills {
     display: inline-flex;
+    max-width: 100%;
     align-self: center;
     gap: 4px;
     padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
     border-radius: 999px;
     background: #ffffff;
     border: 1px solid rgba(14, 68, 41, 0.12);
     box-shadow: 0 4px 14px rgba(14, 68, 41, 0.05);
+  }
+
+  .mf-lux-mobile-pills::-webkit-scrollbar {
+    display: none;
   }
 
   .mf-lux-mobile-pill {
@@ -938,10 +955,6 @@ const heroCss = `
     align-items: center;
     text-align: center;
     gap: 7px;
-  }
-
-  .mf-lux-kicker {
-    display: none;
   }
 
   .mf-lux-headline {
@@ -1040,7 +1053,9 @@ const heroCss = `
   }
 
   .mf-lux-dock-grid {
-    grid-template-columns: repeat(3, minmax(248px, 82vw));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(248px, 82vw);
     gap: 14px;
     padding-inline: max(8px, calc((100% - 248px) / 2));
   }
@@ -1225,7 +1240,7 @@ function ShowcaseHero() {
       <style dangerouslySetInnerHTML={{ __html: heroCss }} />
 
       <h1 className="mf-lux-sr">
-        Milano Food Processing — Ice Cream Powders, Mojito Syrups, and Milkshake Mixes in Ethiopia
+        Milano Food Processing — Ice Cream Powders, Mojito Syrups, Coffee Syrups, and Milkshake Mixes in Ethiopia
       </h1>
 
       <div className="mf-lux-wrap">
@@ -1239,18 +1254,13 @@ function ShowcaseHero() {
               className="mf-lux-mobile-pill"
               onClick={() => selectSlide(idx)}
             >
-              {idx === 0 ? "Ice Cream" : idx === 1 ? "Mojito Syrup" : "Milkshake"}
+              {item.mobileLabel}
             </button>
           ))}
         </div>
 
         <div className="mf-lux-stage">
           <div key={`copy-${activeItem.id}`} className="mf-lux-copy">
-            <span className="mf-lux-kicker">
-              <span className="mf-lux-kicker-dot" aria-hidden="true" />
-              {activeItem.indexLabel}
-            </span>
-
             <h2 className="mf-lux-headline">
               <span className="mf-lux-headline-top">{activeItem.headlineTop}</span>
               <span className="mf-lux-headline-accent">{activeItem.headlineAccent}</span>
@@ -1381,17 +1391,6 @@ function ShowcaseHero() {
                       <h3 className="mf-lux-mini-title">{item.cardTitle}</h3>
 
                       <div className="mf-lux-mini-meta">
-                        <span className="mf-lux-stars" aria-label="5 out of 5 stars">
-                          {Array.from({ length: 5 }).map((_, starIdx) => (
-                            <Star
-                              key={starIdx}
-                              size={11}
-                              fill="currentColor"
-                              stroke="currentColor"
-                              aria-hidden="true"
-                            />
-                          ))}
-                        </span>
                         <span className="mf-lux-size-badge">{item.sizeTag}</span>
                       </div>
 
@@ -1432,8 +1431,7 @@ export default function HomePage() {
         <CategorySection />
         <CategoryShowcases />
         <MilanoCorporatePillars />
-        <HomeReviewsShowcase />
-        <MilanoPromiseSection />
+        <HomePartnersShowcase />
       </div>
     </main>
   );

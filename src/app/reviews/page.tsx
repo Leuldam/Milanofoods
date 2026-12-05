@@ -8,14 +8,14 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Customer Reviews",
   description:
-    "Read verified customer and café partner reviews for Milano Food Processing mojito syrups, ice cream powders, and milkshake mixes in Ethiopia.",
+    "Read order-verified customer reviews for Milano Food Processing mojito syrups, ice cream powders, and milkshake mixes in Ethiopia.",
   alternates: { canonical: "/reviews" },
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     title: "Customer Reviews | Milano Food Processing",
     description:
-      "Verified customer and hospitality partner reviews for Milano Food Processing beverage and dessert products.",
+      "Order-verified customer reviews for Milano Food Processing beverage and dessert products.",
     url: "/reviews",
   },
 };

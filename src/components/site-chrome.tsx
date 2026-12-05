@@ -23,6 +23,11 @@ const PRIMARY_LINKS: [string, string][] = [
   ["Contact", "/contact"],
 ];
 
+const ABOUT_LINKS: [string, string][] = [
+  ["Our Team", "/about#our-team"],
+  ["Our Partners", "/#home-partners"],
+];
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { count } = useStore();
@@ -98,6 +103,22 @@ export function SiteHeader() {
                 href === "/"
                   ? pathname === "/"
                   : pathname === href || pathname.startsWith(`${href}/`);
+              if (label === "About Us") {
+                return (
+                  <div className="nav-about-dropdown" key={href}>
+                    <Link href={href} aria-current={isActive ? "page" : undefined}>
+                      {label}
+                    </Link>
+                    <nav className="nav-about-menu" aria-label="About Us sections">
+                      {ABOUT_LINKS.map(([aboutLabel, aboutHref]) => (
+                        <Link href={aboutHref} key={aboutHref}>
+                          {aboutLabel}
+                        </Link>
+                      ))}
+                    </nav>
+                  </div>
+                );
+              }
               return (
                 <Link
                   key={href}
@@ -163,16 +184,26 @@ export function SiteHeader() {
                     ? pathname === "/"
                     : pathname === href || pathname.startsWith(`${href}/`);
                 return (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="mobile-nav-link"
-                    onClick={closeMenu}
-                    aria-current={isActive ? "page" : undefined}
-                  >
-                    <span className="mobile-nav-text">{label}</span>
-                    <ArrowUpRight size={13} strokeWidth={2.2} className="mobile-nav-chevron" aria-hidden="true" />
-                  </Link>
+                  <div key={href}>
+                    <Link
+                      href={href}
+                      className="mobile-nav-link"
+                      onClick={closeMenu}
+                      aria-current={isActive ? "page" : undefined}
+                    >
+                      <span className="mobile-nav-text">{label}</span>
+                      <ArrowUpRight size={13} strokeWidth={2.2} className="mobile-nav-chevron" aria-hidden="true" />
+                    </Link>
+                    {label === "About Us" && (
+                      <nav className="mobile-about-submenu" aria-label="About Us sections">
+                        {ABOUT_LINKS.map(([aboutLabel, aboutHref]) => (
+                          <Link href={aboutHref} key={aboutHref} onClick={closeMenu}>
+                            {aboutLabel}
+                          </Link>
+                        ))}
+                      </nav>
+                    )}
+                  </div>
                 );
               })}
             </nav>
@@ -259,9 +290,8 @@ export function SiteFooter() {
               </div>
             </Link>
             <p className="footer-tagline">
-              Commercial beverage syrups, ice cream powders, and milkshake bases formulated in Addis Ababa for hospitality, cafés, and modern households across Ethiopia.
+              Beverage syrups, ice cream powders, and milkshake mixes made in Addis Ababa.
             </p>
-            <span className="footer-badge">Addis Ababa · Nationwide Supply</span>
           </div>
 
           {/* Catalog Column */}
@@ -336,9 +366,6 @@ export function SiteFooter() {
             <span aria-hidden="true">·</span>
             <Link href="/terms">Terms &amp; Conditions</Link>
           </div>
-          <span className="footer-credits">
-            Website designed &amp; developed by <strong>EthioEdge</strong>
-          </span>
         </div>
       </div>
     </footer>
