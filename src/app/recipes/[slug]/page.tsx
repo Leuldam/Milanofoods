@@ -108,7 +108,7 @@ export default async function RecipePage({
             </div>
           </section>
 
-          <section id="recipe-instructions" style={{ paddingTop: 40 }}>
+          <section id="recipe-instructions" className="mf-recipe-instructions-section">
             <RecipeInteractiveSteps
               ingredients={recipe.ingredients}
               steps={recipe.steps}

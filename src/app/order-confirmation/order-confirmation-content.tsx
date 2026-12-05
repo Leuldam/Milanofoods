@@ -10,7 +10,6 @@ import {
   MessageCircle,
   PackageCheck,
   ShoppingBag,
-  Sparkles,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { useEffect, useRef, useState } from "react";
@@ -228,7 +227,7 @@ export function OrderConfirmationContent() {
           </div>
 
           <span className="mf-oc-kicker mf-oc-hero-anim">
-            <Sparkles size={13} /> Order Received
+            Order Received
           </span>
           <h1 className="mf-oc-hero-anim">Thank you. Your order is with Milano.</h1>
 

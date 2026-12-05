@@ -8,4 +8,44 @@ export const metadata: Metadata = {
   openGraph: { title: "Milano Foods Privacy Policy", description: "Information about how order and inquiry details are handled.", url: "/privacy" },
 };
 
-export default function PrivacyPage(){return <main><section className="page-hero"><div className="wrap"><div className="breadcrumb">Home / Privacy Polgicy</div><span className="eyebrow">Your information</span><h1>Privacy policy</h1><p>Starter policy layout — replace with a business-approved policy before launch.</p></div></section><section className="section"><article className="wrap content-prose"><h2>Information we collect</h2><p>When you place an order or contact Milano Foods, the site may collect your name, phone number, email address, delivery details, order contents, and notes you choose to provide.</p><h2>How information is used</h2><p>Information should be used only to process order requests, contact customers, arrange delivery or pickup, respond to inquiries, and meet applicable business obligations.</p><h2>Sharing and storage</h2><p>Customer information should be shared only with service providers and staff who need it to fulfill the order. Configure secure storage, retention, access controls, and deletion procedures before accepting live orders.</p><h2>Contact</h2><p>Add Milano&apos;s verified privacy contact details here. This starter text is not legal advice and should be reviewed for applicable Ethiopian requirements.</p></article></section></main>}
+export default function PrivacyPage() {
+  return (
+    <main>
+      <section className="page-hero">
+        <div className="wrap">
+          <div className="breadcrumb">Home / Privacy</div>
+          <span className="eyebrow">Your information</span>
+          <h1>Privacy policy</h1>
+          <p>
+            This notice explains how Milano Foods uses information submitted through this website.
+          </p>
+        </div>
+      </section>
+      <section className="section">
+        <article className="wrap content-prose">
+          <h2>Information we collect</h2>
+          <p>
+            When you place an order or contact Milano Foods, we may receive your name, phone
+            number, email address, delivery details, order contents, and any notes you provide.
+          </p>
+          <h2>How we use it</h2>
+          <p>
+            We use this information to review and confirm orders, arrange delivery or pickup, and
+            respond to inquiries.
+          </p>
+          <h2>Sharing and storage</h2>
+          <p>
+            Order details may be shared with staff and service providers involved in handling the
+            order.
+          </p>
+          <h2>Contact</h2>
+          <p>
+            For questions about this notice, email{" "}
+            <a href="mailto:milanofoodprocessing@gmail.com">milanofoodprocessing@gmail.com</a> or
+            call <a href="tel:+251980637293">+251 980 637 293</a>.
+          </p>
+        </article>
+      </section>
+    </main>
+  );
+}

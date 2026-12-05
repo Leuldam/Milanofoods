@@ -192,6 +192,53 @@ h3 {
   font-weight: 700;
 }
 
+.nav-about-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.nav-about-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 90;
+  display: none;
+  min-width: 220px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border: 1px solid rgba(14, 68, 41, 0.12);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 16px 34px rgba(6, 40, 23, 0.18);
+}
+
+.nav-about-dropdown:hover .nav-about-menu,
+.nav-about-dropdown:focus-within .nav-about-menu {
+  display: flex;
+}
+
+.nav .nav-about-menu a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #1f3328;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.nav .nav-about-menu a:hover {
+  color: var(--forest);
+  background: #f2f8f4;
+}
+
+.nav .nav-about-menu a::after {
+  display: none;
+}
+
 .corp-cart-trigger {
   position: relative;
   display: inline-flex;
@@ -256,7 +303,7 @@ h3 {
 .site-header .header-inner {
   position: relative;
   width: 100%;
-  min-height: 60px;
+  min-height: 84px;
   margin: 0;
   padding-inline: clamp(20px, 3.5vw, 56px);
 }
@@ -267,7 +314,7 @@ h3 {
 
 .site-header .brand-logo {
   width: auto;
-  height: 50px;
+  height: 74px;
   filter: none;
 }
 
@@ -308,8 +355,12 @@ h3 {
   }
 
   .site-header .header-inner {
-    min-height: 56px;
+    min-height: 66px;
     padding-inline: 14px;
+  }
+
+  .site-header .brand-logo {
+    height: 62px;
   }
 
   .site-header .mobile-menu-btn {
@@ -727,6 +778,9 @@ body {
   width: min(232px, calc(100vw - 28px));
   display: flex;
   flex-direction: column;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   gap: 4px;
   padding: 8px;
   border-radius: 14px;
@@ -773,6 +827,28 @@ body {
 .mobile-nav-link[aria-current="page"] {
   background: #e8f4ed;
   color: var(--forest);
+}
+
+.mobile-about-submenu {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 4px 14px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(14, 68, 41, 0.14);
+}
+
+.mobile-about-submenu a {
+  min-height: 30px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: #52665a;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mobile-about-submenu a:hover {
+  color: var(--forest);
+  background: #f2f8f4;
 }
 
 .mobile-nav-text {
@@ -1763,26 +1839,25 @@ body {
 }
 
 .category-coming-soon-card {
-  display: flex;
+  display: grid;
+  grid-template-columns: clamp(64px, 12vw, 96px) minmax(0, 1fr);
   align-items: center;
-  gap: 20px;
-  padding: 24px;
+  gap: clamp(12px, 2.4vw, 20px);
+  padding: clamp(16px, 2.5vw, 24px);
   border-radius: 16px;
   background: #f7faf8;
   border: 1px solid #e2ebe5;
-  flex-wrap: wrap;
 }
 
 .category-coming-soon-media {
-  width: 96px;
-  height: 96px;
+  width: 100%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: #fff;
   border: 1px solid #e2ebe5;
   display: grid;
   place-items: center;
-  padding: 10px;
-  flex-shrink: 0;
+  padding: clamp(6px, 1.2vw, 10px);
 }
 
 .category-coming-soon-media img {
@@ -1792,13 +1867,12 @@ body {
 }
 
 .category-coming-soon-copy {
-  flex: 1;
-  min-width: 220px;
+  min-width: 0;
 }
 
 .category-coming-soon-copy h3 {
   margin: 0 0 6px;
-  font-size: 18px;
+  font-size: clamp(16px, 1.5vw, 18px);
   font-weight: 700;
   color: var(--ink);
 }
@@ -2824,6 +2898,227 @@ body {
   gap: 24px;
 }
 
+.mf-recipe-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  padding: clamp(20px, 4vw, 48px);
+  border: 1px solid #e4ece6;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #f8faf8, #eef5f0);
+}
+
+.mf-recipe-hero-copy {
+  min-width: 0;
+  max-width: 560px;
+}
+
+.mf-recipe-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: #e5f0e9;
+  color: var(--forest);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mf-recipe-hero-copy h1 {
+  margin: 16px 0 12px;
+  color: var(--ink);
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.06;
+}
+
+.mf-recipe-hero-copy > p {
+  max-width: 540px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.mf-recipe-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mf-recipe-hero-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mf-recipe-hero-meta svg {
+  color: var(--forest);
+}
+
+.mf-recipe-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.mf-recipe-hero-actions a {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.mf-recipe-hero-actions a:hover {
+  transform: translateY(-1px);
+}
+
+.mf-recipe-hero-actions .mf-oc-btn-primary {
+  background: var(--forest);
+  color: #fff;
+}
+
+.mf-recipe-hero-actions .mf-oc-btn-primary:hover {
+  background: #08351f;
+}
+
+.mf-recipe-hero-actions .mf-oc-btn-outline {
+  background: #fff;
+  color: var(--forest);
+}
+
+.mf-recipe-hero-actions .mf-oc-btn-outline:hover {
+  background: #e5f0e9;
+}
+
+.mf-recipe-hero-media {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  max-height: 500px;
+  overflow: hidden;
+  background: transparent;
+}
+
+.mf-recipe-hero-media img {
+  object-fit: contain;
+  padding: clamp(14px, 2.4vw, 28px);
+}
+
+.mf-recipe-instructions-section {
+  padding-top: clamp(28px, 5vw, 48px);
+}
+
+.mf-recipe-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.mf-recipe-ingredients-card,
+.mf-recipe-method-card {
+  min-width: 0;
+  padding: clamp(18px, 2.5vw, 26px);
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(7, 61, 46, .04);
+}
+
+.mf-recipe-ing-head,
+.mf-recipe-method-head {
+  align-items: center;
+}
+
+.mf-recipe-ing-head h2,
+.mf-recipe-method-head h2 {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  line-height: 1.25;
+}
+
+.mf-recipe-check-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mf-recipe-check-item {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e7ede9;
+  border-radius: 12px;
+  background: #fbfcfb;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .18s ease, border-color .18s ease;
+}
+
+.mf-recipe-check-item:hover {
+  border-color: #b7cfbf;
+  background: #f5faf6;
+}
+
+.mf-recipe-check-item.is-done {
+  border-color: #c6dfd0;
+  background: #f2f8f4;
+  color: var(--muted);
+}
+
+.mf-recipe-checkbox {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  margin-top: 1px;
+  border: 1px solid #b9c9bf;
+  border-radius: 6px;
+  color: #fff;
+}
+
+.mf-recipe-check-item.is-done .mf-recipe-checkbox {
+  border-color: var(--forest);
+  background: var(--forest);
+}
+
+.mf-recipe-tip {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f3f7f4;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
 .mf-recipe-card {
   display: flex;
   flex-direction: column;
@@ -2850,12 +3145,7 @@ body {
 }
 
 .mf-recipe-card-media img {
-  object-fit: cover;
-  transition: transform .45s cubic-bezier(.2, .7, .25, 1);
-}
-
-.mf-recipe-card:hover .mf-recipe-card-media img {
-  transform: scale(1.05);
+  object-fit: contain;
 }
 
 .mf-recipe-cat-tag {
@@ -4736,21 +5026,6 @@ body {
   max-width: 330px;
 }
 
-.footer-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border: 1px solid rgba(116, 211, 152, 0.32);
-  border-radius: 999px;
-  background: rgba(60, 163, 101, 0.12);
-  color: #a8ebc0;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
 .footer h4 {
   font-size: 11px;
   text-transform: uppercase;
@@ -4857,16 +5132,6 @@ body {
 
 .footer-bottom-links a:hover {
   color: #ffffff;
-}
-
-.footer-credits {
-  color: #93b39f;
-  font-size: 12px;
-}
-
-.footer-credits strong {
-  color: #f4faf6;
-  font-weight: 700;
 }
 
 @media (max-width: 760px) {
@@ -6596,34 +6861,6 @@ body {
   font-weight: 750;
 }
 
-.about-chef-placeholder {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  padding: 20px;
-  color: var(--forest);
-  text-align: center;
-}
-
-.about-chef-placeholder svg {
-  width: 76px;
-  height: 76px;
-  padding: 22px;
-  border: 1px solid #c6d6c3;
-  border-radius: 50%;
-  color: #43835a;
-}
-
-.about-chef-placeholder span {
-  font-size: 14px;
-  font-weight: 750;
-}
-
-.about-chef-placeholder small {
-  color: #69766b;
-  font-size: 10px;
-}
-
 .about-team-copy {
   align-self: center;
   max-width: 540px;
@@ -6691,33 +6928,6 @@ body {
   background: #dedfdb;
 }
 
-.about-team-photo-placeholder {
-  display: grid;
-  justify-items: center;
-  gap: 10px;
-  padding: 22px;
-  color: #43835a;
-  text-align: center;
-}
-
-.about-team-photo-placeholder span {
-  color: var(--forest);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.about-team-photo-placeholder small {
-  color: #69766b;
-  font-size: 10px;
-}
-
-.about-dagim-placeholder {
-  width: 100%;
-  height: 100%;
-  min-height: 235px;
-  background: radial-gradient(circle at 50% 25%, #f8faf6, #e2ece1);
-}
-
 .about-team-initials {
   display: grid;
   width: 76px;
@@ -6763,7 +6973,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: clamp(28px, 5vw, 64px);
-  align-items: center;
+  align-items: stretch;
 }
 
 .contact-page-details h2,
@@ -6771,41 +6981,84 @@ body {
   font-family: var(--font-sans);
 }
 
+.contact-page-details {
+  display: flex;
+}
+
+.contact-details-panel {
+  width: 100%;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff 0%, #fbfdfb 100%);
+  box-shadow: 0 16px 38px rgba(6, 40, 23, 0.07);
+}
+
+.contact-details-brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--line);
+}
+
+.contact-details-brand img {
+  display: block;
+  width: 72px;
+  height: auto;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.contact-details-brand > div {
+  min-width: 0;
+}
+
+.contact-details-brand .eyebrow {
+  display: block;
+}
+
 .contact-page-details h2 {
-  margin: 8px 0 10px;
-  font-size: clamp(26px, 3vw, 34px);
+  margin: 4px 0 0;
+  color: var(--forest-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(27px, 3vw, 36px);
+  font-weight: 600;
   line-height: 1.2;
 }
 
-.contact-page-details > p {
+.contact-details-panel > p {
   max-width: 470px;
-  margin-bottom: 20px;
+  margin: 16px 0 12px;
   color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
 }
 
 .contact-detail-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
 }
 
-.contact-detail-card {
+.contact-details-panel .contact-detail-card {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 11px;
-  padding: 13px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  padding: 13px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition: color 0.18s ease, transform 0.18s ease;
 }
 
 a.contact-detail-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(14, 68, 41, 0.3);
-  box-shadow: 0 8px 22px rgba(14, 68, 41, 0.08);
+  transform: translateX(3px);
+  box-shadow: none;
 }
 
 .contact-detail-icon {
@@ -7564,11 +7817,48 @@ a.contact-detail-card:hover {
 
   .mf-recipe-hero {
     grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .mf-recipe-hero-copy {
+    max-width: none;
+  }
+
+  .mf-recipe-hero-copy h1 {
+    font-size: clamp(2rem, 9vw, 2.65rem);
+  }
+
+  .mf-recipe-hero-copy > p {
+    font-size: 14.5px;
+  }
+
+  .mf-recipe-hero-media {
+    max-height: 400px;
+  }
+
+  .mf-recipe-hero-actions a {
+    flex: 1 1 150px;
+  }
+
+  .mf-recipe-instructions-section {
+    padding-top: 24px;
   }
 
   .mf-recipe-detail-grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
+  }
+
+  .mf-recipe-ingredients-card,
+  .mf-recipe-method-card {
+    padding: 18px;
+  }
+
+  .mf-recipe-ing-head,
+  .mf-recipe-method-head {
+    align-items: flex-start;
   }
 
   .mf-recipe-spotlight {
@@ -8291,11 +8581,6 @@ a.contact-detail-card:hover {
 
   .footer-bottom-links {
     gap: 7px;
-    white-space: nowrap;
-    font-size: 10px;
-  }
-
-  .footer-credits {
     white-space: nowrap;
     font-size: 10px;
   }
@@ -13915,6 +14200,217 @@ a.contact-detail-card:hover {
   background: #ffffff;
 }
 
+.mf-home-partners-section {
+  padding: clamp(48px, 7vw, 72px) 0 42px;
+  background: var(--ivory);
+  scroll-margin-top: 100px;
+}
+
+.mf-partners-heading {
+  width: min(1120px, 100%);
+  max-width: 100%;
+  margin: 0 auto 38px;
+  text-align: left;
+}
+
+.mf-partners-overline {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--emerald);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.mf-partners-heading h2 {
+  display: grid;
+  width: fit-content;
+  justify-items: start;
+  gap: 0;
+  margin: 0;
+  color: var(--forest);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7vw, 5rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+.mf-partners-count {
+  color: var(--forest);
+}
+
+.mf-partners-count-plus {
+  margin-left: 0.06em;
+  font-size: 0.78em;
+  color: var(--leaf);
+}
+
+.mf-partners-title {
+  margin-left: 1.1em;
+  color: var(--forest);
+}
+
+.mf-partner-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+  touch-action: pan-y;
+}
+
+.mf-partner-card {
+  display: flex;
+  min-height: 245px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 11px;
+  padding: 24px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  opacity: 0.44;
+  text-align: left;
+  transform: scale(0.98);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.mf-partner-card.is-previous,
+.mf-partner-card.is-next {
+  opacity: 0.62;
+}
+
+.mf-partner-card.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.mf-partner-logo {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.mf-partner-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  color: var(--forest);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.mf-partner-highlight {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mf-partner-card h3 {
+  margin: 0;
+  color: var(--forest);
+  font-family: var(--font-sans);
+  font-size: clamp(21px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  order: 0;
+}
+
+.mf-partner-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mf-partner-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #b7c9bd;
+  cursor: pointer;
+  transition: width 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mf-partner-dot.is-active {
+  width: 22px;
+  background: var(--forest);
+}
+
+.mf-partner-dot:hover {
+  transform: scale(1.15);
+}
+
+.mf-partner-dot:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 4px;
+}
+
+.mf-reviews-empty-state {
+  flex: 0 0 min(760px, calc(100vw - 48px));
+  margin: 0 auto 18px;
+  padding: 36px 24px;
+  border: 1px solid #dceae1;
+  border-radius: 22px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.mf-reviews-empty-state h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 19px;
+}
+
+.mf-reviews-empty-state p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .mf-partner-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mf-partner-card:not(.is-active) {
+    display: none;
+  }
+
+  .mf-partner-card.is-active {
+    min-height: 230px;
+    padding: 20px 16px;
+    border-radius: 16px;
+  }
+
+  .mf-partner-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .mf-partner-highlight {
+    font-size: 15px;
+  }
+
+  .mf-partner-card h3 {
+    font-size: 22px;
+  }
+}
+
 .mf-home-reviews-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -14780,6 +15276,579 @@ a.contact-detail-card:hover {
 @media (max-width: 480px) {
   .footer .footer-contact-items {
     grid-template-columns: 1fr;
+  }
+}
+
+.contact-redesign {
+  background: #fff;
+}
+
+.contact-redesign-section {
+  padding: clamp(30px, 5vw, 58px) 0 52px;
+}
+
+.contact-redesign-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
+}
+
+.contact-redesign-heading h1 {
+  margin: 0;
+  color: #101511;
+  font-family: var(--font-sans);
+  font-size: clamp(48px, 7vw, 76px);
+  font-weight: 600;
+  letter-spacing: -.065em;
+  line-height: .98;
+}
+
+.contact-redesign-heading p {
+  max-width: 360px;
+  margin: 0 0 5px;
+  color: #5d675f;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.contact-booking-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(250px, .85fr);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #eeefec;
+  border-radius: 20px;
+  background: #fafaf9;
+  box-shadow: 0 18px 48px rgba(20, 32, 24, .07);
+}
+
+.contact-booking-form {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  font-family: var(--font-sans);
+}
+
+.contact-booking-form-heading {
+  margin-bottom: 20px;
+}
+
+.contact-booking-form-heading .eyebrow {
+  color: var(--forest);
+  font-size: 12px;
+}
+
+.contact-booking-form-heading p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.contact-booking-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 15px;
+}
+
+.contact-booking-fields > label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #303b33;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.contact-booking-field-full {
+  grid-column: 1 / -1;
+}
+
+.contact-booking-fields input,
+.contact-booking-fields select,
+.contact-booking-fields textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  outline: none;
+  background: #f0f1ef;
+  color: #1c2920;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+.contact-booking-fields textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.contact-booking-fields input::placeholder,
+.contact-booking-fields textarea::placeholder {
+  color: #929991;
+}
+
+.contact-booking-fields input:focus,
+.contact-booking-fields select:focus,
+.contact-booking-fields textarea:focus {
+  border-color: #69a27b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(60, 163, 101, .12);
+}
+
+.contact-booking-label-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.contact-booking-label-icon svg {
+  color: #588363;
+}
+
+.contact-booking-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-booking-submit {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 999px;
+  background: #111512;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform .18s ease, background-color .18s ease;
+}
+
+.contact-booking-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--forest);
+}
+
+.contact-booking-submit:focus-visible {
+  outline: 3px solid rgba(60, 163, 101, .4);
+  outline-offset: 3px;
+}
+
+.contact-booking-submit:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.contact-booking-note {
+  margin: 10px 0 0;
+  color: #707a72;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.contact-booking-feedback {
+  min-height: 18px;
+  margin: 6px 0 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.contact-booking-feedback-sent {
+  color: #247044;
+}
+
+.contact-booking-feedback-error {
+  color: #a33f31;
+}
+
+.contact-booking-success-dialog {
+  width: min(calc(100% - 32px), 440px);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  color: #17231b;
+  box-shadow: 0 28px 80px rgba(8, 24, 15, .28);
+}
+
+.contact-booking-success-dialog[open] {
+  animation: contact-booking-dialog-enter .42s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.contact-booking-success-dialog::backdrop {
+  background: rgba(8, 24, 15, .56);
+  backdrop-filter: blur(5px);
+  animation: contact-booking-backdrop-enter .28s ease both;
+}
+
+.contact-booking-success-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 42px 32px 32px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+}
+
+.contact-booking-success-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f4f1;
+  color: #536258;
+  cursor: pointer;
+}
+
+.contact-booking-success-icon {
+  display: grid;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f5eb;
+  color: #278248;
+  animation: contact-booking-check-pop .55s cubic-bezier(.18, .89, .32, 1.28) .12s both;
+}
+
+.contact-booking-success-eyebrow {
+  color: #278248;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.contact-booking-success-card h2 {
+  margin: 9px 0 0;
+  color: #17231b;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 6vw, 32px);
+  line-height: 1.15;
+}
+
+.contact-booking-success-card p {
+  margin: 12px 0 0;
+  color: #5d675f;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.contact-booking-success-button {
+  min-width: 132px;
+  min-height: 46px;
+  margin-top: 24px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #111512;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .18s ease, background-color .18s ease;
+}
+
+.contact-booking-success-button:hover {
+  transform: translateY(-1px);
+  background: var(--forest);
+}
+
+.contact-booking-success-button:focus-visible,
+.contact-booking-success-close:focus-visible {
+  outline: 3px solid rgba(60, 163, 101, .4);
+  outline-offset: 3px;
+}
+
+@keyframes contact-booking-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes contact-booking-backdrop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes contact-booking-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(.55);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-booking-success-dialog[open],
+  .contact-booking-success-dialog::backdrop,
+  .contact-booking-success-icon {
+    animation: none;
+  }
+}
+
+.contact-booking-visual {
+  position: relative;
+  min-height: 100%;
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #e7eee8;
+}
+
+.contact-booking-map iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.contact-booking-visual::after {
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(180deg, transparent, rgba(4, 25, 14, .74));
+  content: "";
+  pointer-events: none;
+}
+
+.contact-booking-visual-caption {
+  position: absolute;
+  z-index: 1;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+  display: grid;
+  gap: 6px;
+  color: #fff;
+}
+
+.contact-booking-visual-caption span {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.contact-booking-visual-caption strong {
+  max-width: 250px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+.contact-booking-visual-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin-top: 3px;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.contact-booking-visual-caption a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.contact-channel-section {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 38px;
+  padding: clamp(40px, 5vw, 62px) 8px 54px;
+}
+
+.contact-channel {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.contact-channel-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border: 1px solid #e6e9e5;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--forest);
+}
+
+.contact-channel > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.contact-channel h2 {
+  margin: 0 0 3px;
+  color: #202a23;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.contact-channel a,
+.contact-channel div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  color: #59645d;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.contact-channel a:hover {
+  color: var(--forest);
+}
+
+.contact-map-section {
+  padding: 0 0 72px;
+}
+
+.contact-map-card {
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgba(20, 40, 30, .07);
+}
+
+.contact-map-frame {
+  height: 340px;
+}
+
+@media (max-width: 900px) {
+  .contact-booking-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-booking-visual {
+    min-height: 300px;
+  }
+
+  .contact-channel-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 18px;
+  }
+
+  .contact-channel {
+    justify-content: flex-start;
+  }
+
+  .contact-channel:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 680px) {
+  .contact-redesign-heading {
+    display: block;
+    margin-bottom: 22px;
+  }
+
+  .contact-redesign-heading h1 {
+    font-size: clamp(44px, 12vw, 60px);
+  }
+
+  .contact-redesign-heading p {
+    max-width: 440px;
+    margin-top: 10px;
+  }
+
+  .contact-booking-shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px;
+  }
+
+  .contact-booking-form {
+    padding: 16px 12px;
+  }
+
+  .contact-booking-visual {
+    min-height: 260px;
+  }
+
+  .contact-channel-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-inline: 8px;
+  }
+
+  .contact-channel {
+    justify-content: flex-start;
+  }
+
+  .contact-channel:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 460px) {
+  .contact-booking-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-booking-field-full {
+    grid-column: auto;
+  }
+
+  .contact-booking-submit {
+    width: 100%;
+  }
+
+  .contact-map-frame {
+    height: 260px;
   }
 }
 

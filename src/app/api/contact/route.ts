@@ -11,6 +11,12 @@ const INQUIRY_TYPES = [
   "Distribution inquiry",
   "Other",
 ];
+const MEETING_TYPES = [
+  "Product tasting",
+  "Wholesale meeting",
+  "Partnership meeting",
+  "Factory visit",
+];
 
 function text(value: unknown, maxLength: number): string {
   return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
@@ -21,6 +27,16 @@ function escapeHtml(value: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function isValidDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+function getTodayInEthiopia(): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Addis_Ababa" }).format(new Date());
 }
 
 export async function POST(request: NextRequest) {
@@ -61,6 +77,43 @@ export async function POST(request: NextRequest) {
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: "Enter a valid email address or leave it blank." }, { status: 400 });
     }
+
+    if ("meetingType" in input) {
+      const meetingType = text(input.meetingType, 80);
+      const date = text(input.date, 10);
+
+      if (!MEETING_TYPES.includes(meetingType)) {
+        return NextResponse.json({ error: "Choose a meeting type." }, { status: 400 });
+      }
+      if (!isValidDate(date) || date < getTodayInEthiopia()) {
+        return NextResponse.json({ error: "Choose a valid meeting date." }, { status: 400 });
+      }
+
+      const meetingMessage = text(input.message, 1000);
+      const telegramMessage = [
+        "NEW MEETING REQUEST — MILANO FOODS",
+        "",
+        `Name: ${name}`,
+        `Phone: ${phone}`,
+        email ? `Email: ${email}` : "",
+        `Meeting: ${meetingType}`,
+        `Preferred date: ${date}`,
+        meetingMessage ? `\nMessage:\n${meetingMessage}` : "",
+      ].filter(Boolean).join("\n");
+
+      const sent = await sendTelegramNotification(telegramMessage);
+      if (!sent) {
+        return NextResponse.json(
+          { error: "We couldn't deliver your request right now. Please contact us by phone or WhatsApp." },
+          { status: 503 },
+        );
+      }
+
+      return NextResponse.json({
+        message: "Your meeting request was sent. Our team will contact you to confirm.",
+      });
+    }
+
     if (!INQUIRY_TYPES.includes(inquiryType)) {
       return NextResponse.json({ error: "Choose an inquiry type." }, { status: 400 });
     }
