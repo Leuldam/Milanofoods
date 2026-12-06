@@ -14,6 +14,7 @@ import {
 import { AboutAnimations } from "./about-animations";
 import { TeamCarousel } from "./team-carousel";
 import { LicensePreview } from "./license-preview";
+import { ProductReviewsSection } from "@/components/product-reviews-section";
 import "./about.css";
 
 export const metadata: Metadata = {
@@ -440,6 +441,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <ProductReviewsSection />
 
       {/* Final CTA */}
       <section className="final-cta" data-anim-group>

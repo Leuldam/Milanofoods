@@ -10,17 +10,17 @@ export type SubmittedReview = {
   displayName: string;
   rating: number;
   comment: string;
+  businessName?: string | null;
+  role?: string | null;
   createdAt: string;
 };
 
 export function ProductReviewForm({
   orderNumber: initialOrderNumber,
   phone: initialPhone,
-  onReviewSubmitted,
 }: {
   orderNumber?: string;
   phone?: string;
-  onReviewSubmitted?: (review: SubmittedReview) => void;
 }) {
   const [products, setProducts] = useState<ReviewableProduct[]>([]);
   const [orderNumber, setOrderNumber] = useState(initialOrderNumber || "");
@@ -33,8 +33,12 @@ export function ProductReviewForm({
   const [productId, setProductId] = useState("");
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
+  const [businessName, setBusinessName] = useState("");
+  const [role, setRole] = useState("");
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
+  const [notificationSent, setNotificationSent] = useState(true);
+  const [moderationConfigured, setModerationConfigured] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const checkEligibility = useCallback(async (order: string, customerPhone: string) => {
@@ -101,22 +105,31 @@ export function ProductReviewForm({
           phone: verifiedPhone,
           rating,
           comment,
+          businessName,
+          role,
         }),
       });
-      const result: { message?: string; error?: string; review?: SubmittedReview } = await response.json();
+      const result: {
+        message?: string;
+        error?: string;
+        notificationSent?: boolean;
+        moderationConfigured?: boolean;
+      } = await response.json();
 
       if (!response.ok) {
         throw new Error(result.error || "Unable to submit your review.");
       }
       if (!result.message) throw new Error("The review response was incomplete.");
-      if (!result.review) throw new Error("The published review response was incomplete.");
 
       setSuccess(result.message);
-      onReviewSubmitted?.(result.review);
+      setNotificationSent(result.notificationSent !== false);
+      setModerationConfigured(result.moderationConfigured !== false);
       setProducts((current) => current.filter((product) => product.id !== productId));
       setProductId("");
       setRating(5);
       setComment("");
+      setBusinessName("");
+      setRole("");
     } catch (error) {
       console.error(error);
       setFormError(
@@ -128,18 +141,31 @@ export function ProductReviewForm({
   }
 
   return (
-    <div className="review-form" aria-labelledby="leave-review-title">
-          <h2 id="leave-review-title">Share your experience</h2>
+    <div className="review-form mf-review-form" aria-labelledby="leave-review-title">
+          <div className="review-form-heading">
+            <span className="review-form-icon" aria-hidden="true">
+              <Star size={19} fill="currentColor" />
+            </span>
+            <div>
+              <span className="review-form-eyebrow">Customer feedback</span>
+              <h2 id="leave-review-title">Share your experience</h2>
+            </div>
+          </div>
           {!eligible || products.length === 0 ? (
             <>
               {eligibilityMessage && (
-                <p className="review-status" role="status">
+                <p
+                  className={`review-status ${success ? (notificationSent && moderationConfigured ? "review-success" : "review-warning") : ""}`}
+                  role="status"
+                >
                   {success || eligibilityMessage}
                 </p>
               )}
               {!initialOrderNumber && (
                 <>
-                  <p>Enter your order number and phone number to review a product you purchased. Reviews from verified orders publish right away.</p>
+                  <p className="review-form-intro">
+                    Tell us what you think. Reviews are checked by our team before they are published.
+                  </p>
                   <label className="field">
                     <span>Order number</span>
                     <input
@@ -172,7 +198,9 @@ export function ProductReviewForm({
             </>
           ) : (
             <>
-              <p>Your review will appear in customer reviews immediately after submission.</p>
+              <p className="review-form-intro">
+                Your feedback helps other customers choose with confidence. Our team reviews every submission before it appears publicly.
+              </p>
               <form onSubmit={submitReview}>
                 <label className="field">
                   <span>Product from your order</span>
@@ -214,6 +242,34 @@ export function ProductReviewForm({
                   </div>
                 </fieldset>
 
+                <fieldset className="review-business-fields">
+                  <legend>
+                    About your business <span>Optional</span>
+                  </legend>
+                  <div className="review-business-grid">
+                    <label className="field">
+                      <span>Café or business name</span>
+                      <input
+                        autoComplete="organization"
+                        maxLength={120}
+                        value={businessName}
+                        onChange={(event) => setBusinessName(event.target.value)}
+                        placeholder="e.g. Buna Café"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Your role</span>
+                      <input
+                        autoComplete="organization-title"
+                        maxLength={80}
+                        value={role}
+                        onChange={(event) => setRole(event.target.value)}
+                        placeholder="e.g. Café owner"
+                      />
+                    </label>
+                  </div>
+                </fieldset>
+
                 <label className="field">
                   <span>Your review</span>
                   <textarea
@@ -232,7 +288,10 @@ export function ProductReviewForm({
                   </p>
                 )}
                 {success && (
-                  <p className="review-status review-success" role="status">
+                  <p
+                    className={`review-status ${notificationSent && moderationConfigured ? "review-success" : "review-warning"}`}
+                    role="status"
+                  >
                     {success}
                   </p>
                 )}

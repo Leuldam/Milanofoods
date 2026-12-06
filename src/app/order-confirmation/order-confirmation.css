@@ -105,6 +105,7 @@
 
 /* ─── Digital Receipt Card ─── */
 .mf-receipt-card {
+  display: none;
   position: relative;
   background: #ffffff;
   border: 1px solid #e2e8e4;
@@ -400,6 +401,10 @@
   transform: translateY(-1px);
 }
 
+.mf-oc-action-label-short {
+  display: none;
+}
+
 @media (max-width: 640px) {
   .mf-receipt-head,
   .mf-receipt-meta-grid,
@@ -471,12 +476,32 @@
   }
 
   .mf-oc-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .mf-oc-btn-primary,
   .mf-oc-btn-outline {
     width: 100%;
+    min-width: 0;
+    gap: 5px;
+    padding-inline: 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .mf-oc-action-label-full {
+    display: none;
+  }
+
+  .mf-oc-action-label-short {
+    display: inline;
+  }
+
+  .mf-oc-btn-primary svg,
+  .mf-oc-btn-outline svg {
+    flex-shrink: 0;
   }
 }
 
@@ -506,6 +531,7 @@
   }
 
   .mf-receipt-card {
+    display: block !important;
     overflow: visible !important;
     box-shadow: none !important;
     border-color: #cbd5e1 !important;

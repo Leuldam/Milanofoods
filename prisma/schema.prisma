@@ -171,6 +171,8 @@ model ProductReview {
   displayName String   @db.VarChar(80)
   rating      Int
   comment     String   @db.VarChar(1000)
+  businessName String? @db.VarChar(120)
+  role        String?  @db.VarChar(80)
   createdAt   DateTime @default(now())
   isApproved  Boolean  @default(false)
   orderId     String?

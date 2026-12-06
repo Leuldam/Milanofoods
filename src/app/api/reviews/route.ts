@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendTelegramNotification } from "@/lib/telegram-notifications";
+import {
+  isTelegramReviewModerationConfigured,
+  sendTelegramNotification,
+} from "@/lib/telegram-notifications";
 import { isSecureOrderNumber } from "@/lib/order-number";
 
 export const runtime = "nodejs";
@@ -9,13 +12,17 @@ export const dynamic = "force-dynamic";
 const MIN_COMMENT_LENGTH = 10;
 const MAX_COMMENT_LENGTH = 1000;
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const productId = request.nextUrl.searchParams.get("productId")?.trim();
     const reviews = await prisma.productReview.findMany({
-      where: { isApproved: true, orderId: { not: null } },
+      where: {
+        isApproved: true,
+        orderId: { not: null },
+        ...(productId ? { productId } : {}),
+      },
       include: { product: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-      take: 50,
     });
 
     return NextResponse.json(
@@ -25,6 +32,8 @@ export async function GET() {
         displayName: review.displayName,
         rating: review.rating,
         comment: review.comment,
+        businessName: review.businessName,
+        role: review.role,
         createdAt: review.createdAt.toISOString(),
       })),
       { headers: { "Cache-Control": "no-store" } },
@@ -50,10 +59,25 @@ export async function POST(request: NextRequest) {
     const orderNumber = typeof input.orderNumber === "string" ? input.orderNumber.trim().toUpperCase() : "";
     const phone = typeof input.phone === "string" ? input.phone.replace(/\D/g, "") : "";
     const comment = typeof input.comment === "string" ? input.comment.trim() : "";
+    const businessName = typeof input.businessName === "string" ? input.businessName.trim() : "";
+    const role = typeof input.role === "string" ? input.role.trim() : "";
     const rating = input.rating;
 
+    if (
+      (input.businessName !== undefined && typeof input.businessName !== "string") ||
+      (input.role !== undefined && typeof input.role !== "string")
+    ) {
+      return NextResponse.json({ error: "Business name and role must be text." }, { status: 400 });
+    }
+    const moderationConfigured = isTelegramReviewModerationConfigured();
     if (!productId) {
       return NextResponse.json({ error: "Choose a product to review." }, { status: 400 });
+    }
+    if (businessName.length > 120 || role.length > 80) {
+      return NextResponse.json(
+        { error: "Business name must be 120 characters or fewer and role must be 80 characters or fewer." },
+        { status: 400 },
+      );
     }
     if (!isSecureOrderNumber(orderNumber)) {
       return NextResponse.json(
@@ -127,7 +151,9 @@ export async function POST(request: NextRequest) {
           displayName: order.customerName,
           rating,
           comment,
-          isApproved: true,
+          businessName: businessName || null,
+          role: role || null,
+          isApproved: false,
         },
       });
     } catch (error) {
@@ -146,28 +172,39 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    await sendTelegramNotification([
-      "NEW CUSTOMER REVIEW — PUBLISHED",
+    const notificationSent = await sendTelegramNotification([
+      "CUSTOMER REVIEW — PENDING APPROVAL",
       `Review: ${review.id}`,
-      `Order: ${orderNumber}`,
       `Customer: ${order.customerName}`,
+      ...(businessName ? [`Business: ${businessName}`] : []),
+      ...(role ? [`Role: ${role}`] : []),
       `Product: ${product.name}`,
       `Rating: ${rating}/5`,
+      ...(!moderationConfigured
+        ? ["", "Telegram approval controls are not configured yet."]
+        : []),
       "",
       comment,
-    ].join("\n"));
+    ].join("\n"), moderationConfigured ? {
+      inline_keyboard: [[
+        { text: "Approve", callback_data: `review:approve:${review.id}` },
+        { text: "Reject", callback_data: `review:reject:${review.id}` },
+      ]],
+    } : undefined);
+
+    if (!notificationSent) {
+      console.error("Review saved but its Telegram moderation notification failed:", review.id);
+    }
 
     return NextResponse.json(
       {
-        message: "Thanks! Your review is now published.",
-        review: {
-          id: review.id,
-          productName: product.name,
-          displayName: review.displayName,
-          rating: review.rating,
-          comment: review.comment,
-          createdAt: review.createdAt.toISOString(),
-        },
+        message: !notificationSent
+          ? "Your review was saved, but we couldn't notify our team. Please contact Milano Foods to confirm it can be reviewed."
+          : moderationConfigured
+            ? "Thank you. Your review was sent to our team and will appear after approval."
+            : "Your review was sent to our team. Telegram approval controls still need setup; it will be published after admin approval.",
+        notificationSent,
+        moderationConfigured,
       },
       { status: 201 },
     );

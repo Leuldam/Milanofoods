@@ -307,7 +307,7 @@ export function SiteFooter() {
             <div className="footer-links">
               <Link href="/about">About Milano</Link>
               <Link href="/quality">Quality &amp; Standards</Link>
-              <Link href="/customer-stories">Hospitality Solutions</Link>
+              <Link href="/customer-stories">Partner Testimonials</Link>
               <Link href="/delivery">Delivery &amp; Logistics</Link>
               <Link href="/pickup">Addis Ababa Pickup</Link>
               <Link href="/faq">FAQ</Link>

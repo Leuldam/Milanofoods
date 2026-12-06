@@ -22,6 +22,7 @@ import {
 import { minimumPackageQuantity } from "@/lib/product-pricing";
 import { PackagingOption, useStore } from "@/components/store-provider";
 import { ProductCard } from "@/components/product-card";
+import { ProductReviewsSection } from "@/components/product-reviews-section";
 import { getCategoryDisplayName, type CategorySummary } from "@/lib/category-helpers";
 
 type StoreProduct = Product & {
@@ -548,6 +549,7 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
+      <ProductReviewsSection productId={currentProduct.id} title={`${currentProduct.name} reviews`} />
       <section className="section" style={{ background: "#fffdf9" }}>
         <div className="wrap">
           <div className="section-head"><div><span className="eyebrow">Keep exploring</span><h2>You may also like</h2></div></div>

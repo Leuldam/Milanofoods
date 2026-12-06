@@ -1,31 +1,85 @@
-/**
- * Sends a plain notification message to the Milano Foods Telegram chat.
- * Requires TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Never throws.
- */
-export async function sendTelegramNotification(text: string): Promise<boolean> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+type TelegramInlineKeyboard = {
+  inline_keyboard: Array<Array<{ text: string; callback_data: string }>>;
+};
 
-  if (!token || !chatId) {
-    return false;
-  }
+async function callTelegramMethod(
+  method: string,
+  payload: Record<string, unknown>,
+): Promise<boolean> {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) return false;
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000),
     });
     const result = (await response.json()) as { ok?: boolean; description?: string };
     if (!response.ok || result.ok !== true) {
-      console.error("Telegram notification failed:", result.description || response.status);
+      console.error(`Telegram ${method} failed:`, result.description || response.status);
       return false;
     }
 
     return true;
   } catch (error) {
-    console.error("Telegram notification could not be delivered:", error);
+    console.error(`Telegram ${method} request failed:`, error);
     return false;
   }
+}
+
+export function isTelegramReviewModerationConfigured(): boolean {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
+  const adminIds = (process.env.TELEGRAM_REVIEW_ADMIN_IDS || "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => /^\d+$/.test(id));
+
+  return Boolean(
+    process.env.TELEGRAM_BOT_TOKEN &&
+      process.env.TELEGRAM_CHAT_ID &&
+      /^[A-Za-z0-9_-]{1,256}$/.test(secret) &&
+      adminIds.length > 0,
+  );
+}
+
+/**
+ * Sends a Telegram message to the configured chat. Never throws.
+ */
+export async function sendTelegramNotification(
+  text: string,
+  replyMarkup?: TelegramInlineKeyboard,
+): Promise<boolean> {
+  const chatId = process.env.TELEGRAM_CHAT_ID;
+  if (!chatId) return false;
+
+  return callTelegramMethod("sendMessage", {
+    chat_id: chatId,
+    text,
+    ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+  });
+}
+
+export async function answerTelegramCallback(
+  callbackQueryId: string,
+  text: string,
+): Promise<boolean> {
+  return callTelegramMethod("answerCallbackQuery", {
+    callback_query_id: callbackQueryId,
+    text,
+  });
+}
+
+export async function updateTelegramReviewMessage(
+  chatId: number | string,
+  messageId: number,
+  text: string,
+): Promise<boolean> {
+  return callTelegramMethod("editMessageText", {
+    chat_id: chatId,
+    message_id: messageId,
+    text,
+    reply_markup: { inline_keyboard: [] },
+  });
 }

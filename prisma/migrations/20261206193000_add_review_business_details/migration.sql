@@ -1,0 +1,3 @@
+ALTER TABLE "ProductReview"
+ADD COLUMN "businessName" VARCHAR(120),
+ADD COLUMN "role" VARCHAR(80);

@@ -12,6 +12,7 @@
   --ink: #0a1c12;
   --muted: #52665a;
   --line: #dce8e0;
+  --page-inline-gutter: clamp(32px, 10.5vw, 200px);
   --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: var(--font-jakarta), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: var(--font-cormorant), 'Cormorant Garamond', Georgia, serif;
@@ -95,7 +96,7 @@ h3 {
 }
 
 .wrap {
-  width: min(1240px, calc(100% - 48px));
+  width: min(1700px, calc(100% - var(--page-inline-gutter)));
   margin-inline: auto;
 }
 
@@ -4467,6 +4468,87 @@ body {
   background: #fff;
 }
 
+.mf-review-form {
+  padding: clamp(20px, 4vw, 32px);
+  border-color: #dce6de;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 100% 0, rgba(226, 239, 227, .64), transparent 38%),
+    #fff;
+  box-shadow: 0 18px 48px rgba(27, 55, 37, .08);
+}
+
+.review-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.review-form-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: #e8f1e9;
+  color: #0e4429;
+}
+
+.review-form-eyebrow {
+  color: #55725d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.review-form-heading h2 {
+  margin: 3px 0 0;
+}
+
+.review-form .review-form-intro {
+  max-width: 62ch;
+  margin: 0 0 18px;
+  color: #626a62;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.review-business-fields {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 12px 14px 14px;
+  border: 1px solid #e1e9e2;
+  border-radius: 14px;
+  background: rgba(248, 251, 248, .78);
+}
+
+.review-business-fields legend {
+  padding: 0 6px;
+  color: #294a34;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.review-business-fields legend span {
+  margin-left: 6px;
+  color: #78827a;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.review-business-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.review-business-grid .field {
+  margin-top: 4px;
+}
+
 .product-review-card h3,
 .review-form h3 {
   margin: 12px 0 8px;
@@ -4505,6 +4587,18 @@ body {
   font-weight: 600;
 }
 
+.review-author-block {
+  display: grid;
+  gap: 3px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0ed;
+}
+
+.review-author-detail {
+  color: #647168;
+  font-size: 11px;
+}
+
 .review-status {
   margin: 0;
   padding: 16px;
@@ -4522,6 +4616,11 @@ body {
 .review-success {
   color: #175b37;
   background: #edf7ef;
+}
+
+.review-warning {
+  color: #81500a;
+  background: #fff6e3;
 }
 
 .review-form .field {
@@ -4560,6 +4659,12 @@ body {
 .review-form .btn:disabled {
   opacity: .65;
   cursor: wait;
+}
+
+@media (max-width: 640px) {
+  .review-business-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .recipe-feature {
@@ -14424,9 +14529,8 @@ a.contact-detail-card:hover {
 }
 
 .mf-partners-heading {
-  width: min(1120px, 100%);
-  max-width: 100%;
-  margin: 0 auto 38px;
+  width: 100%;
+  margin: 0 0 38px;
   text-align: left;
 }
 
@@ -14442,7 +14546,7 @@ a.contact-detail-card:hover {
   text-transform: uppercase;
 }
 
-.mf-partners-heading h2 {
+.mf-partners-heading :is(h1, h2) {
   display: grid;
   width: fit-content;
   justify-items: start;
@@ -14475,8 +14579,7 @@ a.contact-detail-card:hover {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  max-width: 1120px;
-  margin: 0 auto;
+  margin: 0;
   touch-action: pan-y;
 }
 
@@ -15515,10 +15618,10 @@ a.contact-detail-card:hover {
 .contact-redesign-heading h1 {
   margin: 0;
   color: #101511;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: clamp(48px, 7vw, 76px);
-  font-weight: 600;
-  letter-spacing: -.065em;
+  font-weight: 700;
+  letter-spacing: -.025em;
   line-height: .98;
 }
 
@@ -15649,7 +15752,7 @@ a.contact-detail-card:hover {
   padding: 0 17px;
   border: 0;
   border-radius: 999px;
-  background: #111512;
+  background: var(--forest);
   color: #fff;
   font-family: var(--font-sans);
   font-size: 13px;
@@ -15659,7 +15762,7 @@ a.contact-detail-card:hover {
 
 .contact-booking-submit:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: var(--forest);
+  background: var(--forest-dark);
 }
 
 .contact-booking-submit:focus-visible {
@@ -15790,7 +15893,7 @@ a.contact-detail-card:hover {
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: #111512;
+  background: var(--forest);
   color: #fff;
   font-family: var(--font-sans);
   font-size: 14px;
@@ -15801,7 +15904,7 @@ a.contact-detail-card:hover {
 
 .contact-booking-success-button:hover {
   transform: translateY(-1px);
-  background: var(--forest);
+  background: var(--forest-dark);
 }
 
 .contact-booking-success-button:focus-visible,

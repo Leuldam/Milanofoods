@@ -348,14 +348,20 @@ export function OrderConfirmationContent() {
               onClick={downloadReceipt}
               aria-label="Download the order receipt as a PDF"
             >
-              <Download size={16} /> Download receipt PDF
+              <Download size={16} />
+              <span className="mf-oc-action-label-full">Download receipt PDF</span>
+              <span className="mf-oc-action-label-short" aria-hidden="true">Download</span>
             </button>
           )}
-          <Link href="/products" className="mf-oc-btn-outline">
-            <ShoppingBag size={15} /> Continue shopping
+          <Link href="/products" className="mf-oc-btn-outline" aria-label="Continue shopping">
+            <ShoppingBag size={15} />
+            <span className="mf-oc-action-label-full">Continue shopping</span>
+            <span className="mf-oc-action-label-short" aria-hidden="true">Shop</span>
           </Link>
-          <Link href="/contact" className="mf-oc-btn-outline">
-            <MessageCircle size={15} /> Contact Milano
+          <Link href="/contact" className="mf-oc-btn-outline" aria-label="Contact Milano">
+            <MessageCircle size={15} />
+            <span className="mf-oc-action-label-full">Contact Milano</span>
+            <span className="mf-oc-action-label-short" aria-hidden="true">Contact</span>
           </Link>
         </div>
 
