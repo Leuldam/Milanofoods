@@ -11,7 +11,11 @@ import {
 } from "lucide-react";
 import { ProductCard, type StoreProduct } from "./product-card";
 import { groupProductVariants } from "@/lib/product-variants";
-import { getCategoryDisplayName, getIceCreamDietaryType } from "@/lib/category-helpers";
+import {
+  getCategoryDisplayName,
+  getIceCreamDietaryType,
+  sortFrontCategories,
+} from "@/lib/category-helpers";
 
 type StoreCategory = { id: string; name: string; slug: string; description: string; imageUrl: string | null };
 
@@ -127,7 +131,7 @@ export function CategorySection() {
           ref={trackRef}
           className={`category-circle-track${!scrollState.canScroll ? " is-centered" : ""}`}
         >
-          {items.map((category) => {
+          {sortFrontCategories(items).map((category) => {
             const name = getCategoryDisplayName(category.slug, category.name);
 
             return (
@@ -185,7 +189,12 @@ function CategoryProductRow({
 }) {
   const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "FASTING" | "NON_FASTING">("ALL");
   const trackRef = useRef<HTMLDivElement>(null);
-  const [navState, setNavState] = useState({ canPrev: false, canNext: false });
+  const [navState, setNavState] = useState({
+    canPrev: false,
+    canNext: false,
+    pageCount: 1,
+    activePage: 0,
+  });
 
   const isIceCream = category.slug === "ice-cream-powders";
   const displayName = getCategoryDisplayName(category.slug, category.name);
@@ -207,13 +216,25 @@ function CategoryProductRow({
       const maxScroll = Math.max(0, scrollWidth - clientWidth);
       const total = groupedProducts.length;
       if (total === 0) {
-        setNavState({ canPrev: false, canNext: false });
+        setNavState({ canPrev: false, canNext: false, pageCount: 1, activePage: 0 });
         return;
       }
 
+      const pageCount = Math.min(
+        3,
+        Math.max(1, Math.ceil(scrollWidth / Math.max(1, clientWidth))),
+      );
       setNavState({
         canPrev: scrollLeft > 4,
         canNext: scrollLeft < maxScroll - 4,
+        pageCount,
+        activePage:
+          maxScroll > 4
+            ? Math.min(
+                pageCount - 1,
+                Math.round((scrollLeft / maxScroll) * (pageCount - 1)),
+              )
+            : 0,
       });
     };
 
@@ -230,6 +251,17 @@ function CategoryProductRow({
     const track = trackRef.current;
     if (!track) return;
     track.scrollBy({ left: dir * Math.max(260, track.clientWidth * 0.85), behavior: "smooth" });
+  };
+
+  const scrollToPage = (pageIndex: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const targetLeft =
+      navState.pageCount > 1
+        ? (pageIndex / (navState.pageCount - 1)) * maxScroll
+        : 0;
+    track.scrollTo({ left: targetLeft, behavior: "smooth" });
   };
 
   return (
@@ -301,13 +333,32 @@ function CategoryProductRow({
         </div>
 
         {groupedProducts.length > 0 ? (
-          <div ref={trackRef} className="category-showcase-track">
-            {groupedProducts.map((group) => (
-              <div className="category-showcase-slide" key={group.key}>
-                <ProductCard product={group.product} variants={group.variants} />
+          <>
+            <div ref={trackRef} className="category-showcase-track">
+              {groupedProducts.map((group) => (
+                <div className="category-showcase-slide" key={group.key}>
+                  <ProductCard
+                    product={group.product}
+                    variants={group.variants}
+                  />
+                </div>
+              ))}
+            </div>
+            {navState.pageCount > 1 && (
+              <div className="category-showcase-pagination" aria-label={`${displayName} product pages`}>
+                {Array.from({ length: navState.pageCount }).map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className={`category-showcase-dot${navState.activePage === index ? " is-active" : ""}`}
+                    aria-label={`Show ${displayName} products page ${index + 1} of ${navState.pageCount}`}
+                    aria-current={navState.activePage === index ? "true" : undefined}
+                    onClick={() => scrollToPage(index)}
+                  />
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         ) : (
           <div className="category-coming-soon-card">
             <div className="category-coming-soon-media">
@@ -382,13 +433,14 @@ export function CategoryShowcases() {
 
   return (
     <>
-      {categories.flatMap((cat) => {
+      {sortFrontCategories(categories).flatMap((cat) => {
         const catProducts = products.filter(
           (p) => p.category === cat.name || p.categorySlug === cat.slug,
         );
-        return catProducts.length > 0
-          ? [<CategoryProductRow key={cat.id} category={cat} products={catProducts} />]
-          : [];
+        if (catProducts.length > 0) {
+          return [<CategoryProductRow key={cat.id} category={cat} products={catProducts} />];
+        }
+        return [];
       })}
     </>
   );

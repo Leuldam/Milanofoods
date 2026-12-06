@@ -60,7 +60,9 @@ type DatabaseProduct = {
 
 type StoreContextType = {
   cart: CartLine[];
+  favorites: string[];
   add: (p: Omit<CartLine, "qty">, qty?: number) => void;
+  toggleFavorite: (slug: string) => void;
   setQty: (id: string, qty: number) => void;
   setPackaging: (id: string, packagingOptionId: string | null) => void;
   remove: (id: string) => void;
@@ -107,6 +109,8 @@ export function StoreProvider({
   children: React.ReactNode;
 }) {
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [favoritesLoaded, setFavoritesLoaded] = useState(false);
   const [products, setProducts] = useState<DatabaseProduct[]>([]);
   const [productsLoaded, setProductsLoaded] = useState(false);
 
@@ -124,6 +128,26 @@ export function StoreProvider({
       }
     } catch {
       localStorage.removeItem("milano-cart");
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("milano-favorites");
+      if (raw) {
+        const savedFavorites: unknown = JSON.parse(raw);
+        if (Array.isArray(savedFavorites)) {
+          setFavorites(
+            [...new Set(savedFavorites.filter(
+              (slug): slug is string => typeof slug === "string" && slug.length > 0,
+            ))],
+          );
+        }
+      }
+    } catch {
+      localStorage.removeItem("milano-favorites");
+    } finally {
+      setFavoritesLoaded(true);
     }
   }, []);
 
@@ -190,6 +214,23 @@ export function StoreProvider({
       console.error("Could not save cart:", error);
     }
   }, [cart]);
+
+  useEffect(() => {
+    if (!favoritesLoaded) return;
+    try {
+      localStorage.setItem("milano-favorites", JSON.stringify(favorites));
+    } catch (error) {
+      console.error("Could not save favorites:", error);
+    }
+  }, [favorites, favoritesLoaded]);
+
+  const toggleFavorite = useCallback((slug: string) => {
+    setFavorites((current) =>
+      current.includes(slug)
+        ? current.filter((favorite) => favorite !== slug)
+        : [...current, slug],
+    );
+  }, []);
 
   const add = useCallback(
     (input: Omit<CartLine, "qty">, quantity = 1) => {
@@ -318,7 +359,9 @@ export function StoreProvider({
   const value = useMemo<StoreContextType>(
     () => ({
       cart,
+      favorites,
       add,
+      toggleFavorite,
       setQty,
       setPackaging,
       remove,
@@ -327,7 +370,7 @@ export function StoreProvider({
       count: cart.reduce((total, item) => total + itemUnits(item), 0),
       subtotal: cart.reduce((total, item) => total + lineTotalCents(item), 0) / 100,
     }),
-    [cart, add, setQty, setPackaging, remove, clear, productsLoaded],
+    [cart, favorites, add, toggleFavorite, setQty, setPackaging, remove, clear, productsLoaded],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

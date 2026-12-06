@@ -8,6 +8,28 @@ export type CategorySummary = {
   imageUrl: string | null;
 };
 
+export const FRONT_CATEGORY_ORDER = [
+  "mojito-syrups",
+  "ice-cream-powders",
+  "coffee-syrups",
+  "milkshake-powders",
+] as const;
+
+const frontCategoryRanks = new Map<string, number>(
+  FRONT_CATEGORY_ORDER.map((slug, index) => [slug, index]),
+);
+
+export function getFrontCategoryRank(slug: string): number {
+  return frontCategoryRanks.get(slug) ?? FRONT_CATEGORY_ORDER.length;
+}
+
+export function sortFrontCategories<T extends { slug: string }>(categories: T[]): T[] {
+  return [...categories].sort(
+    (first, second) =>
+      getFrontCategoryRank(first.slug) - getFrontCategoryRank(second.slug),
+  );
+}
+
 export const ALL_PRODUCTS_DESCRIPTION =
   "Browse Milano Foods mojito and coffee syrups, ice cream powders, and milkshake powders made in Addis Ababa for homes, cafés, and food businesses across Ethiopia.";
 

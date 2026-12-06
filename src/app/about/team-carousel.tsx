@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { TouchEvent } from "react";
 import {
   ArrowRight,
   ChefHat,
@@ -12,7 +13,6 @@ import {
   HeartHandshake,
   Mail,
   MessageCircle,
-  PackageCheck,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -65,30 +65,29 @@ const teamProfiles: TeamProfile[] = [
   },
   {
     name: "Dagim Mitiku",
-    title: "Sales Manager",
-    bio: "Helps cafés and retailers choose Milano products.",
+    title: "General Manager",
+    bio: "Leads the Milano team and supports our growth across Ethiopia.",
     icon: HeartHandshake,
     art: "sales",
+    image: "/team/dagim.png",
     contactLink: true,
   },
   {
-    name: "Production Manager",
+    name: "Quality Control",
     title: "Manufacturing & Quality",
     bio: "Keeps every batch consistent, safe, and high quality.",
     icon: Factory,
     art: "production",
-  },
-  {
-    name: "Operations Team",
-    title: "Delivery & Operations",
-    bio: "Coordinates reliable deliveries across Ethiopia.",
-    icon: PackageCheck,
-    art: "operations",
+    image: "/team/qualitycontrol.png",
   },
 ];
 
 function getCardPosition(index: number, activeIndex: number) {
-  const offset = index - activeIndex;
+  const profileCount = teamProfiles.length;
+  let offset = index - activeIndex;
+
+  if (offset > profileCount / 2) offset -= profileCount;
+  if (offset < -profileCount / 2) offset += profileCount;
 
   if (offset === 0) return "is-active";
   if (offset === -1) return "is-previous";
@@ -99,6 +98,29 @@ function getCardPosition(index: number, activeIndex: number) {
 export function TeamCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
   const activeProfile = teamProfiles[activeIndex];
+  const touchStartX = useRef<number | null>(null);
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = event.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+
+    const touchEndX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+    const distance = touchEndX - touchStartX.current;
+    touchStartX.current = null;
+
+    if (Math.abs(distance) < 50) return;
+
+    if (distance < 0) {
+      setActiveIndex((index) => (index + 1) % teamProfiles.length);
+    } else {
+      setActiveIndex((index) =>
+        (index - 1 + teamProfiles.length) % teamProfiles.length,
+      );
+    }
+  };
 
   return (
     <div
@@ -108,19 +130,11 @@ export function TeamCarousel() {
       aria-roledescription="carousel"
       data-anim-item
     >
-      <div className="team-carousel-stage">
-        {activeIndex === 0 && activeProfile.image && (
-          <div className="team-carousel-start-preview" aria-hidden="true">
-            <Image
-              src={activeProfile.image}
-              alt=""
-              width={400}
-              height={400}
-              sizes="(max-width: 800px) 50vw, 380px"
-              className="cover-image"
-            />
-          </div>
-        )}
+      <div
+        className="team-carousel-stage"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {teamProfiles.map((profile, index) => {
           const Icon = profile.icon;
           const position = getCardPosition(index, activeIndex);
@@ -138,7 +152,10 @@ export function TeamCarousel() {
               onFocus={() => setActiveIndex(index)}
               onClick={() => setActiveIndex(index)}
             >
-              <div className={`team-profile-visual team-card-art-${profile.art}`} aria-hidden="true">
+              <div
+                className={`team-profile-visual team-card-art-${profile.art}${profile.name === "Dagim Mitiku" ? " team-profile-visual-dagim" : ""}`}
+                aria-hidden="true"
+              >
                 {profile.image ? (
                   <Image
                     src={profile.image}
@@ -192,8 +209,11 @@ export function TeamCarousel() {
           type="button"
           className="team-carousel-arrow"
           aria-label="Previous team member"
-          disabled={activeIndex === 0}
-          onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}
+          onClick={() =>
+            setActiveIndex((index) =>
+              (index - 1 + teamProfiles.length) % teamProfiles.length,
+            )
+          }
         >
           <ChevronLeft size={20} aria-hidden="true" />
         </button>
@@ -215,9 +235,8 @@ export function TeamCarousel() {
           type="button"
           className="team-carousel-arrow"
           aria-label="Next team member"
-          disabled={activeIndex === teamProfiles.length - 1}
           onClick={() =>
-            setActiveIndex((index) => Math.min(teamProfiles.length - 1, index + 1))
+            setActiveIndex((index) => (index + 1) % teamProfiles.length)
           }
         >
           <ChevronRight size={20} aria-hidden="true" />

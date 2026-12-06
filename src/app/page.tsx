@@ -27,6 +27,7 @@ import {
 import type { StoreProduct } from "@/components/product-card";
 import { useStore } from "@/components/store-provider";
 import { getPreferredProductVariant } from "@/lib/product-variants";
+import { getFrontCategoryRank } from "@/lib/category-helpers";
 
 type HeroFeature = {
   tone: "dark" | "mid" | "soft";
@@ -55,7 +56,7 @@ type HeroShowcaseItem = {
 
 const AUTO_ROTATE_MS = 4800;
 
-const HERO_ITEMS: HeroShowcaseItem[] = [
+const HERO_ITEMS = ([
   {
     id: "ice-cream-powders",
     categorySlug: "ice-cream-powders",
@@ -69,7 +70,7 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
     badgeTop: "HARD & SOFT SERVE",
     badgeBottom: "Fasting & Dairy",
     href: "/categories/ice-cream-powders",
-    image: "/images/milanoice.png",
+    image: "/icecream/icecreamain.png",
     alt: "Milano Ice Cream Powder 1 kg pack",
     tiltDeg: -6,
     features: [
@@ -180,8 +181,8 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
     badgeTop: "COFFEE SYRUP LINE",
     badgeBottom: "Café & Home",
     href: "/categories/coffee-syrups",
-    image: "/images/mojitol.png",
-    alt: "Temporary mojito syrup image for the Milano Coffee Syrup range",
+    image: "/coffeesyrup/caramel.png",
+    alt: "Milano Caramel Coffee Syrup",
     tiltDeg: -4,
     features: [
       {
@@ -204,7 +205,11 @@ const HERO_ITEMS: HeroShowcaseItem[] = [
       },
     ],
   },
-];
+ ] satisfies HeroShowcaseItem[]).sort(
+  (first, second) =>
+    getFrontCategoryRank(first.categorySlug) -
+    getFrontCategoryRank(second.categorySlug),
+);
 
 function FeatureGlyph({ kind }: { kind: HeroFeature["kind"] }) {
   switch (kind) {
@@ -267,18 +272,6 @@ const heroCss = `
 .mf-lux-hero *::before,
 .mf-lux-hero *::after {
   box-sizing: border-box;
-}
-
-.mf-lux-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .mf-lux-wrap {
@@ -1239,10 +1232,6 @@ function ShowcaseHero() {
     >
       <style dangerouslySetInnerHTML={{ __html: heroCss }} />
 
-      <h1 className="mf-lux-sr">
-        Milano Food Processing — Ice Cream Powders, Mojito Syrups, Coffee Syrups, and Milkshake Mixes in Ethiopia
-      </h1>
-
       <div className="mf-lux-wrap">
         <div className="mf-lux-mobile-pills" role="tablist" aria-label="Featured Milano range">
           {HERO_ITEMS.map((item, idx) => (
@@ -1261,10 +1250,10 @@ function ShowcaseHero() {
 
         <div className="mf-lux-stage">
           <div key={`copy-${activeItem.id}`} className="mf-lux-copy">
-            <h2 className="mf-lux-headline">
+            <h1 className="mf-lux-headline">
               <span className="mf-lux-headline-top">{activeItem.headlineTop}</span>
               <span className="mf-lux-headline-accent">{activeItem.headlineAccent}</span>
-            </h2>
+            </h1>
 
             <p className="mf-lux-desc">{activeItem.description}</p>
 

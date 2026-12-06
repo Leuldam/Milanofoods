@@ -524,6 +524,7 @@
 
 .milano-about .aafda-license-mark {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   width: 100%;
@@ -544,6 +545,8 @@
 
 .milano-about .aafda-license-mark p {
   display: grid;
+  flex: 1 1 140px;
+  min-width: 0;
   gap: 3px;
   margin: 0;
   color: var(--about-muted);
@@ -560,9 +563,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
   gap: 8px;
   min-height: 44px;
-  margin-top: 14px;
+  margin-left: auto;
   padding: 0 16px;
   border: 1px solid var(--about-forest);
   border-radius: 999px;
@@ -649,11 +653,11 @@
   cursor: pointer;
 }
 
-.license-preview-dialog iframe {
+.license-preview-dialog .license-preview-image {
   display: block;
   width: 100%;
   height: min(72vh, 760px);
-  border: 0;
+  object-fit: contain;
   background: #f4f6f5;
 }
 
@@ -691,7 +695,7 @@
     padding: 12px;
   }
 
-  .license-preview-dialog iframe {
+  .license-preview-dialog .license-preview-image {
     height: min(68vh, 680px);
   }
 }
@@ -790,6 +794,44 @@
   color: var(--about-muted);
   font-size: 14px;
   line-height: 1.7;
+}
+
+.milano-about .about-partners {
+  background: #ffffff;
+}
+
+.milano-about .about-partners-heading {
+  margin-bottom: 24px;
+}
+
+.milano-about .about-partners-heading h2 {
+  margin-top: 12px;
+}
+
+.milano-about .about-partners-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid #e3e7e4;
+  border-left: 1px solid #e3e7e4;
+}
+
+.milano-about .about-partner-card {
+  display: grid;
+  min-height: 160px;
+  place-items: center;
+  padding: 20px;
+  overflow: hidden;
+  border-right: 1px solid #e3e7e4;
+  border-bottom: 1px solid #e3e7e4;
+  background: #ffffff;
+}
+
+.milano-about .about-partner-logo {
+  display: block;
+  width: min(100%, 190px);
+  height: 100px;
+  object-fit: contain;
 }
 
 .milano-about .values-grid {
@@ -1360,6 +1402,9 @@
   .milano-about .audience-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .milano-about .about-partners-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -1371,6 +1416,26 @@
   }
   .milano-about .proof-points-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .milano-about .about-partners-heading {
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .milano-about .about-partners-heading > p {
+    max-width: 100%;
+    margin: 0;
+  }
+  .milano-about .about-partners-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .milano-about .about-partner-card {
+    min-height: 136px;
+    padding: 16px;
+  }
+  .milano-about .about-partner-logo {
+    height: 90px;
   }
   .milano-about .proof-point {
     padding: 16px 12px;
@@ -1637,6 +1702,10 @@
   object-position: center 32%;
 }
 
+.milano-about .team-profile-visual-dagim .cover-image {
+  object-position: center top;
+}
+
 .milano-about .team-card-art-sales {
   background:
     radial-gradient(circle at 76% 18%, rgba(255, 255, 255, 0.3), transparent 28%),
@@ -1672,7 +1741,7 @@
   min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  padding: 30px 28px 26px;
+  padding: 30px 28px 26px 36px;
   background: #ffffff;
 }
 
@@ -1957,6 +2026,12 @@
 }
 
 @media (max-width: 800px) {
+  .milano-about .team-carousel-stage {
+    touch-action: pan-y;
+  }
+  .milano-about .team-carousel-arrow {
+    display: none;
+  }
   .milano-about .team-heading {
     display: block;
     margin-bottom: 12px;
@@ -2080,6 +2155,9 @@
   }
   .milano-about .team-profile-visual .cover-image {
     object-position: center 25%;
+  }
+  .milano-about .team-profile-visual-dagim .cover-image {
+    object-position: center top;
   }
   .milano-about .team-profile-content {
     min-height: 0;

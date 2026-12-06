@@ -55,7 +55,7 @@ const faqSchema = {
     {
       "@type": "Question",
       name: "How do I find the right product?",
-      acceptedAnswer: { "@type": "Answer", text: "Browse the product catalog or use the Product Guide to compare product families and current options. Product pages show available details, packaging, and stock. Milano will confirm pricing when you order." },
+      acceptedAnswer: { "@type": "Answer", text: "Browse the product catalog to compare categories and current options. Product pages show available details and packaging. Milano will confirm final arrangements when you order." },
     },
     {
       "@type": "Question",
@@ -90,7 +90,7 @@ const faqSchema = {
     {
       "@type": "Question",
       name: "How can I ask about business orders?",
-      acceptedAnswer: { "@type": "Answer", text: "Visit Milano for Businesses or contact the team to discuss current products and order arrangements." },
+      acceptedAnswer: { "@type": "Answer", text: "Contact our team through the Contact page to discuss wholesale orders and business arrangements." },
     },
   ],
 };

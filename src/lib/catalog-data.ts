@@ -114,6 +114,7 @@ export async function getPublicProducts(options?: {
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
+      product.flavor,
     );
     const databaseGalleryImageUrls = getProductGalleryImageUrls(
       product.imageUrl,
@@ -124,6 +125,7 @@ export async function getPublicProducts(options?: {
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
+      product.flavor,
     );
     const image = mojitoImage || storedImage || "/images/milano-mint-bottle-cutout.png";
     const galleryImageUrls = mojitoImage

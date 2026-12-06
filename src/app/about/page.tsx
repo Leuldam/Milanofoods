@@ -100,6 +100,17 @@ const audiences = [
   },
 ];
 
+const partners = [
+  { name: "Bliss", logo: "/partner/bliss.png" },
+  { name: "Jony Juice", logo: "/partner/jonyjuice.png" },
+  { name: "Lanzhou Catering", logo: "/partner/lanzu.png" },
+  { name: "Linda's Coffee", logo: "/partner/linda.png" },
+  { name: "LU Burger", logo: "/partner/luburger.png" },
+  { name: "Snow Bar", logo: "/partner/snowbar.png" },
+  { name: "Umri", logo: "/partner/umri.png" },
+  { name: "Yami Premium", logo: "/partner/yami.png" },
+];
+
 export default function AboutPage() {
   return (
     <main className="milano-about" data-custom-animate="true">
@@ -185,6 +196,73 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Upgraded Team Section */}
+      <section id="our-team" className="team section-space" data-anim-group>
+        <div className="container">
+          <div className="section-heading team-heading" data-anim-item>
+            <div className="team-heading-main">
+              <span className="eyebrow team-heading-eyebrow">
+                <span className="team-heading-line" aria-hidden="true" />
+                <span className="team-heading-label">Our Team</span>
+                <span className="team-heading-line team-heading-line-last" aria-hidden="true" />
+              </span>
+              <h2>
+                A team with a
+                <br />
+                <em>taste for detail.</em>
+              </h2>
+            </div>
+            <p>
+              Passionate professionals. Creative minds. United by a shared
+              commitment to bring the best to your table.
+            </p>
+          </div>
+
+          <TeamCarousel />
+        </div>
+      </section>
+
+      <section
+        id="our-partners"
+        className="about-partners section-space"
+        aria-labelledby="about-partners-title"
+        data-anim-group
+      >
+        <div className="container">
+          <div className="section-heading about-partners-heading" data-anim-item>
+            <div>
+              <span className="eyebrow">TRUSTED BY</span>
+              <h2 id="about-partners-title">
+                Our <em>partners.</em>
+              </h2>
+            </div>
+            <p>
+              We are proud to work alongside local cafés, restaurants, and
+              food businesses who share our passion for memorable flavors.
+            </p>
+          </div>
+
+          <div className="about-partners-grid" role="list" aria-label="Milano Foods partners">
+            {partners.map((partner) => (
+              <article
+                className="about-partner-card"
+                key={partner.name}
+                role="listitem"
+                data-anim-item
+              >
+                <Image
+                  src={partner.logo}
+                  alt={partner.name}
+                  width={220}
+                  height={120}
+                  className="about-partner-logo"
+                />
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section
         className="mission-credentials section-space"
         id="our-purpose"
@@ -259,8 +337,8 @@ export default function AboutPage() {
                 <strong>Licensed by AAFDA</strong>
                 <span>Addis Ababa Food and Drug Authority</span>
               </p>
+              <LicensePreview />
             </div>
-            <LicensePreview />
           </aside>
         </div>
       </section>
@@ -360,32 +438,6 @@ export default function AboutPage() {
             <span className="reach-panel-label">Our reach</span>
             <p>Serving customers nationwide, across Ethiopia.</p>
           </div>
-        </div>
-      </section>
-
-      {/* Upgraded Team Section */}
-      <section id="our-team" className="team section-space" data-anim-group>
-        <div className="container">
-          <div className="section-heading team-heading" data-anim-item>
-            <div className="team-heading-main">
-              <span className="eyebrow team-heading-eyebrow">
-                <span className="team-heading-line" aria-hidden="true" />
-                <span className="team-heading-label">Our Team</span>
-                <span className="team-heading-line team-heading-line-last" aria-hidden="true" />
-              </span>
-              <h2>
-                A team with a
-                <br />
-                <em>taste for detail.</em>
-              </h2>
-            </div>
-            <p>
-              Passionate professionals. Creative minds. United by a shared
-              commitment to bring the best to your table.
-            </p>
-          </div>
-
-          <TeamCarousel />
         </div>
       </section>
 
