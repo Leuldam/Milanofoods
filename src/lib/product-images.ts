@@ -13,6 +13,8 @@ function getCoffeeSyrupImageUrl(flavor?: string | null): string {
       return "/coffeesyrup/Vanila.png";
     case "hazelnut":
       return "/coffeesyrup/hazelnut.png";
+    case "pistachio":
+      return "/coffeesyrup/pistachio.png";
     case "chocolate":
       return "/coffeesyrup/chocolate.png";
     case "caramel":
