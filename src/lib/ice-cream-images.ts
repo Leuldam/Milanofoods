@@ -6,6 +6,8 @@ export function getIceCreamImageUrl(flavor?: string | null): string {
       return "/icecream/chocolate.png";
     case "mango":
       return "/icecream/mango.png";
+    case "vanilla":
+      return "/icecream/vanilla.png";
     default:
       return "/icecream/icecreamain.png";
   }

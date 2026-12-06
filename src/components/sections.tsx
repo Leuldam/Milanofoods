@@ -13,7 +13,8 @@ import { ProductCard, type StoreProduct } from "./product-card";
 import { groupProductVariants } from "@/lib/product-variants";
 import {
   getCategoryDisplayName,
-  getIceCreamDietaryType,
+  type IceCreamCatalogFilter,
+  matchesIceCreamCatalogFilter,
   sortFrontCategories,
 } from "@/lib/category-helpers";
 
@@ -187,7 +188,7 @@ function CategoryProductRow({
   category: StoreCategory;
   products: StoreProduct[];
 }) {
-  const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "FASTING" | "NON_FASTING">("ALL");
+  const [iceCreamFilter, setIceCreamFilter] = useState<IceCreamCatalogFilter>("ALL");
   const trackRef = useRef<HTMLDivElement>(null);
   const [navState, setNavState] = useState({
     canPrev: false,
@@ -201,11 +202,11 @@ function CategoryProductRow({
 
   const groupedProducts = useMemo(() => {
     const filtered =
-      isIceCream && dietaryFilter !== "ALL"
-        ? products.filter((p) => getIceCreamDietaryType(p) === dietaryFilter)
+      isIceCream
+        ? products.filter((p) => matchesIceCreamCatalogFilter(p, iceCreamFilter))
         : products;
     return groupProductVariants(filtered);
-  }, [products, isIceCream, dietaryFilter]);
+  }, [products, isIceCream, iceCreamFilter]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -275,22 +276,24 @@ function CategoryProductRow({
           <div className="category-showcase-title-group">
             <h2>{displayName}</h2>
             {isIceCream && (
-              <div className="category-sub-tabs" role="tablist" aria-label="Ice cream dietary filter">
+              <div className="category-sub-tabs" role="tablist" aria-label="Ice cream product filter">
                 {(
                   [
                     ["ALL", "All"],
                     ["FASTING", "Fasting"],
                     ["NON_FASTING", "Non-Fasting"],
+                    ["HARD", "Hard"],
+                    ["SOFT", "Soft"],
                   ] as const
                 ).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
                     role="tab"
-                    aria-selected={dietaryFilter === value}
-                    className={`category-sub-tab${dietaryFilter === value ? " is-active" : ""}`}
+                    aria-selected={iceCreamFilter === value}
+                    className={`category-sub-tab${iceCreamFilter === value ? " is-active" : ""}`}
                     onClick={() => {
-                      setDietaryFilter(value);
+                      setIceCreamFilter(value);
                       trackRef.current?.scrollTo({ left: 0, behavior: "smooth" });
                     }}
                   >
@@ -556,7 +559,111 @@ const HOME_PARTNERS = [
   },
 ];
 
-const PARTNER_COMPANY_COUNT = "40+";
+const PARTNER_COMPANY_COUNT = 200;
+
+const HOME_PARTNER_LOGOS = [
+  { name: "Bliss", logo: "/partner/bliss.png" },
+  { name: "Jony Juice", logo: "/partner/jonyjuice.png" },
+  { name: "Lanzhou Catering", logo: "/partner/lanzu.png" },
+  { name: "Linda's Coffee", logo: "/partner/linda.png" },
+  { name: "LU Burger", logo: "/partner/luburger.png" },
+  { name: "Snow Bar", logo: "/partner/snowbar.png" },
+  { name: "Umri", logo: "/partner/umri.png" },
+  { name: "Yami Premium", logo: "/partner/yami.png" },
+];
+
+export function HomePartnerLogoMarquee() {
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const isInteractingRef = useRef(false);
+  const isFocusedRef = useRef(false);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    let animationFrame = 0;
+    let previousTime = 0;
+    const resumeAfterPointer = () => {
+      isInteractingRef.current = false;
+    };
+
+    const animate = (time: number) => {
+      if (
+        previousTime &&
+        !isInteractingRef.current &&
+        !isFocusedRef.current
+      ) {
+        viewport.scrollLeft += Math.min(time - previousTime, 50) * 0.04;
+        if (viewport.scrollLeft >= track.scrollWidth) {
+          viewport.scrollLeft -= track.scrollWidth;
+        }
+      }
+
+      previousTime = time;
+      animationFrame = window.requestAnimationFrame(animate);
+    };
+
+    window.addEventListener("pointerup", resumeAfterPointer);
+    window.addEventListener("pointercancel", resumeAfterPointer);
+    animationFrame = window.requestAnimationFrame(animate);
+    return () => {
+      window.removeEventListener("pointerup", resumeAfterPointer);
+      window.removeEventListener("pointercancel", resumeAfterPointer);
+      window.cancelAnimationFrame(animationFrame);
+    };
+  }, []);
+
+  function renderPartnerLogos(isDuplicate = false) {
+    return HOME_PARTNER_LOGOS.map((partner) => (
+      <div
+        className="mf-partner-logo-tile"
+        key={partner.name}
+        role={isDuplicate ? undefined : "listitem"}
+      >
+        <Image
+          src={partner.logo}
+          alt={isDuplicate ? "" : partner.name}
+          width={120}
+          height={120}
+          className="mf-partner-logo-tile-image"
+          aria-hidden={isDuplicate}
+        />
+      </div>
+    ));
+  }
+
+  return (
+    <section className="mf-home-partner-strip" aria-label="Milano Foods partners">
+      <div
+        ref={viewportRef}
+        className="mf-partner-logo-marquee"
+        role="region"
+        aria-label="Partner logos, horizontally scrollable"
+        tabIndex={0}
+        onPointerDown={() => {
+          isInteractingRef.current = true;
+        }}
+        onFocus={() => {
+          isFocusedRef.current = true;
+        }}
+        onBlur={() => {
+          isFocusedRef.current = false;
+        }}
+      >
+        <div className="mf-partner-logo-track" ref={trackRef} role="list">
+          {renderPartnerLogos()}
+        </div>
+        <div className="mf-partner-logo-track" aria-hidden="true">
+          {renderPartnerLogos(true)}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function HomePartnersShowcase({
   headingLevel = "h2",
@@ -604,12 +711,12 @@ export function HomePartnersShowcase({
           <span className="mf-partners-overline">Trusted</span>
           <Heading
             id="home-partners-heading"
-            aria-label={`Trusted by ${PARTNER_COMPANY_COUNT} companies`}
+            aria-label={`Trusted by ${PARTNER_COMPANY_COUNT}+ partners`}
           >
             <span className="mf-partners-count">
-              by 40<span className="mf-partners-count-plus">+</span>
+              by {PARTNER_COMPANY_COUNT}<span className="mf-partners-count-plus">+</span>
             </span>
-            <span className="mf-partners-title">Companies</span>
+            <span className="mf-partners-title">Partners</span>
           </Heading>
         </div>
 

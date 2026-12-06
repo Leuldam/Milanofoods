@@ -41,9 +41,7 @@ export const products: Product[] = [
  {id:"lemon",slug:"lemon-mojito-syrup",name:"Lemon Mojito Syrup",category:"Mojito Syrups",price:450,image:mojitoSyrupImage("Lemon"),description:"A bright citrus-style syrup for fresh and lively drinks.",size:"750 ml"},
  {id:"tropical",slug:"tropical-mojito-syrup",name:"Tropical Mojito Syrup",category:"Mojito Syrups",price:480,image:mojitoSyrupImage("Tropical"),description:"A tropical-inspired flavor for colorful signature beverages.",size:"750 ml"},
  {id:"peach",slug:"peach-mojito-syrup",name:"Peach Mojito Syrup",category:"Mojito Syrups",price:450,image:mojitoSyrupImage("Peach"),description:"A soft, fruity peach flavor for refreshing drinks.",size:"750 ml"},
- {id:"orange",slug:"orange-mojito-syrup",name:"Orange Mojito Syrup",category:"Mojito Syrups",price:450,image:mojitoSyrupImage("Orange"),description:"A lively orange flavor for colorful beverage menus.",size:"750 ml"},
  {id:"coconut",slug:"coconut-mojito-syrup",name:"Coconut Mojito Syrup",category:"Mojito Syrups",price:450,image:mojitoSyrupImage("Coconut"),description:"A tropical coconut-inspired syrup for creative drinks.",size:"750 ml"},
- {id:"special",slug:"milano-special-syrup",name:"Milano Special Syrup",category:"Mojito Syrups",price:520,image:mojitoSyrupImage("Milano Special"),description:"A signature flavor concept from the Milano range. Confirm formulation and product details before launch.",badge:"Signature",size:"750 ml"}
 ];
 export const categories = [
  {name:"Mojito Syrup",category:"Mojito Syrups",slug:"mojito-syrups",description:"Choose refreshing, fruit-inspired syrup flavors in 750 ml bottles.",image:"/images/mojitol.png"},

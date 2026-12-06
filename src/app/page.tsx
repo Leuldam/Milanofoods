@@ -21,6 +21,7 @@ import {
 import {
   CategorySection,
   CategoryShowcases,
+  HomePartnerLogoMarquee,
   HomePartnersShowcase,
   MilanoCorporatePillars,
 } from "@/components/sections";
@@ -1415,6 +1416,7 @@ export default function HomePage() {
   return (
     <main className="home-page">
       <ShowcaseHero />
+      <HomePartnerLogoMarquee />
 
       <div id="discover">
         <CategorySection />

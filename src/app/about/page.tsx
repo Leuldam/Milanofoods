@@ -67,7 +67,7 @@ const proofPoints = [
     description: "Producing for Ethiopia's cafés, restaurants, and homes.",
   },
   {
-    value: "10+",
+    value: "200+",
     description: "Cafés working with Milano.",
   },
   {

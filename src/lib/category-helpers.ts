@@ -88,3 +88,22 @@ export function getIceCreamDietaryType(product: Pick<Product, "name" | "flavor" 
   }
   return "NON_FASTING";
 }
+
+export type IceCreamCatalogFilter =
+  | "ALL"
+  | "FASTING"
+  | "NON_FASTING"
+  | "HARD"
+  | "SOFT";
+
+export function matchesIceCreamCatalogFilter(
+  product: Pick<Product, "name" | "flavor" | "variantType" | "description">,
+  filter: IceCreamCatalogFilter,
+): boolean {
+  if (filter === "ALL") return true;
+  if (filter === "HARD" || filter === "SOFT") {
+    const productDetails = `${product.name} ${product.variantType ?? ""}`.toLowerCase();
+    return new RegExp(`\\b${filter.toLowerCase()}\\b`).test(productDetails);
+  }
+  return getIceCreamDietaryType(product) === filter;
+}
