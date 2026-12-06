@@ -27,6 +27,8 @@ export default async function ReviewsPage() {
     displayName: string;
     rating: number;
     comment: string;
+    businessName: string | null;
+    role: string | null;
     createdAt: string;
   }[] = [];
 
@@ -35,7 +37,6 @@ export default async function ReviewsPage() {
       where: { isApproved: true, orderId: { not: null } },
       include: { product: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
-      take: 50,
     });
 
     initialReviews = rows.map((row) => ({
@@ -44,6 +45,8 @@ export default async function ReviewsPage() {
       displayName: row.displayName,
       rating: row.rating,
       comment: row.comment,
+      businessName: row.businessName,
+      role: row.role,
       createdAt: row.createdAt.toISOString(),
     }));
   } catch (error) {

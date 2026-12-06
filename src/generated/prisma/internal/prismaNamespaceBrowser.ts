@@ -228,6 +228,8 @@ export const ProductReviewScalarFieldEnum = {
   displayName: 'displayName',
   rating: 'rating',
   comment: 'comment',
+  businessName: 'businessName',
+  role: 'role',
   createdAt: 'createdAt',
   isApproved: 'isApproved',
   orderId: 'orderId'

@@ -6,7 +6,6 @@ import { ArrowRight, Building2, CheckCircle2, Quote, ShieldCheck, Star } from "l
 import { ProductReviewForm, type SubmittedReview } from "@/components/product-review-form";
 
 export type ReviewEntry = SubmittedReview & {
-  role?: string;
   categoryTag?: "ice-cream" | "mojito" | "milkshake";
 };
 
@@ -18,7 +17,7 @@ function inferCategoryTag(productName: string): ReviewEntry["categoryTag"] {
 }
 
 export function ReviewsClient({ initialReviews }: { initialReviews: SubmittedReview[] }) {
-  const [liveReviews, setLiveReviews] = useState<SubmittedReview[]>(initialReviews);
+  const [liveReviews] = useState<SubmittedReview[]>(initialReviews);
   const [filter, setFilter] = useState<"all" | "ice-cream" | "mojito" | "milkshake">("all");
   const [paused, setPaused] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
@@ -30,7 +29,6 @@ export function ReviewsClient({ initialReviews }: { initialReviews: SubmittedRev
   const publishedReviews = useMemo<ReviewEntry[]>(
     () => liveReviews.map((rev) => ({
       ...rev,
-      role: "Verified Order Customer",
       categoryTag: inferCategoryTag(rev.productName),
     })),
     [liveReviews],
@@ -199,7 +197,9 @@ export function ReviewsClient({ initialReviews }: { initialReviews: SubmittedRev
                   </span>
                   <div>
                     <strong>{rev.displayName}</strong>
-                    <span>{rev.role}</span>
+                    <span>
+                      {[rev.role, rev.businessName].filter(Boolean).join(" · ") || "Verified purchase"}
+                    </span>
                   </div>
                 </div>
               </article>
@@ -227,7 +227,7 @@ export function ReviewsClient({ initialReviews }: { initialReviews: SubmittedRev
               <em className="mf-serif-accent">Share your review.</em>
             </h2>
             <p>
-              To keep every customer review authentic, enter the order number and phone number from your Milano order. Approved verified reviews publish immediately to this page.
+              To keep every customer review authentic, enter the order number and phone number from your Milano order. Approved reviews appear here and on the relevant product pages.
             </p>
             <ul className="mf-reviews-steps">
               <li>
@@ -247,20 +247,15 @@ export function ReviewsClient({ initialReviews }: { initialReviews: SubmittedRev
               <li>
                 <span>03</span>
                 <div>
-                  <strong>Publish instantly</strong>
-                  <p>Your feedback goes live for cafés and home buyers across Ethiopia.</p>
+                  <strong>Reviewed by our team</strong>
+                  <p>Approved feedback is shared with cafes and home buyers across Ethiopia.</p>
                 </div>
               </li>
             </ul>
           </div>
 
           <div className="mf-reviews-form-card">
-            <ProductReviewForm
-              onReviewSubmitted={(newReview) => {
-                setLiveReviews((prev) => [newReview, ...prev]);
-                setFilter("all");
-              }}
-            />
+            <ProductReviewForm />
           </div>
         </div>
       </section>

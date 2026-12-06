@@ -502,7 +502,6 @@ export function MilanoCorporatePillars() {
       <div className="wrap">
         <div className="mf-corp-sec-head">
           <div>
-            <span className="mf-corp-eyebrow">Corporate Capability</span>
             <h2>
               Built for hospitality scale &amp;{" "}
               <em className="mf-serif-accent">everyday excellence.</em>
@@ -559,7 +558,12 @@ const HOME_PARTNERS = [
 
 const PARTNER_COMPANY_COUNT = "40+";
 
-export function HomePartnersShowcase() {
+export function HomePartnersShowcase({
+  headingLevel = "h2",
+}: {
+  headingLevel?: "h1" | "h2";
+}) {
+  const Heading = headingLevel;
   const [activePartnerIndex, setActivePartnerIndex] = useState(1);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -598,12 +602,15 @@ export function HomePartnersShowcase() {
       <div className="wrap">
         <div className="mf-partners-heading">
           <span className="mf-partners-overline">Trusted</span>
-          <h2 id="home-partners-heading" aria-label={`Trusted by ${PARTNER_COMPANY_COUNT} companies`}>
+          <Heading
+            id="home-partners-heading"
+            aria-label={`Trusted by ${PARTNER_COMPANY_COUNT} companies`}
+          >
             <span className="mf-partners-count">
               by 40<span className="mf-partners-count-plus">+</span>
             </span>
             <span className="mf-partners-title">Companies</span>
-          </h2>
+          </Heading>
         </div>
 
         <div

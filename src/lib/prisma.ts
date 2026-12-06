@@ -6,7 +6,7 @@ const globalForPrisma = globalThis as unknown as {
   prismaSchemaVersion: string | undefined;
 };
 
-const prismaSchemaVersion = "20261103011500";
+const prismaSchemaVersion = "20261206193000";
 
 // During `next build` the route modules are imported to
 // collect page data, and DATABASE_URL may not be present in the build

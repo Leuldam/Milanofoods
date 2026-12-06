@@ -278,7 +278,7 @@ const heroCss = `
   position: relative;
   z-index: 2;
   flex: 1;
-  width: min(1340px, calc(100% - 48px));
+  width: min(1700px, calc(100% - var(--page-inline-gutter)));
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -874,7 +874,7 @@ const heroCss = `
   }
 
   .mf-lux-wrap {
-    width: calc(100% - 28px);
+    width: calc(100% - 32px);
     gap: 10px;
   }
 
