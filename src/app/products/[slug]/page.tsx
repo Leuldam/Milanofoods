@@ -11,11 +11,14 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Star,
 } from "lucide-react";
 
 import { Product } from "@/lib/products";
-import { comparePackageSizes, getPreferredProductVariant } from "@/lib/product-variants";
+import {
+  comparePackageSizes,
+  getPreferredProductVariant,
+  groupProductVariants,
+} from "@/lib/product-variants";
 import { minimumPackageQuantity } from "@/lib/product-pricing";
 import { PackagingOption, useStore } from "@/components/store-provider";
 import { ProductCard } from "@/components/product-card";
@@ -25,11 +28,6 @@ type StoreProduct = Product & {
   availableStock: number;
   inStock: boolean;
   galleryImageUrls: string[];
-};
-
-type ProductReviewSummary = {
-  averageRating: number | null;
-  reviewCount: number;
 };
 
 type ProductCategoryImage = CategorySummary & { imageUrl: string };
@@ -69,8 +67,6 @@ export default function ProductPage() {
   const [selectedPackagingId, setSelectedPackagingId] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [galleryIndex, setGalleryIndex] = useState(0);
-  const [reviewSummary, setReviewSummary] = useState<ProductReviewSummary | null>(null);
-  const [reviewSummaryError, setReviewSummaryError] = useState(false);
   const flavorRailRef = useRef<HTMLDivElement>(null);
   const { add } = useStore();
 
@@ -120,6 +116,17 @@ export default function ProductPage() {
     [products, routeProduct],
   );
   const currentProduct = categoryProducts.find((product) => product.slug === selectedSku) || routeProduct;
+  const otherCategoryRecommendations = useMemo(
+    () =>
+      currentProduct
+        ? groupProductVariants(
+            products.filter((product) => product.category !== currentProduct.category),
+          )
+            .map((group) => group.product)
+            .slice(0, 4)
+        : [],
+    [products, currentProduct],
+  );
 
   useEffect(() => {
     setSelectedSku(routeProduct?.slug || "");
@@ -132,7 +139,10 @@ export default function ProductPage() {
   const activeFlavorProducts = currentProduct?.flavor
     ? categoryProducts.filter((product) => product.flavor === currentProduct.flavor)
     : categoryProducts;
-  const typeOrder = currentProduct?.category === "Ice Cream Powders" ? ["Hard", "Soft"] : ["Powder", "Liquid"];
+  const typeOrder =
+    currentProduct?.category === "Ice Cream Powders"
+      ? ["Hard - Fasting", "Hard - Non-Fasting", "Soft - Fasting", "Soft - Non-Fasting"]
+      : ["Powder", "Liquid"];
   const variantTypes = Array.from(new Set(activeFlavorProducts.map((product) => product.variantType).filter((value): value is string => Boolean(value))))
     .sort((first, second) => {
       const firstIndex = typeOrder.indexOf(first);
@@ -153,44 +163,6 @@ export default function ProductPage() {
     .filter((product): product is StoreProduct => Boolean(product));
   const currentProductSlug = currentProduct?.slug;
   const currentMinimumOrderQuantity = currentProduct?.minimumOrderQuantity || 1;
-  const displayedRating =
-    reviewSummary && reviewSummary.reviewCount > 0
-      ? reviewSummary.averageRating
-      : reviewSummary
-        ? 5
-        : null;
-
-  useEffect(() => {
-    if (!currentProductSlug) {
-      setReviewSummary(null);
-      setReviewSummaryError(false);
-      return;
-    }
-
-    const productSlug = currentProductSlug;
-    let active = true;
-    setReviewSummary(null);
-    setReviewSummaryError(false);
-    async function loadReviewSummary() {
-      try {
-        const response = await fetch(
-          `/api/products/${encodeURIComponent(productSlug)}/review-summary`,
-          { cache: "no-store" },
-        );
-        if (!response.ok) throw new Error("Unable to load product reviews.");
-        const summary: ProductReviewSummary = await response.json();
-        if (active) setReviewSummary(summary);
-      } catch (error) {
-        console.error("Product review summary loading failed:", error);
-        if (active) setReviewSummaryError(true);
-      }
-    }
-
-    void loadReviewSummary();
-    return () => {
-      active = false;
-    };
-  }, [currentProductSlug]);
 
   function chooseVariation(field: "flavor" | "variantType" | "size", value: string) {
     if (!currentProduct) return;
@@ -257,6 +229,7 @@ export default function ProductPage() {
   const maxQty = Math.min(99, Math.floor(currentProduct.availableStock / unitsPerPackage));
   const gallery = currentProduct.galleryImageUrls?.length ? currentProduct.galleryImageUrls : [currentProduct.image];
   const unavailable = maxQty < minimumQty;
+  const isSyrup = currentProduct.category.toLowerCase().includes("syrup");
   const packChoices = [
     { id: null, unitsPerPackage: 1, label: "1 Pack" },
     ...packageOptions.map((option) => ({
@@ -294,7 +267,7 @@ export default function ProductPage() {
         <div className="wrap">
           <div className="breadcrumb"><Link href="/">Home</Link> / <Link href="/products">Products</Link> / {currentProduct.name}</div>
           <div className="product-detail">
-            <div className={`detail-gallery${currentProduct.category === "Mojito Syrups" ? " is-bottle" : ""}`}>
+            <div className={`detail-gallery${isSyrup ? " is-bottle" : ""}`}>
               <div className="detail-image">
                 <Image
                   src={gallery[galleryIndex] || currentProduct.image}
@@ -303,7 +276,7 @@ export default function ProductPage() {
                   height={1100}
                   priority
                   unoptimized={Boolean((gallery[galleryIndex] || currentProduct.image).startsWith("http"))}
-                  style={{ width: "100%", height: "100%", objectFit: currentProduct.category === "Mojito Syrups" || currentProduct.category.includes("Powder") ? "contain" : "cover" }}
+                  style={{ width: "100%", height: "100%", objectFit: isSyrup || currentProduct.category.includes("Powder") ? "contain" : "cover" }}
                 />
               </div>
               {categories.length > 0 && (
@@ -378,53 +351,10 @@ export default function ProductPage() {
 
             <div className="detail-copy">
               <h1>{displayTitle}</h1>
-              <div
-                className="product-rating"
-                aria-label={
-                  reviewSummary?.reviewCount
-                    ? `${reviewSummary.averageRating?.toFixed(1)} out of 5 from ${reviewSummary.reviewCount} reviews`
-                    : "No customer reviews yet"
-                }
-              >
-                <span className="product-rating-stars" aria-hidden="true">
-                  {Array.from({ length: 5 }, (_, index) => (
-                    <Star
-                      key={index}
-                      size={22}
-                      fill={
-                        displayedRating !== null &&
-                        index < Math.round(displayedRating)
-                          ? "currentColor"
-                          : "none"
-                      }
-                      strokeWidth={2}
-                    />
-                  ))}
-                </span>
-                {reviewSummary?.reviewCount ? (
-                  <>
-                    <span className="product-rating-score">
-                      ({reviewSummary.averageRating?.toFixed(1)})
-                    </span>
-                    <Link href="/reviews">
-                      {reviewSummary.reviewCount} {reviewSummary.reviewCount === 1 ? "Review" : "Reviews"}
-                    </Link>
-                  </>
-                ) : (
-                  reviewSummaryError || reviewSummary ? (
-                    <span className="product-rating-empty">
-                      {reviewSummaryError ? "Reviews unavailable" : "No reviews yet"}
-                    </span>
-                  ) : (
-                    <span className="product-rating-loading mf-shimmer" role="status" aria-label="Loading reviews" />
-                  )
-                )}
-              </div>
               {flavorProducts.length > 1 && (
                 <div className="product-category-flavors">
                   <div className="product-category-flavors-heading">
                     <h2>Flavor</h2>
-                    <span>{currentProduct.category}</span>
                   </div>
                   <div className="product-flavor-carousel">
                     <button
@@ -477,9 +407,9 @@ export default function ProductPage() {
                   </div>
                 </div>
               )}
-              {!isIceCream && variantTypes.length > 1 && (
+              {variantTypes.length > 1 && (
                 <div className="product-choice-section">
-                  <h2>Format</h2>
+                  <h2>{isIceCream ? "Style & dietary type" : "Format"}</h2>
                   <div className="product-option-buttons">
                     {variantTypes.map((type) => (
                       <button
@@ -489,7 +419,7 @@ export default function ProductPage() {
                         aria-pressed={currentProduct.variantType === type}
                         onClick={() => chooseVariation("variantType", type)}
                       >
-                        {type}
+                        {type.replace(" - ", " · ")}
                       </button>
                     ))}
                   </div>
@@ -600,7 +530,7 @@ export default function ProductPage() {
                   {currentProduct.variantType && (
                     <div>
                       <dt>Format</dt>
-                      <dd>{currentProduct.variantType}</dd>
+                      <dd>{currentProduct.variantType.replace(" - ", " · ")}</dd>
                     </div>
                   )}
                   <div>
@@ -621,9 +551,14 @@ export default function ProductPage() {
       <section className="section" style={{ background: "#fffdf9" }}>
         <div className="wrap">
           <div className="section-head"><div><span className="eyebrow">Keep exploring</span><h2>You may also like</h2></div></div>
-          <div className="product-grid product-recommendations-grid">
+          <div className="product-grid product-recommendations-grid product-recommendations-desktop">
             {categoryProducts.filter((product) => product.slug !== currentProduct.slug).slice(0, 4).map((product) => (
               <ProductCard key={product.slug} product={product}/>
+            ))}
+          </div>
+          <div className="product-grid product-recommendations-grid product-recommendations-mobile">
+            {otherCategoryRecommendations.map((product) => (
+              <ProductCard key={product.slug} product={product} />
             ))}
           </div>
         </div>

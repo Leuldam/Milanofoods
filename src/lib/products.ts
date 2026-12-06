@@ -47,7 +47,7 @@ export const products: Product[] = [
 ];
 export const categories = [
  {name:"Mojito Syrup",category:"Mojito Syrups",slug:"mojito-syrups",description:"Choose refreshing, fruit-inspired syrup flavors in 750 ml bottles.",image:"/images/mojitol.png"},
- {name:"Ice Cream Powder",category:"Ice Cream Powders",slug:"ice-cream-powders",description:"Strawberry, chocolate, mango, and vanilla in hard or soft styles.",image:"/images/milanoice.png"},
+ {name:"Ice Cream Powder",category:"Ice Cream Powders",slug:"ice-cream-powders",description:"Strawberry, chocolate, mango, and vanilla in hard or soft styles.",image:"/icecream/icecreamain.png"},
  {name:"Milkshake Powder",category:"Milkshake Powders",slug:"milkshake-powders",description:"Four flavors available in powder and liquid formats.",image:"/images/milanomilk.png"}
 ];
 export const recipes = [
@@ -57,7 +57,7 @@ export const recipes = [
   category:"Ice Cream Powder",
   time:"5 min",
   serves:"2 bowls",
-  image:"/images/milanoice.png",
+  image:"/icecream/icecreamain.png",
   description:"Smooth, creamy scoops or soft-serve made with Milano Ice Cream Powder (Fasting & Non-Fasting).",
   ingredients:["Milano Ice Cream Powder (Mango, Strawberry, Chocolate, or Vanilla)","Chilled water or milk as directed on pack","Fresh fruit or crushed biscuits to top"],
   steps:["Whisk Milano Ice Cream Powder with chilled liquid according to package ratios until smooth.","Churn in your soft-serve or hard ice cream machine until thick and set.","Scoop into chilled bowls and finish with fresh fruit."]

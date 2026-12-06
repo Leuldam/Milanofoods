@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { ExternalLink, FileText, X } from "lucide-react";
 
@@ -56,14 +57,19 @@ export function LicensePreview() {
             </button>
           </header>
 
-          <iframe
-            src={isOpen ? "/licence.pdf" : undefined}
-            title="Milano Food Processing AAFDA licence"
-          />
+          {isOpen ? (
+            <Image
+              src="/licence/licence.png"
+              alt="Milano Food Processing AAFDA hygiene and environmental sanitation certificate"
+              width={1024}
+              height={1410}
+              className="license-preview-image"
+            />
+          ) : null}
 
           <footer className="license-preview-footer">
             <span>Official AAFDA licence document</span>
-            <a href="/licence.pdf" target="_blank" rel="noopener noreferrer">
+            <a href="/licence/licence.png" target="_blank" rel="noopener noreferrer">
               Open in new tab
               <ExternalLink size={14} aria-hidden="true" />
             </a>

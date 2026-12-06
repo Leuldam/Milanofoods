@@ -12,6 +12,7 @@ import {
   getCategoryDescription,
   getCategoryDisplayName,
   getIceCreamDietaryType,
+  sortFrontCategories,
 } from "@/lib/category-helpers";
 import { isHiddenCategorySlug } from "@/lib/category-visibility";
 
@@ -150,6 +151,18 @@ export function CatalogView({
     () => groupProductVariants(filteredProducts),
     [filteredProducts],
   );
+  const categoryLinks = useMemo(
+    () =>
+      sortFrontCategories(categories).map((category) => ({
+        ...category,
+        productCount: products.filter(
+          (product) =>
+            product.categorySlug === category.slug ||
+            product.category === category.name,
+        ).length,
+      })),
+    [categories, products],
+  );
 
   const pageTitle = activeCategory
     ? getCategoryDisplayName(activeCategory.slug, activeCategory.name)
@@ -179,17 +192,51 @@ export function CatalogView({
 
             <span className="mf-catalog-ready-badge">
               <CheckCircle2 size={13} strokeWidth={2.4} aria-hidden="true" />
-              Ready for Retail &amp; Café Dispatch
+              Made for Retail &amp; Café
             </span>
           </div>
 
-          <div className="mf-catalog-heading-row">
-            <h1>{pageTitle}</h1>
+          <div className="mf-catalog-intro">
+            <div className="mf-catalog-intro-copy">
+              <span className="mf-catalog-kicker">MILANO FOODS · PRODUCT CATALOG</span>
+              <h1>{activeCategory ? pageTitle : "Our Product Range"}</h1>
+              <p>{pageDescription}</p>
+            </div>
+            <div className="mf-catalog-summary" aria-label="Catalog summary">
+              <div>
+                <strong>{String(categories.length).padStart(2, "0")}</strong>
+                <span>Product lines</span>
+              </div>
+              <div>
+                <strong>{String(products.length).padStart(2, "0")}</strong>
+                <span>Products</span>
+              </div>
+            </div>
           </div>
-
         </header>
 
-        {/* Search and dietary filters */}
+        <nav className="mf-catalog-category-nav" aria-label="Product categories">
+          <Link
+            href="/products"
+            className={`mf-catalog-category-link${activeSlug === "all" ? " is-active" : ""}`}
+            aria-current={activeSlug === "all" ? "page" : undefined}
+          >
+            <span>All products</span>
+            <small>{products.length}</small>
+          </Link>
+          {categoryLinks.map((category) => (
+            <Link
+              key={category.id}
+              href={`/categories/${category.slug}`}
+              className={`mf-catalog-category-link${activeSlug === category.slug ? " is-active" : ""}`}
+              aria-current={activeSlug === category.slug ? "page" : undefined}
+            >
+              <span>{getCategoryDisplayName(category.slug, category.name)}</span>
+              <small>{category.productCount}</small>
+            </Link>
+          ))}
+        </nav>
+
         <div className="mf-catalog-toolbar">
           <div className="mf-catalog-search-box">
             <Search size={16} className="mf-catalog-search-icon" aria-hidden="true" />
@@ -211,10 +258,11 @@ export function CatalogView({
               </button>
             )}
           </div>
-
+          <span className="mf-catalog-result-count" aria-live="polite">
+            {productGroups.length} {productGroups.length === 1 ? "product" : "products"}
+          </span>
         </div>
 
-        {/* Dietary filters are only relevant to ice cream products. */}
         {isIceCream && (
           <div className="mf-catalog-subfilters">
             <div className="category-sub-tabs" role="tablist" aria-label="Dietary category">
@@ -240,7 +288,6 @@ export function CatalogView({
           </div>
         )}
 
-        {/* Product Grid */}
         {loading ? (
           <div className="mf-catalog-grid">
             {Array.from({ length: 8 }).map((_, i) => (
@@ -258,7 +305,11 @@ export function CatalogView({
         ) : productGroups.length > 0 ? (
           <div className="mf-catalog-grid">
             {productGroups.map((group) => (
-              <ProductCard key={group.key} product={group.product} variants={group.variants} />
+              <ProductCard
+                key={group.key}
+                product={group.product}
+                variants={group.variants}
+              />
             ))}
           </div>
         ) : categoryProducts.length === 0 && activeCategory ? (
@@ -275,9 +326,6 @@ export function CatalogView({
               <h3>{pageTitle} — Launching Soon</h3>
               <p>{pageDescription}</p>
               <div className="category-coming-soon-actions">
-                <Link href="/contact" className="btn btn-small">
-                  Contact Sales
-                </Link>
                 <Link href="/products" className="btn btn-outline btn-small">
                   Browse All Products
                 </Link>

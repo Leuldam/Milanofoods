@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock3, UsersRound } from "lucide-react";
 import { recipes } from "@/lib/products";
 import { RecipeInteractiveSteps } from "@/components/recipe-interactive";
+import { siteUrl } from "@/lib/site-url";
 
 export function generateStaticParams() {
   return recipes.map((recipe) => ({ slug: recipe.slug }));
@@ -47,7 +48,7 @@ export default async function RecipePage({
     "@type": "Recipe",
     name: recipe.title,
     description: recipe.description,
-    image: recipe.image,
+    image: new URL(recipe.image, siteUrl).toString(),
     recipeCategory: recipe.category,
     prepTime: `PT${Number.parseInt(recipe.time, 10)}M`,
     recipeYield: recipe.serves,
@@ -59,7 +60,7 @@ export default async function RecipePage({
     author: {
       "@type": "Organization",
       name: "Milano Foods",
-      url: process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com",
+      url: siteUrl,
     },
   };
 

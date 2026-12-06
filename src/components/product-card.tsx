@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, Check, Heart, ShoppingCart, X } from "lucide-react";
 import { Product } from "@/lib/products";
 import { getPreferredProductVariant } from "@/lib/product-variants";
+import { getCategoryDisplayName } from "@/lib/category-helpers";
 import { useStore } from "./store-provider";
 
 export type StoreProduct = Product & {
@@ -21,7 +22,7 @@ export function ProductCard({
   product: StoreProduct;
   variants?: StoreProduct[];
 }) {
-  const { add } = useStore();
+  const { add, favorites, toggleFavorite } = useStore();
   const [isAdded, setIsAdded] = useState(false);
   const [isChoiceOpen, setIsChoiceOpen] = useState(false);
   const choiceDialogRef = useRef<HTMLDialogElement>(null);
@@ -64,6 +65,11 @@ export function ProductCard({
     isDessertFamily && product.flavor
       ? `${product.flavor} ${isIceCream ? "Ice Cream Powder" : "Milkshake"}`
       : defaultProduct.name;
+  const categoryLabel = getCategoryDisplayName(
+    defaultProduct.categorySlug || "",
+    defaultProduct.category,
+  );
+  const isFavorite = favorites.includes(defaultProduct.slug);
 
   const isUnavailable = (candidate: StoreProduct) =>
     candidate.isPublished === false ||
@@ -107,84 +113,92 @@ export function ProductCard({
 
   return (
     <article className="mf-pcard">
-      <Link
-        href={`/products/${defaultProduct.slug}`}
-        className="mf-pcard-media"
-      >
-        <Image
-          src={defaultProduct.image}
-          alt={displayName}
-          fill
-          unoptimized={defaultProduct.image.startsWith("http")}
-          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
-        />
-
-        {defaultProduct.badge && (
+      <div className="mf-pcard-media">
+        <Link
+          href={`/products/${defaultProduct.slug}`}
+          className="mf-pcard-image-link"
+          aria-label={`View ${displayName}`}
+        >
+          <Image
+            src={defaultProduct.image}
+            alt={displayName}
+            fill
+            unoptimized={defaultProduct.image.startsWith("http")}
+            sizes="(max-width: 640px) 46vw, (max-width: 1024px) 30vw, 24vw"
+          />
+        </Link>
+        <button
+          type="button"
+          className={`mf-pcard-favorite${isFavorite ? " is-active" : ""}`}
+          aria-label={isFavorite ? `Remove ${displayName} from favorites` : `Add ${displayName} to favorites`}
+          aria-pressed={isFavorite}
+          onClick={() => toggleFavorite(defaultProduct.slug)}
+        >
+          <Heart size={21} fill={isFavorite ? "currentColor" : "none"} />
+        </button>
+        {defaultProduct.badge && defaultProduct.badge.toLowerCase() !== "signature" && (
           <span className="mf-pcard-badge">{defaultProduct.badge}</span>
         )}
-
         {unavailable && (
           <span className="mf-pcard-badge is-muted">
             {comingSoon ? "Coming soon" : "Out of stock"}
           </span>
         )}
-
         {defaultProduct.promotionEnabled && defaultProduct.promotionDiscountPercent && (
           <span className="mf-pcard-badge is-promo">
             -{defaultProduct.promotionDiscountPercent}%
           </span>
         )}
-      </Link>
+      </div>
 
       <div className="mf-pcard-body">
         <Link href={`/products/${defaultProduct.slug}`} className="mf-pcard-title">
           {displayName}
         </Link>
-
-        {types.length > 0 && (
-          <div className="mf-pcard-tags">
-            {types.map((tag) => (
-              <span key={tag} className="mf-pcard-tag">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
-        <button
-          type="button"
-          className={`mf-pcard-cta${isAdded ? " is-added" : ""}`}
-          disabled={unavailable}
-          aria-label={
-            unavailable
-              ? comingSoon
-                ? "Coming soon"
-                : "Out of stock"
-              : requiresTypeChoice
-                ? `Choose an option for ${displayName}`
-                : `Add ${displayName} to cart`
-          }
-          onClick={() => {
-            if (requiresTypeChoice) setIsChoiceOpen(true);
-            else addProductToCart(defaultProduct);
-          }}
-        >
-          {isAdded ? (
-            <>
-              <Check size={15} strokeWidth={2.6} />
-              <span>Added to cart</span>
-            </>
-          ) : comingSoon ? (
-            <span>Coming soon</span>
-          ) : unavailable ? (
-            <span>Out of stock</span>
-          ) : (
-            <>
-              <ShoppingBag size={14} strokeWidth={2.2} />
-              <span>Add to cart</span>
-            </>
-          )}
-        </button>
+        <span className="mf-pcard-category">{categoryLabel}</span>
+        <div className="mf-pcard-actions">
+          <button
+            type="button"
+            className={`mf-pcard-cta${isAdded ? " is-added" : ""}`}
+            disabled={unavailable}
+            aria-label={
+              unavailable
+                ? comingSoon
+                  ? "Coming soon"
+                  : "Out of stock"
+                : requiresTypeChoice
+                  ? `Choose an option for ${displayName}`
+                  : `Add ${displayName} to cart`
+            }
+            onClick={() => {
+              if (requiresTypeChoice) setIsChoiceOpen(true);
+              else addProductToCart(defaultProduct);
+            }}
+          >
+            {isAdded ? (
+              <>
+                <Check size={19} strokeWidth={2.6} />
+                <span>Added to cart</span>
+              </>
+            ) : comingSoon ? (
+              <span>Coming soon</span>
+            ) : unavailable ? (
+              <span>Out of stock</span>
+            ) : (
+              <>
+                <ShoppingCart size={21} strokeWidth={2} />
+                <span>Add to cart</span>
+              </>
+            )}
+          </button>
+          <Link
+            href={`/products/${defaultProduct.slug}`}
+            className="mf-pcard-details-link"
+            aria-label={`View ${displayName} details`}
+          >
+            <ArrowRight size={22} strokeWidth={2.2} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
 
       {requiresTypeChoice && (
@@ -201,7 +215,7 @@ export function ProductCard({
           <header className="product-choice-dialog-header">
             <div>
               <span className="eyebrow">
-                {isIceCream ? "Choose style" : "Choose format"}
+                {isIceCream ? "Choose style & dietary type" : "Choose format"}
               </span>
               <h2 id={`product-choice-title-${defaultProduct.slug}`}>{displayName}</h2>
             </div>
@@ -225,7 +239,7 @@ export function ProductCard({
                     addProductToCart(candidate);
                   }}
                 >
-                  {type}
+                  {type.replace(" - ", " · ")}
                 </button>
               );
             })}

@@ -5,6 +5,7 @@ import { StoreProvider } from "@/components/store-provider";
 import { LocalizationProvider } from "@/components/localization-provider";
 import { SiteHeader, SiteFooter, SiteWhatsApp } from "@/components/site-chrome";
 import { ScrollAnimations } from "@/components/scroll-animations";
+import { siteUrl } from "@/lib/site-url";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -21,17 +22,13 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com"
-).replace(/\/+$/, "");
-
 export const metadata: Metadata = {
   title: {
-    default: "Milano Food Processing | Mojito Syrups, Ice Cream & Milkshake Powders in Ethiopia",
+    default: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     template: "%s | Milano Food Processing",
   },
   description:
-    "Milano Food Processing (Milano Foods) in Addis Ababa, Ethiopia — premium mojito syrups, ice cream powders, and milkshake powders for homes, cafés, and food businesses.",
+    "Milano Foods makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia. Explore products, recipes, and business ordering.",
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
   icons: {
@@ -47,16 +44,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_ET",
     siteName: "Milano Food Processing",
-    title: "Milano Food Processing | Mojito Syrups, Ice Cream & Milkshake Powders in Ethiopia",
+    title: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     description:
-      "Milano Food Processing (Milano Foods) in Addis Ababa, Ethiopia — premium mojito syrups, ice cream powders, and milkshake powders.",
+      "Milano Foods makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia.",
     images: [{ url: "/images/banner.png", width: 1200, height: 630, alt: "Milano Food Processing drink and dessert product range" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Milano Food Processing | Drink & Dessert Products in Ethiopia",
+    title: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     description:
-      "Explore Milano Foods mojito syrups, ice cream powders, milkshake powders, and recipes.",
+      "Explore Milano Foods mojito and coffee syrups, ice cream powders, milkshake mixes, and recipes.",
     images: ["/images/banner.png"],
   },
   robots: { index: true, follow: true },

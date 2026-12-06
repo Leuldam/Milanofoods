@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getProductImageUrl } from "@/lib/product-images";
+import { siteUrl } from "@/lib/site-url";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export async function generateMetadata({
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
+      product.flavor,
     ) || "/images/banner.png";
 
   return {
@@ -66,7 +68,6 @@ export default async function ProductLayout({
   const product = await getPublicProduct(slug);
   if (!product) notFound();
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com";
   const image =
     getProductImageUrl(
       product.imageUrl,
@@ -76,6 +77,7 @@ export default async function ProductLayout({
       product.category.id,
       product.category.slug,
       product.category.updatedAt,
+      product.flavor,
     ) || "/images/banner.png";
   const productSchema = {
     "@context": "https://schema.org",

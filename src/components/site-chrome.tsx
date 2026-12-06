@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Heart,
   ShoppingCart,
   Phone,
   Mail,
@@ -23,14 +24,9 @@ const PRIMARY_LINKS: [string, string][] = [
   ["Contact", "/contact"],
 ];
 
-const ABOUT_LINKS: [string, string][] = [
-  ["Our Team", "/about#our-team"],
-  ["Our Partners", "/#home-partners"],
-];
-
 export function SiteHeader() {
   const pathname = usePathname();
-  const { count } = useStore();
+  const { count, favorites } = useStore();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -109,13 +105,6 @@ export function SiteHeader() {
                     <Link href={href} aria-current={isActive ? "page" : undefined}>
                       {label}
                     </Link>
-                    <nav className="nav-about-menu" aria-label="About Us sections">
-                      {ABOUT_LINKS.map(([aboutLabel, aboutHref]) => (
-                        <Link href={aboutHref} key={aboutHref}>
-                          {aboutLabel}
-                        </Link>
-                      ))}
-                    </nav>
                   </div>
                 );
               }
@@ -133,6 +122,18 @@ export function SiteHeader() {
 
           <div className="header-actions">
             <LanguageSelector />
+
+            <Link
+              className="corp-cart-trigger corp-favorites-trigger"
+              href="/favorites"
+              aria-label={`Favorites, ${favorites.length} saved products`}
+              aria-current={pathname === "/favorites" ? "page" : undefined}
+            >
+              <Heart size={18} strokeWidth={2} aria-hidden="true" />
+              {favorites.length > 0 && (
+                <span className="cart-count">{favorites.length}</span>
+              )}
+            </Link>
 
             <Link
               className="corp-cart-trigger"
@@ -194,15 +195,6 @@ export function SiteHeader() {
                       <span className="mobile-nav-text">{label}</span>
                       <ArrowUpRight size={13} strokeWidth={2.2} className="mobile-nav-chevron" aria-hidden="true" />
                     </Link>
-                    {label === "About Us" && (
-                      <nav className="mobile-about-submenu" aria-label="About Us sections">
-                        {ABOUT_LINKS.map(([aboutLabel, aboutHref]) => (
-                          <Link href={aboutHref} key={aboutHref} onClick={closeMenu}>
-                            {aboutLabel}
-                          </Link>
-                        ))}
-                      </nav>
-                    )}
                   </div>
                 );
               })}

@@ -1,3 +1,5 @@
+import { getIceCreamImageUrl } from "@/lib/ice-cream-images";
+
 export type CatalogProductVariant = {
   name: string;
   slug: string;
@@ -66,7 +68,12 @@ export function groupProductVariants<T extends GroupableProduct>(products: T[]) 
 
   return Array.from(grouped, ([key, variants]) => {
     const category = variants[0].category;
-    const typeOrder = category === "Ice Cream Powders" ? ["Hard", "Soft"] : ["Powder", "Liquid"];
+    const typeOrder =
+      category === "Ice Cream Powders"
+        ? ["Hard - Fasting", "Hard - Non-Fasting", "Soft - Fasting", "Soft - Non-Fasting"]
+        : category === "Milkshake Powders"
+          ? ["Powder", "Liquid"]
+          : [];
     variants.sort((first, second) => {
       const typeDifference =
         typeOrder.indexOf(first.variantType || "") - typeOrder.indexOf(second.variantType || "");
@@ -78,7 +85,6 @@ export function groupProductVariants<T extends GroupableProduct>(products: T[]) 
   });
 }
 
-const iceCreamImage = "/images/milanoice.png";
 const milkshakeImage = "/images/milanomilk.png";
 
 const slugPart = (value: string) =>
@@ -86,18 +92,22 @@ const slugPart = (value: string) =>
 
 export const dessertProductVariants: CatalogProductVariant[] = [
   ...["Strawberry", "Chocolate", "Mango", "Vanilla"].flatMap((flavor) =>
-    ["Hard", "Soft"].flatMap((variantType) =>
-      ["1 kg"].map((size) => ({
-        name: `${flavor} ${variantType} Ice Cream Powder`,
-        slug: `ice-cream-${slugPart(flavor)}-${slugPart(variantType)}-${slugPart(size)}`,
-        price: 0,
-        size,
-        flavor,
-        variantType,
-        category: "ice-cream-powders",
-        imageUrl: iceCreamImage,
-        description: `${flavor} flavor ${variantType.toLowerCase()} ice cream powder, ${size} pack.`,
-      })),
+    ["Hard", "Soft"].flatMap((style) =>
+      ["Fasting", "Non-Fasting"].map((dietaryType) => {
+        const variantType = `${style} - ${dietaryType}`;
+        const size = "1 kg";
+        return {
+          name: `${flavor} ${variantType} Ice Cream Powder`,
+          slug: `ice-cream-${slugPart(flavor)}-${slugPart(style)}-${slugPart(dietaryType)}-${slugPart(size)}`,
+          price: 0,
+          size,
+          flavor,
+          variantType,
+          category: "ice-cream-powders",
+          imageUrl: getIceCreamImageUrl(flavor),
+          description: `${flavor} flavor ${style.toLowerCase()} ice cream powder, ${dietaryType.toLowerCase()}, ${size} pack.`,
+        };
+      }),
     ),
   ),
   ...["Strawberry", "Chocolate", "Vanilla", "Mango"].flatMap((flavor) =>

@@ -2,16 +2,9 @@ import type { MetadataRoute } from "next";
 import { recipes } from "@/lib/products";
 import { HIDDEN_CATEGORY_SLUGS } from "@/lib/category-visibility";
 import { prisma } from "@/lib/prisma";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://milanofoodprocessing.com";
+import { siteUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
-
-const categorySlugs = [
-  "mojito-syrups",
-  "ice-cream-powders",
-  "milkshake-powders",
-];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
@@ -27,17 +20,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/delivery",
     "/pickup",
   ];
-  const products = await prisma.product.findMany({
-    where: {
-      isActive: true,
-      isPublished: true,
-      category: {
+  const [categories, products] = await Promise.all([
+    prisma.category.findMany({
+      where: {
         isActive: true,
         slug: { notIn: [...HIDDEN_CATEGORY_SLUGS] },
+        products: { some: { isActive: true, isPublished: true } },
       },
-    },
-    select: { slug: true, updatedAt: true },
-  });
+      select: { slug: true, updatedAt: true },
+    }),
+    prisma.product.findMany({
+      where: {
+        isActive: true,
+        isPublished: true,
+        category: {
+          isActive: true,
+          slug: { notIn: [...HIDDEN_CATEGORY_SLUGS] },
+        },
+      },
+      select: { slug: true, updatedAt: true },
+    }),
+  ]);
 
   return [
     ...pages.map((path) => ({
@@ -45,8 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: path === "" ? ("weekly" as const) : ("monthly" as const),
       priority: path === "" ? 1 : 0.7,
     })),
-    ...categorySlugs.map((slug) => ({
-      url: `${siteUrl}/categories/${slug}`,
+    ...categories.map((category) => ({
+      url: `${siteUrl}/categories/${category.slug}`,
+      lastModified: category.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.85,
     })),
