@@ -11,7 +11,8 @@ import {
   type CategorySummary,
   getCategoryDescription,
   getCategoryDisplayName,
-  getIceCreamDietaryType,
+  type IceCreamCatalogFilter,
+  matchesIceCreamCatalogFilter,
   sortFrontCategories,
 } from "@/lib/category-helpers";
 import { isHiddenCategorySlug } from "@/lib/category-visibility";
@@ -33,7 +34,7 @@ export function CatalogView({
       ? initialCategorySlug
       : "all",
   );
-  const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "FASTING" | "NON_FASTING">("ALL");
+  const [iceCreamFilter, setIceCreamFilter] = useState<IceCreamCatalogFilter>("ALL");
   const [q, setQ] = useState("");
   const [loading, setLoading] = useState(() => !hasInitialData);
   const [error, setError] = useState("");
@@ -51,7 +52,7 @@ export function CatalogView({
   }, [initialProducts]);
 
   useEffect(() => {
-    setDietaryFilter("ALL");
+    setIceCreamFilter("ALL");
     if (initialCategorySlug) {
       if (!isHiddenCategorySlug(initialCategorySlug)) {
         setActiveSlug(initialCategorySlug);
@@ -132,7 +133,7 @@ export function CatalogView({
   const filteredProducts = useMemo(() => {
     const search = q.trim().toLowerCase();
     return categoryProducts.filter((p) => {
-      if (isIceCream && dietaryFilter !== "ALL" && getIceCreamDietaryType(p) !== dietaryFilter) {
+      if (isIceCream && !matchesIceCreamCatalogFilter(p, iceCreamFilter)) {
         return false;
       }
       if (
@@ -145,7 +146,7 @@ export function CatalogView({
       }
       return true;
     });
-  }, [categoryProducts, isIceCream, dietaryFilter, q]);
+  }, [categoryProducts, isIceCream, iceCreamFilter, q]);
 
   const productGroups = useMemo(
     () => groupProductVariants(filteredProducts),
@@ -265,21 +266,23 @@ export function CatalogView({
 
         {isIceCream && (
           <div className="mf-catalog-subfilters">
-            <div className="category-sub-tabs" role="tablist" aria-label="Dietary category">
+            <div className="category-sub-tabs" role="tablist" aria-label="Ice cream product filter">
               {(
                 [
-                  ["ALL", "All Ice Cream"],
+                  ["ALL", "All"],
                   ["FASTING", "Fasting"],
                   ["NON_FASTING", "Non-Fasting"],
+                  ["HARD", "Hard"],
+                  ["SOFT", "Soft"],
                 ] as const
               ).map(([val, label]) => (
                 <button
                   key={val}
                   type="button"
                   role="tab"
-                  aria-selected={dietaryFilter === val}
-                  className={`category-sub-tab${dietaryFilter === val ? " is-active" : ""}`}
-                  onClick={() => setDietaryFilter(val)}
+                  aria-selected={iceCreamFilter === val}
+                  className={`category-sub-tab${iceCreamFilter === val ? " is-active" : ""}`}
+                  onClick={() => setIceCreamFilter(val)}
                 >
                   {label}
                 </button>
@@ -341,7 +344,7 @@ export function CatalogView({
               className="btn"
               onClick={() => {
                 setQ("");
-                setDietaryFilter("ALL");
+                setIceCreamFilter("ALL");
               }}
             >
               Reset filters

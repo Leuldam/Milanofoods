@@ -14522,6 +14522,54 @@ a.contact-detail-card:hover {
   background: #ffffff;
 }
 
+.mf-home-partner-strip {
+  width: 100%;
+}
+
+.mf-partner-logo-marquee {
+  display: flex;
+  width: 100%;
+  height: 164px;
+  overflow-x: auto;
+  border: 1px solid #e1e6e2;
+  background: #ffffff;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mf-partner-logo-marquee::-webkit-scrollbar {
+  display: none;
+}
+
+.mf-partner-logo-marquee:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: -2px;
+}
+
+.mf-partner-logo-track {
+  display: flex;
+  width: max-content;
+  flex: 0 0 auto;
+}
+
+.mf-partner-logo-tile {
+  display: grid;
+  width: clamp(180px, 17vw, 240px);
+  height: 100%;
+  flex: 0 0 auto;
+  place-items: center;
+  border-right: 1px solid #e1e6e2;
+  background: #ffffff;
+}
+
+.mf-partner-logo-tile-image {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+}
+
 .mf-home-partners-section {
   padding: clamp(48px, 7vw, 72px) 0 42px;
   background: var(--ivory);
@@ -14703,6 +14751,19 @@ a.contact-detail-card:hover {
 }
 
 @media (max-width: 640px) {
+  .mf-partner-logo-marquee {
+    height: 148px;
+  }
+
+  .mf-partner-logo-tile {
+    width: clamp(150px, 48vw, 190px);
+  }
+
+  .mf-partner-logo-tile-image {
+    width: 96px;
+    height: 96px;
+  }
+
   .mf-partner-cards {
     grid-template-columns: minmax(0, 1fr);
   }
