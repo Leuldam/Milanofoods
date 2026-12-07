@@ -14,11 +14,20 @@ const HEADING_SELECTOR = [
   ".category-circle-head",
   ".category-showcase-head",
   ".mf-catalog-header",
+  ".mf-recipes-header",
+  ".mf-cart-header",
+  ".contact-redesign-heading",
+  ".mf-partners-heading",
+  ".page-hero .wrap",
+  ".section-heading",
   ".mf-reviews-hero-copy",
   ".mf-reviews-toolbar",
   ".mf-reviews-submit-intro",
   ".info-page-hero .wrap",
   ".section-head",
+  ".mf-recipe-category-pills",
+  ".mf-recipe-story-copy",
+  ".mf-recipe-related-heading",
 ].join(", ");
 
 const CARD_BATCH_SELECTOR = [
@@ -30,6 +39,7 @@ const CARD_BATCH_SELECTOR = [
   ".mf-recipe-card",
   ".mf-recipe-ingredients-card",
   ".mf-recipe-method-card",
+  ".mf-recipe-story-media",
   ".info-card",
   ".value-card",
   ".audience-card",
@@ -43,6 +53,7 @@ const PARALLAX_SELECTOR = [
   ".mf-promise-cta",
   ".mf-reviews-score-card",
   ".mf-recipe-hero",
+  ".mf-lux-visual",
 ].join(", ");
 
 export function ScrollAnimations() {
@@ -75,6 +86,41 @@ export function ScrollAnimations() {
 
     const ctx = gsap.context(() => {
       const bindKineticReveals = () => {
+        const sections = Array.from(
+          document.querySelectorAll<HTMLElement>("main section"),
+        ).filter((section) => {
+          const isHomePartnerCarousel = section.matches(".mf-home-partners-section");
+          const hasCustomAnimation = section.closest('[data-custom-animate="true"]');
+
+          return (
+            !animated.has(section) &&
+            !section.parentElement?.closest("section") &&
+            (!hasCustomAnimation || isHomePartnerCarousel)
+          );
+        });
+
+        for (const section of sections) {
+          animated.add(section);
+          if (section.getBoundingClientRect().bottom < 0) continue;
+
+          gsap.fromTo(
+            section,
+            { y: 30, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 1.15,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 90%",
+                once: true,
+              },
+            },
+          );
+        }
+
         // 1. Bold kinetic section header reveals
         const headings = Array.from(document.querySelectorAll<HTMLElement>(HEADING_SELECTOR)).filter(
           (el) => !animated.has(el) && !el.closest('[data-custom-animate="true"]'),
@@ -96,7 +142,7 @@ export function ScrollAnimations() {
               y: 0,
               scale: 1,
               opacity: 1,
-              duration: 0.88,
+              duration: 1.2,
               ease: "expo.out",
               clearProps: "transform,opacity",
               scrollTrigger: {
@@ -120,7 +166,7 @@ export function ScrollAnimations() {
             (c) => c.getBoundingClientRect().top > window.innerHeight * 0.94,
           );
           if (belowFoldCards.length > 0) {
-            gsap.set(belowFoldCards, { opacity: 0, y: 68, scale: 0.91 });
+            gsap.set(belowFoldCards, { opacity: 0, y: 68, scale: 0.86 });
           }
 
           ScrollTrigger.batch(cards, {
@@ -131,15 +177,15 @@ export function ScrollAnimations() {
                 batch,
                 {
                   y: 68,
-                  scale: 0.91,
+                  scale: 0.86,
                   opacity: 0,
                 },
                 {
                   y: 0,
                   scale: 1,
                   opacity: 1,
-                  duration: 0.82,
-                  stagger: { each: 0.075, from: "start" },
+                  duration: 1.15,
+                  stagger: { each: 0.1, from: "start" },
                   ease: "power4.out",
                   overwrite: true,
                   clearProps: "transform,opacity",
@@ -158,15 +204,16 @@ export function ScrollAnimations() {
           node.dataset.mfParallaxBound = "true";
           gsap.fromTo(
             node,
-            { y: 28 },
+            { y: 28, scale: 0.88 },
             {
               y: -18,
+              scale: 1.12,
               ease: "none",
               scrollTrigger: {
                 trigger: node,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.7,
+                scrub: 1.4,
               },
             },
           );

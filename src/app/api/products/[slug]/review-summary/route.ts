@@ -28,6 +28,7 @@ export async function GET(
       where: {
         productId: product.id,
         isApproved: true,
+        isRejected: false,
         orderId: { not: null },
       },
       _avg: { rating: true },

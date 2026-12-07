@@ -474,10 +474,10 @@ export function MilanoMarqueeStrip() {
 
 const CORPORATE_PILLARS = [
   {
-    metric: "03",
+    metric: "04",
     unit: "Core Product Lines",
     title: "Beverage & Dessert Ecosystem",
-    detail: "Mojito syrups, ice cream powders, and milkshake mixes built under one quality standard.",
+    detail: "Coffee syrups, mojito syrups, ice cream powders, and milkshake mixes built under one quality standard.",
   },
   {
     metric: "100%",
@@ -757,6 +757,12 @@ export function HomePartnersShowcase({
                 aria-label={`${partner.name}, partner ${index + 1} of ${HOME_PARTNERS.length}`}
                 data-anim-item
               >
+                <div className="mf-partner-card-kicker">
+                  <span>Partner spotlight</span>
+                  <span>
+                    {String(index + 1).padStart(2, "0")} / {String(HOME_PARTNERS.length).padStart(2, "0")}
+                  </span>
+                </div>
                 <h3>{partner.headline}</h3>
                 <p className="mf-partner-highlight">{partner.highlight}</p>
                 <div className="mf-partner-brand">
@@ -768,25 +774,46 @@ export function HomePartnersShowcase({
                     className="mf-partner-logo"
                     aria-hidden="true"
                   />
-                  <span>{partner.name}</span>
+                  <span className="mf-partner-brand-copy">
+                    <span>{partner.name}</span>
+                    <span className="mf-partner-brand-caption">Milano Foods partner</span>
+                  </span>
                 </div>
               </article>
             );
           })}
         </div>
 
-        <div className="mf-partner-controls" role="group" aria-label="Choose a partner">
-          {HOME_PARTNERS.map((partner, index) => (
-            <button
-              key={partner.name}
-              type="button"
-              className={`mf-partner-dot${index === activePartnerIndex ? " is-active" : ""}`}
-              aria-label={`Show partner ${index + 1} of ${HOME_PARTNERS.length}: ${partner.name}`}
-              aria-controls="home-partners-list"
-              aria-pressed={index === activePartnerIndex}
-              onClick={() => setActivePartnerIndex(index)}
-            />
-          ))}
+        <div className="mf-partner-controls" role="group" aria-label="Partner story navigation">
+          <button
+            type="button"
+            className="mf-partner-arrow"
+            aria-label="Previous partner story"
+            onClick={() => movePartner(-1)}
+          >
+            <ChevronLeft size={18} aria-hidden="true" />
+          </button>
+          <div className="mf-partner-dots" role="group" aria-label="Choose a partner story">
+            {HOME_PARTNERS.map((partner, index) => (
+              <button
+                key={partner.name}
+                type="button"
+                className={`mf-partner-dot${index === activePartnerIndex ? " is-active" : ""}`}
+                aria-label={`Show partner ${index + 1} of ${HOME_PARTNERS.length}: ${partner.name}`}
+                aria-controls="home-partners-list"
+                aria-pressed={index === activePartnerIndex}
+                onClick={() => setActivePartnerIndex(index)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="mf-partner-arrow"
+            aria-label="Next partner story"
+            onClick={() => movePartner(1)}
+          >
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
         </div>
       </div>
     </section>

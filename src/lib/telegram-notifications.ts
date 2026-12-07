@@ -2,6 +2,16 @@ type TelegramInlineKeyboard = {
   inline_keyboard: Array<Array<{ text: string; callback_data: string }>>;
 };
 
+type TelegramReplyKeyboard = {
+  keyboard: Array<Array<{ text: string }>>;
+  resize_keyboard?: boolean;
+  is_persistent?: boolean;
+  one_time_keyboard?: boolean;
+  input_field_placeholder?: string;
+};
+
+type TelegramReplyMarkup = TelegramInlineKeyboard | TelegramReplyKeyboard;
+
 async function callTelegramMethod(
   method: string,
   payload: Record<string, unknown>,
@@ -49,7 +59,7 @@ export function isTelegramReviewModerationConfigured(): boolean {
  */
 export async function sendTelegramNotification(
   text: string,
-  replyMarkup?: TelegramInlineKeyboard,
+  replyMarkup?: TelegramReplyMarkup,
 ): Promise<boolean> {
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!chatId) return false;

@@ -60,6 +60,7 @@ export const ModelName = {
   ProductPriceChange: 'ProductPriceChange',
   PaymentMethodConfig: 'PaymentMethodConfig',
   ProductReview: 'ProductReview',
+  ContactInquiry: 'ContactInquiry',
   Order: 'Order',
   OrderPaymentProof: 'OrderPaymentProof',
   OrderItem: 'OrderItem',
@@ -232,10 +233,26 @@ export const ProductReviewScalarFieldEnum = {
   role: 'role',
   createdAt: 'createdAt',
   isApproved: 'isApproved',
+  isRejected: 'isRejected',
   orderId: 'orderId'
 } as const
 
 export type ProductReviewScalarFieldEnum = (typeof ProductReviewScalarFieldEnum)[keyof typeof ProductReviewScalarFieldEnum]
+
+
+export const ContactInquiryScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  phone: 'phone',
+  email: 'email',
+  inquiryType: 'inquiryType',
+  meetingType: 'meetingType',
+  preferredDate: 'preferredDate',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type ContactInquiryScalarFieldEnum = (typeof ContactInquiryScalarFieldEnum)[keyof typeof ContactInquiryScalarFieldEnum]
 
 
 export const OrderScalarFieldEnum = {

@@ -31,12 +31,14 @@ export default function PrivacyPage() {
           <h2>How we use it</h2>
           <p>
             We use this information to review and confirm orders, arrange delivery or pickup, and
-            respond to inquiries.
+            respond to inquiries. Contact and meeting requests are saved so authorized staff can
+            review them and follow up.
           </p>
           <h2>Sharing and storage</h2>
           <p>
             Order details may be shared with staff and service providers involved in handling the
-            order.
+            order. Contact and meeting details are available to authorized staff and may be sent to
+            our configured Telegram admin chat for notification.
           </p>
           <h2>Contact</h2>
           <p>

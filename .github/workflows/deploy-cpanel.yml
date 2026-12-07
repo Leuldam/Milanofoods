@@ -1,9 +1,7 @@
-name: Deploy Milano Foods to cPanel
+name: Manual legacy deployment to cPanel
 
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 concurrency:
   group: milano-foods-production

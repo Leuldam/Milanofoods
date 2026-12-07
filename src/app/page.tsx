@@ -887,6 +887,8 @@ const heroCss = `
     padding: 4px;
     overflow-x: auto;
     scrollbar-width: none;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
     border-radius: 999px;
     background: #ffffff;
     border: 1px solid rgba(14, 68, 41, 0.12);
@@ -898,6 +900,10 @@ const heroCss = `
   }
 
   .mf-lux-mobile-pill {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 999px;
     padding: 5px 12px;
@@ -905,6 +911,7 @@ const heroCss = `
     font-weight: 700;
     color: var(--lux-muted);
     background: transparent;
+    white-space: nowrap;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 

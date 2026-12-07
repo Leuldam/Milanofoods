@@ -6,11 +6,13 @@ import { usePathname } from "next/navigation";
 import {
   Heart,
   ShoppingCart,
+  MessageCircle,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
   Phone,
   Mail,
   MapPin,
-  MessageCircle,
-  ArrowUpRight,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LanguageSelector, MobileLanguagePills } from "./language-selector";
@@ -24,10 +26,36 @@ const PRIMARY_LINKS: [string, string][] = [
   ["Contact", "/contact"],
 ];
 
+const PRODUCT_LINKS: [string, string][] = [
+  ["Coffee Syrups", "/categories/coffee-syrups"],
+  ["Ice Cream Powders", "/categories/ice-cream-powders"],
+  ["Milkshake Powders", "/categories/milkshake-powders"],
+  ["Mojito Syrups", "/categories/mojito-syrups"],
+];
+
+const ABOUT_LINKS: [string, string][] = [
+  ["Story", "/about#our-story"],
+  ["Team", "/about#our-team"],
+  ["Partners", "/about#our-partners"],
+  ["Agents", "/about#our-reach"],
+];
+
+type MobileSubmenu = "products" | "about" | null;
+
+function isPrimaryLinkActive(pathname: string, href: string): boolean {
+  return href === "/"
+    ? pathname === "/"
+    : pathname === href ||
+        pathname.startsWith(`${href}/`) ||
+        (href === "/products" && pathname.startsWith("/categories/"));
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { count, favorites } = useStore();
   const [open, setOpen] = useState(false);
+  const [expandedMobileSubmenu, setExpandedMobileSubmenu] =
+    useState<MobileSubmenu>(null);
   const [scrolled, setScrolled] = useState(false);
   const headerRef = useRef<HTMLElement | null>(null);
   const mobileMenuRef = useRef<HTMLDivElement | null>(null);
@@ -42,6 +70,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     setOpen(false);
+    setExpandedMobileSubmenu(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -52,11 +81,13 @@ export function SiteHeader() {
       if (!target) return;
       if (headerRef.current?.contains(target)) return;
       setOpen(false);
+      setExpandedMobileSubmenu(null);
     }
 
     function handleEscape(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
+        setExpandedMobileSubmenu(null);
         menuButtonRef.current?.focus({ preventScroll: true });
       }
     }
@@ -72,6 +103,7 @@ export function SiteHeader() {
   const isHome = pathname === "/";
   const closeMenu = () => {
     setOpen(false);
+    setExpandedMobileSubmenu(null);
     menuButtonRef.current?.focus({ preventScroll: true });
   };
 
@@ -95,16 +127,37 @@ export function SiteHeader() {
 
           <nav className="nav" aria-label="Primary navigation">
             {PRIMARY_LINKS.map(([label, href]) => {
-              const isActive =
-                href === "/"
-                  ? pathname === "/"
-                  : pathname === href || pathname.startsWith(`${href}/`);
-              if (label === "About Us") {
+              const isActive = isPrimaryLinkActive(pathname, href);
+              if (label === "Products" || label === "About Us") {
+                const isProducts = label === "Products";
+                const submenuLinks = isProducts ? PRODUCT_LINKS : ABOUT_LINKS;
                 return (
-                  <div className="nav-about-dropdown" key={href}>
-                    <Link href={href} aria-current={isActive ? "page" : undefined}>
+                  <div
+                    className={`nav-dropdown nav-${isProducts ? "products" : "about"}-dropdown`}
+                    key={href}
+                  >
+                    <Link
+                      href={href}
+                      className="nav-dropdown-trigger"
+                      aria-current={isActive ? "page" : undefined}
+                    >
                       {label}
+                      <ChevronDown size={13} aria-hidden="true" />
                     </Link>
+                    <div className="nav-dropdown-menu">
+                      {submenuLinks.map(([submenuLabel, submenuHref]) => (
+                        <Link
+                          href={submenuHref}
+                          className="nav-dropdown-link"
+                          key={submenuHref}
+                          aria-current={
+                            isProducts && pathname === submenuHref ? "page" : undefined
+                          }
+                        >
+                          {submenuLabel}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 );
               }
@@ -153,7 +206,10 @@ export function SiteHeader() {
               type="button"
               className={`mobile-menu-btn mobile-menu${open ? " is-open" : ""}`}
               ref={menuButtonRef}
-              onClick={() => setOpen(!open)}
+              onClick={() => {
+                setOpen(!open);
+                if (open) setExpandedMobileSubmenu(null);
+              }}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="mobile-site-navigation"
@@ -180,10 +236,81 @@ export function SiteHeader() {
               aria-label="Mobile navigation"
             >
               {PRIMARY_LINKS.map(([label, href]) => {
-                const isActive =
-                  href === "/"
-                    ? pathname === "/"
-                    : pathname === href || pathname.startsWith(`${href}/`);
+                const isActive = isPrimaryLinkActive(pathname, href);
+                if (label === "Products" || label === "About Us") {
+                  const isProducts = label === "Products";
+                  const submenuKey: Exclude<MobileSubmenu, null> = isProducts
+                    ? "products"
+                    : "about";
+                  const submenuLinks = isProducts ? PRODUCT_LINKS : ABOUT_LINKS;
+                  const expanded = expandedMobileSubmenu === submenuKey;
+
+                  return (
+                    <div className="mobile-nav-group" key={href}>
+                      <div className="mobile-nav-group-row">
+                        <Link
+                          href={href}
+                          className="mobile-nav-link"
+                          onClick={closeMenu}
+                          aria-current={isActive ? "page" : undefined}
+                        >
+                          <span className="mobile-nav-text">{label}</span>
+                          <ArrowUpRight
+                            size={13}
+                            strokeWidth={2.2}
+                            className="mobile-nav-chevron"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                        <button
+                          type="button"
+                          className="mobile-nav-submenu-toggle"
+                          onClick={() =>
+                            setExpandedMobileSubmenu(expanded ? null : submenuKey)
+                          }
+                          aria-label={`${expanded ? "Hide" : "Show"} ${label} submenu`}
+                          aria-expanded={expanded}
+                          aria-controls={
+                            expanded ? `mobile-${submenuKey}-submenu` : undefined
+                          }
+                        >
+                          <ChevronDown
+                            size={16}
+                            aria-hidden="true"
+                            className={expanded ? "is-expanded" : ""}
+                          />
+                        </button>
+                      </div>
+                      {expanded && (
+                        <div
+                          className="mobile-nav-submenu"
+                          id={`mobile-${submenuKey}-submenu`}
+                        >
+                          <p className="mobile-nav-submenu-heading">
+                            {isProducts ? "Browse categories" : "Jump to section"}
+                          </p>
+                          {submenuLinks.map(([submenuLabel, submenuHref]) => (
+                            <Link
+                              href={submenuHref}
+                              className="mobile-nav-submenu-link"
+                              key={submenuHref}
+                              onClick={closeMenu}
+                              aria-current={
+                                isProducts && pathname === submenuHref
+                                  ? "page"
+                                  : undefined
+                              }
+                            >
+                              <span>{submenuLabel}</span>
+                              <ChevronRight size={14} aria-hidden="true" />
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 return (
                   <div key={href}>
                     <Link
@@ -266,93 +393,84 @@ export function SiteFooter() {
     <footer className="footer">
       <div className="wrap">
         <div className="footer-grid">
-          {/* Corporate Brand Column */}
           <div className="footer-col-brand">
-            <Link href="/" className="footer-brand-emblem" aria-label="Milano Food Processing home">
-              <Image
-                src="/images/milano-brand-badge.png"
-                alt="Milano Food Processing"
-                width={64}
-                height={64}
-                className="footer-emblem-img"
-              />
-              <div className="footer-brand-wordmark">
-                <strong>MILANO</strong>
-                <span>Food Processing</span>
-              </div>
+            <Link href="/" className="footer-brand-title" aria-label="Milano Food Processing home">
+              Milano Food Processing
             </Link>
             <p className="footer-tagline">
-              Beverage syrups, ice cream powders, and milkshake mixes made in Addis Ababa.
+              Ethiopian-made syrups, ice cream powders, and milkshake mixes for homes and food businesses.
             </p>
+            <Link href="/contact" className="footer-cta">
+              Get in touch <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* Catalog Column */}
-          <div>
-            <h4>Product Catalog</h4>
+          <div className="footer-column">
+            <h4>Products</h4>
             <div className="footer-links">
-              <Link href="/products">All Products</Link>
+              <Link href="/products">Shop all products</Link>
               {categories.map((category) => (
                 <Link key={category.id} href={`/categories/${category.slug}`}>
                   {category.name}
                 </Link>
               ))}
-              <Link href="/recipes">Beverage &amp; Dessert Recipes</Link>
-              <Link href="/reviews">Customer Reviews</Link>
             </div>
           </div>
 
-          {/* Corporate Column */}
-          <div>
+          <div className="footer-column">
+            <h4>Explore</h4>
+            <div className="footer-links">
+              <Link href="/recipes">Recipes</Link>
+              <Link href="/reviews">Customer reviews</Link>
+              <Link href="/delivery">Delivery &amp; logistics</Link>
+              <Link href="/pickup">Addis Ababa pickup</Link>
+            </div>
+          </div>
+
+          <div className="footer-column">
             <h4>Company</h4>
             <div className="footer-links">
               <Link href="/about">About Milano</Link>
               <Link href="/quality">Quality &amp; Standards</Link>
               <Link href="/customer-stories">Partner Testimonials</Link>
-              <Link href="/delivery">Delivery &amp; Logistics</Link>
-              <Link href="/pickup">Addis Ababa Pickup</Link>
               <Link href="/faq">FAQ</Link>
-              <Link href="/contact">Wholesale Inquiries</Link>
             </div>
           </div>
 
-          {/* Direct Inquiries Column */}
           <div className="footer-col-contact">
-            <h4>Direct Inquiries</h4>
-            <div className="footer-contact-items">
-              <div className="footer-contact-row">
-                <MapPin size={16} className="footer-contact-icon" aria-hidden="true" />
-                <div>
-                  <strong>Headquarters</strong>
-                  <span>Addis Ababa, Ethiopia</span>
-                </div>
-              </div>
-
-              <div className="footer-contact-row">
-                <Phone size={16} className="footer-contact-icon" aria-hidden="true" />
-                <div>
-                  <strong>Sales &amp; Dispatch</strong>
-                  <div className="footer-phones">
-                    <a href="tel:+251980637293">+251 980 637 293</a>
-                    <a href="tel:+251933330065">+251 933 330 065</a>
-                  </div>
-                </div>
-              </div>
-
-              <div className="footer-contact-row">
-                <Mail size={16} className="footer-contact-icon" aria-hidden="true" />
-                <div>
-                  <strong>Corporate Email</strong>
-                  <a href="mailto:milanofoodprocessing@gmail.com" className="footer-email-link">
-                    milanofoodprocessing@gmail.com
-                  </a>
-                </div>
-              </div>
+            <h4>Contact</h4>
+            <div className="footer-contact-links">
+              <Link href="/contact" className="footer-contact-link">
+                <ArrowUpRight size={14} aria-hidden="true" />
+                <span>Wholesale inquiries</span>
+              </Link>
+              <span className="footer-contact-item">
+                <MapPin size={14} aria-hidden="true" />
+                <span>Addis Ababa, Ethiopia</span>
+              </span>
+              <a href="tel:+251980637293" className="footer-contact-link">
+                <Phone size={14} aria-hidden="true" />
+                <span>+251 980 637 293</span>
+              </a>
+              <a href="tel:+251933330065" className="footer-contact-link">
+                <Phone size={14} aria-hidden="true" />
+                <span>+251 933 330 065</span>
+              </a>
+              <a href="mailto:milanofoodprocessing@gmail.com" className="footer-contact-link">
+                <Mail size={14} aria-hidden="true" />
+                milanofoodprocessing@gmail.com
+              </a>
             </div>
           </div>
         </div>
 
+        <div className="footer-wordmark" aria-hidden="true">
+          Milano
+        </div>
+
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Milano Food Processing. All rights reserved.</span>
+          <span className="footer-origin">By Ethioedge</span>
           <div className="footer-bottom-links">
             <Link href="/privacy">Privacy Policy</Link>
             <span aria-hidden="true">·</span>

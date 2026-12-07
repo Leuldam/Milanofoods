@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
     const reviews = await prisma.productReview.findMany({
       where: {
         isApproved: true,
+        isRejected: false,
         orderId: { not: null },
         ...(productId ? { productId } : {}),
       },
@@ -154,6 +155,7 @@ export async function POST(request: NextRequest) {
           businessName: businessName || null,
           role: role || null,
           isApproved: false,
+          isRejected: false,
         },
       });
     } catch (error) {
@@ -200,11 +202,8 @@ export async function POST(request: NextRequest) {
       {
         message: !notificationSent
           ? "Your review was saved, but we couldn't notify our team. Please contact Milano Foods to confirm it can be reviewed."
-          : moderationConfigured
-            ? "Thank you. Your review was sent to our team and will appear after approval."
-            : "Your review was sent to our team. Telegram approval controls still need setup; it will be published after admin approval.",
+          : "Your review has been received.",
         notificationSent,
-        moderationConfigured,
       },
       { status: 201 },
     );

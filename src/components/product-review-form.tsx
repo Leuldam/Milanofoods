@@ -1,7 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Star } from "lucide-react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { Check, Star, X } from "lucide-react";
 
 type ReviewableProduct = { id: string; name: string };
 export type SubmittedReview = {
@@ -38,8 +38,13 @@ export function ProductReviewForm({
   const [formError, setFormError] = useState("");
   const [success, setSuccess] = useState("");
   const [notificationSent, setNotificationSent] = useState(true);
-  const [moderationConfigured, setModerationConfigured] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const successDialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = successDialogRef.current;
+    if (success && dialog && !dialog.open) dialog.showModal();
+  }, [success]);
 
   const checkEligibility = useCallback(async (order: string, customerPhone: string) => {
     setEligibilityMessage("Checking your order...");
@@ -113,7 +118,6 @@ export function ProductReviewForm({
         message?: string;
         error?: string;
         notificationSent?: boolean;
-        moderationConfigured?: boolean;
       } = await response.json();
 
       if (!response.ok) {
@@ -123,7 +127,6 @@ export function ProductReviewForm({
 
       setSuccess(result.message);
       setNotificationSent(result.notificationSent !== false);
-      setModerationConfigured(result.moderationConfigured !== false);
       setProducts((current) => current.filter((product) => product.id !== productId));
       setProductId("");
       setRating(5);
@@ -141,7 +144,8 @@ export function ProductReviewForm({
   }
 
   return (
-    <div className="review-form mf-review-form" aria-labelledby="leave-review-title">
+    <>
+      <div className="review-form mf-review-form" aria-labelledby="leave-review-title">
           <div className="review-form-heading">
             <span className="review-form-icon" aria-hidden="true">
               <Star size={19} fill="currentColor" />
@@ -154,12 +158,7 @@ export function ProductReviewForm({
           {!eligible || products.length === 0 ? (
             <>
               {eligibilityMessage && (
-                <p
-                  className={`review-status ${success ? (notificationSent && moderationConfigured ? "review-success" : "review-warning") : ""}`}
-                  role="status"
-                >
-                  {success || eligibilityMessage}
-                </p>
+                <p className="review-status" role="status">{eligibilityMessage}</p>
               )}
               {!initialOrderNumber && (
                 <>
@@ -287,14 +286,6 @@ export function ProductReviewForm({
                     {formError}
                   </p>
                 )}
-                {success && (
-                  <p
-                    className={`review-status ${notificationSent && moderationConfigured ? "review-success" : "review-warning"}`}
-                    role="status"
-                  >
-                    {success}
-                  </p>
-                )}
                 <button
                   className={`btn${submitting ? " mf-shimmer-button is-loading" : ""}`}
                   type="submit"
@@ -306,6 +297,46 @@ export function ProductReviewForm({
               </form>
             </>
           )}
-    </div>
+      </div>
+
+      <dialog
+        ref={successDialogRef}
+        className={`review-confirmation-dialog${notificationSent ? "" : " is-warning"}`}
+        aria-labelledby="review-confirmation-title"
+        aria-describedby="review-confirmation-message"
+        onClose={() => setSuccess("")}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) successDialogRef.current?.close();
+        }}
+      >
+        <div className="review-confirmation-card">
+          <button
+            type="button"
+            className="review-confirmation-close"
+            aria-label="Close review confirmation"
+            onClick={() => successDialogRef.current?.close()}
+          >
+            <X size={19} aria-hidden="true" />
+          </button>
+          <span className="review-confirmation-icon">
+            <Check size={30} strokeWidth={2.5} aria-hidden="true" />
+          </span>
+          <span className="review-confirmation-eyebrow">
+            {notificationSent ? "Review received" : "Review saved"}
+          </span>
+          <h2 id="review-confirmation-title">
+            {notificationSent ? "Thank you for your review" : "Your review was saved"}
+          </h2>
+          <p id="review-confirmation-message">{success}</p>
+          <button
+            type="button"
+            className="review-confirmation-button"
+            onClick={() => successDialogRef.current?.close()}
+          >
+            Done
+          </button>
+        </div>
+      </dialog>
+    </>
   );
 }

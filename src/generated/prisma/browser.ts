@@ -63,6 +63,11 @@ export type PaymentMethodConfig = Prisma.PaymentMethodConfigModel
  */
 export type ProductReview = Prisma.ProductReviewModel
 /**
+ * Model ContactInquiry
+ *
+ */
+export type ContactInquiry = Prisma.ContactInquiryModel
+/**
  * Model Order
  * 
  */

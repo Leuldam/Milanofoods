@@ -5,6 +5,7 @@ import { StoreProvider } from "@/components/store-provider";
 import { LocalizationProvider } from "@/components/localization-provider";
 import { SiteHeader, SiteFooter, SiteWhatsApp } from "@/components/site-chrome";
 import { ScrollAnimations } from "@/components/scroll-animations";
+import { LogoZoomPreloader } from "@/components/logo-zoom-preloader";
 import { siteUrl } from "@/lib/site-url";
 
 // Fonts are self-hosted (variable latin subsets from Google Fonts) so the
@@ -158,5 +159,5 @@ const structuredData = [
 ];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${jakarta.variable} ${cormorant.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><body><LocalizationProvider><StoreProvider><ScrollAnimations /><SiteHeader />{children}<SiteFooter /><SiteWhatsApp /></StoreProvider></LocalizationProvider>{structuredData.map((schema) => <script key={schema["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />)}</body></html>;
+  return <html lang="en" className={`${jakarta.variable} ${cormorant.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning><body><LocalizationProvider><StoreProvider><LogoZoomPreloader /><ScrollAnimations /><SiteHeader />{children}<SiteFooter /><SiteWhatsApp /></StoreProvider></LocalizationProvider>{structuredData.map((schema) => <script key={schema["@id"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />)}</body></html>;
 }

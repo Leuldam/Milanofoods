@@ -71,8 +71,11 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
         run: |
-          for name in CPANEL_HOST CPANEL_USER CPANEL_SSH_KEY DATABASE_URL; do
+          for name in CPANEL_HOST CPANEL_USER CPANEL_SSH_KEY DATABASE_URL TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_WEBHOOK_SECRET; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing GitHub Actions secret: $name"
               exit 1
@@ -165,7 +168,8 @@ jobs:
           mkdir -p "$APP/tmp"
           touch "$APP/tmp/restart.txt"
 
-          if ! curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused https://milanofoodprocessing.com/ -o /dev/null; then
+          if ! curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused https://milanofoodprocessing.com/ -o /dev/null \
+            || ! curl --fail --silent --show-error --retry 10 --retry-delay 3 --retry-connrefused https://milanofoodprocessing.com/api/telegram/reviews -o /dev/null; then
             echo "Health check failed; restoring previous release."
             FAILED="$BASE/milano-app-failed-$RELEASE"
             mv "$APP" "$FAILED"
@@ -180,6 +184,60 @@ jobs:
           rm -f "$ARCHIVE"
           echo "Deployment $RELEASE is live."
           REMOTE
+
+      - name: Register Telegram webhook and admin commands
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
+        run: |
+          set -euo pipefail
+
+          webhook_payload="$(jq -n \
+            --arg url "https://milanofoodprocessing.com/api/telegram/reviews" \
+            --arg secret_token "$TELEGRAM_WEBHOOK_SECRET" \
+            '{url:$url,secret_token:$secret_token,allowed_updates:["message","callback_query"]}')"
+          webhook_response="$(curl --silent --show-error \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --data "$webhook_payload" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook")"
+          if ! printf '%s' "$webhook_response" | jq -e '.ok == true and .result == true' >/dev/null; then
+            echo "::error::Telegram rejected webhook registration."
+            exit 1
+          fi
+
+          commands_payload="$(jq -n \
+            --arg chat_id "$TELEGRAM_CHAT_ID" \
+            '{scope:{type:"chat",chat_id:($chat_id|tonumber)},commands:[
+              {command:"start",description:"Start the admin bot"},
+              {command:"menu",description:"Open the admin menu"},
+              {command:"orders",description:"View recent orders"},
+              {command:"contacts",description:"View recent contact submissions"},
+              {command:"pending",description:"Review pending customer reviews"},
+              {command:"approved",description:"View approved customer reviews"},
+              {command:"rejected",description:"View rejected customer reviews"}
+            ]}')"
+          commands_response="$(curl --silent --show-error \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --data "$commands_payload" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setMyCommands")"
+          if ! printf '%s' "$commands_response" | jq -e '.ok == true and .result == true' >/dev/null; then
+            echo "::error::Telegram rejected admin command registration."
+            exit 1
+          fi
+
+          health_response="$(curl --silent --show-error \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --header "X-Telegram-Bot-Api-Secret-Token: $TELEGRAM_WEBHOOK_SECRET" \
+            --data '{"update_id":0,"message":{"message_id":0,"from":{"id":1,"is_bot":false,"first_name":"healthcheck"},"chat":{"id":1,"type":"private"},"date":0,"text":"healthcheck"}}' \
+            "https://milanofoodprocessing.com/api/telegram/reviews")"
+          if ! printf '%s' "$health_response" | jq -e '.ok == true' >/dev/null; then
+            echo "::error::The deployed Telegram webhook rejected its signed health check."
+            exit 1
+          fi
 
       - name: Clean up SSH credentials
         if: always()

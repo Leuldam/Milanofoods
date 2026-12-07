@@ -1,78 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, RotateCcw } from "lucide-react";
 
-export function RecipeInteractiveSteps({
-  ingredients,
-  steps,
-  note,
-}: {
-  ingredients: string[];
-  steps: string[];
-  note?: string;
-}) {
-  const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
-  const [checkedIngredients, setCheckedIngredients] = useState<Record<number, boolean>>({});
-  const [multiplier, setMultiplier] = useState<1 | 2 | 4>(1);
+export function RecipeInteractiveSteps({ steps }: { steps: string[] }) {
+  const [completedSteps, setCompletedSteps] = useState<Record<number, boolean>>({});
+  const [currentStep, setCurrentStep] = useState(0);
 
-  const toggleStep = (idx: number) =>
-    setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }));
-  const toggleIngredient = (idx: number) =>
-    setCheckedIngredients((prev) => ({ ...prev, [idx]: !prev[idx] }));
-
-  const completedCount = steps.filter((_, idx) => checkedSteps[idx]).length;
+  const completedCount = steps.filter((_, idx) => completedSteps[idx]).length;
   const progressPct = steps.length > 0 ? Math.round((completedCount / steps.length) * 100) : 0;
+  const isFinished = steps.length > 0 && currentStep >= steps.length;
+
+  function completeCurrentStep() {
+    setCompletedSteps((previous) => ({ ...previous, [currentStep]: true }));
+    setCurrentStep((previous) => Math.min(previous + 1, steps.length));
+  }
+
+  function restartRecipe() {
+    setCompletedSteps({});
+    setCurrentStep(0);
+  }
 
   return (
     <div className="mf-recipe-detail-grid">
-      <aside className="mf-recipe-ingredients-card">
-        <div className="mf-recipe-ing-head">
-          <div>
-            <span className="mf-recipe-eyebrow">What you&apos;ll need</span>
-            <h2>Ingredients</h2>
-          </div>
-          <div className="mf-recipe-scale" role="group" aria-label="Scale servings">
-            {([1, 2, 4] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={multiplier === m ? "is-active" : ""}
-                onClick={() => setMultiplier(m)}
-              >
-                {m}×
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <ul className="mf-recipe-check-list">
-          {ingredients.map((item, idx) => {
-            const done = Boolean(checkedIngredients[idx]);
-            return (
-              <li key={item}>
-                <button
-                  type="button"
-                  className={`mf-recipe-check-item${done ? " is-done" : ""}`}
-                  onClick={() => toggleIngredient(idx)}
-                >
-                  <span className="mf-recipe-checkbox">
-                    {done && <Check size={12} strokeWidth={3} />}
-                  </span>
-                  <span>
-                    {item}
-                    {multiplier > 1 && <em className="mf-recipe-mult-tag"> ×{multiplier}</em>}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mf-recipe-tip">
-          {note || "Adjust syrup and citrus levels to match your glass size and sweetness preference."}
-        </p>
-      </aside>
-
       <div className="mf-recipe-method-card">
         <div className="mf-recipe-method-head">
           <div>
@@ -84,29 +34,87 @@ export function RecipeInteractiveSteps({
           </span>
         </div>
 
-        <div className="mf-recipe-progress-track" aria-hidden="true">
+        <div
+          className="mf-recipe-progress-track"
+          role="progressbar"
+          aria-label="Recipe progress"
+          aria-valuemin={0}
+          aria-valuemax={steps.length}
+          aria-valuenow={completedCount}
+        >
           <div className="mf-recipe-progress-fill" style={{ width: `${progressPct}%` }} />
         </div>
 
-        <ol className="mf-recipe-steps">
-          {steps.map((step, idx) => {
-            const done = Boolean(checkedSteps[idx]);
-            return (
-              <li key={step}>
-                <button
-                  type="button"
-                  className={`mf-recipe-step-btn${done ? " is-done" : ""}`}
-                  onClick={() => toggleStep(idx)}
-                >
-                  <span className="mf-recipe-step-num">
-                    {done ? <Check size={15} strokeWidth={2.8} /> : String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <p>{step}</p>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        {isFinished ? (
+          <div className="mf-recipe-complete-state" role="status">
+            <span className="mf-recipe-complete-icon">
+              <Check size={20} strokeWidth={2.8} />
+            </span>
+            <div>
+              <h3>Recipe complete</h3>
+              <p>You’ve finished all {steps.length} preparation steps.</p>
+            </div>
+            <div className="mf-recipe-complete-actions">
+              <button
+                type="button"
+                className="mf-recipe-back-step"
+                onClick={() => setCurrentStep(Math.max(steps.length - 1, 0))}
+              >
+                Review last step
+              </button>
+              <button type="button" className="mf-recipe-restart" onClick={restartRecipe}>
+                <RotateCcw size={15} />
+                Start again
+              </button>
+            </div>
+          </div>
+        ) : steps[currentStep] ? (
+          <div className="mf-recipe-active-step" aria-live="polite">
+            <div className="mf-recipe-active-step-head">
+              <span className="mf-recipe-active-step-number">
+                {completedSteps[currentStep] ? (
+                  <Check size={17} strokeWidth={2.8} />
+                ) : (
+                  String(currentStep + 1).padStart(2, "0")
+                )}
+              </span>
+              <div>
+                <span className="mf-recipe-eyebrow">
+                  Step {currentStep + 1} of {steps.length}
+                </span>
+                <span className="mf-recipe-active-step-status">
+                  {completedSteps[currentStep] ? "Completed" : "Current step"}
+                </span>
+              </div>
+            </div>
+            <p className="mf-recipe-active-step-copy">{steps[currentStep]}</p>
+            <div className="mf-recipe-step-navigation">
+              <button
+                type="button"
+                className="mf-recipe-back-step"
+                disabled={currentStep === 0}
+                onClick={() => setCurrentStep((previous) => Math.max(previous - 1, 0))}
+              >
+                <ArrowLeft size={15} />
+                Previous
+              </button>
+              <button
+                type="button"
+                className="mf-recipe-next-step"
+                onClick={completeCurrentStep}
+              >
+                {currentStep === steps.length - 1
+                  ? "Finish recipe"
+                  : completedSteps[currentStep]
+                    ? "Next step"
+                    : "Complete & continue"}
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="mf-recipe-related-status">No preparation steps are available.</p>
+        )}
       </div>
     </div>
   );

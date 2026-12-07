@@ -34,7 +34,7 @@ export default async function ReviewsPage() {
 
   try {
     const rows = await prisma.productReview.findMany({
-      where: { isApproved: true, orderId: { not: null } },
+      where: { isApproved: true, isRejected: false, orderId: { not: null } },
       include: { product: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
     });

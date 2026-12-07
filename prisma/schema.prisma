@@ -175,13 +175,29 @@ model ProductReview {
   role        String?  @db.VarChar(80)
   createdAt   DateTime @default(now())
   isApproved  Boolean  @default(false)
+  isRejected  Boolean  @default(false)
   orderId     String?
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   order       Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@unique([orderId, productId])
   @@index([isApproved, createdAt])
+  @@index([isRejected, createdAt])
   @@index([productId])
+}
+
+model ContactInquiry {
+  id            String   @id @default(cuid())
+  name          String   @db.VarChar(120)
+  phone         String   @db.VarChar(60)
+  email         String?  @db.VarChar(180)
+  inquiryType   String   @db.VarChar(80)
+  meetingType   String?  @db.VarChar(80)
+  preferredDate String?  @db.VarChar(10)
+  message       String   @default("") @db.VarChar(2000)
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model Order {

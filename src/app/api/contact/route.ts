@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 import { sendTelegramNotification } from "@/lib/telegram-notifications";
 
 export const runtime = "nodejs";
@@ -101,16 +102,25 @@ export async function POST(request: NextRequest) {
         meetingMessage ? `\nMessage:\n${meetingMessage}` : "",
       ].filter(Boolean).join("\n");
 
+      const inquiry = await prisma.contactInquiry.create({
+        data: {
+          name,
+          phone,
+          email: email || null,
+          inquiryType: "Meeting request",
+          meetingType,
+          preferredDate: date,
+          message: meetingMessage,
+        },
+        select: { id: true },
+      });
       const sent = await sendTelegramNotification(telegramMessage);
       if (!sent) {
-        return NextResponse.json(
-          { error: "We couldn't deliver your request right now. Please contact us by phone or WhatsApp." },
-          { status: 503 },
-        );
+        console.error("Meeting request saved but its Telegram notification failed:", inquiry.id);
       }
 
       return NextResponse.json({
-        message: "Your meeting request was sent. Our team will contact you to confirm.",
+        message: "Your meeting request was received. Our team will contact you to confirm.",
       });
     }
 
@@ -133,15 +143,22 @@ export async function POST(request: NextRequest) {
       escapeHtml(message),
     ].filter(Boolean).join("\n");
 
+    const inquiry = await prisma.contactInquiry.create({
+      data: {
+        name,
+        phone,
+        email: email || null,
+        inquiryType,
+        message,
+      },
+      select: { id: true },
+    });
     const sent = await sendTelegramNotification(telegramMessage);
     if (!sent) {
-      return NextResponse.json(
-        { error: "We couldn't deliver your message right now. Please contact us by phone or WhatsApp." },
-        { status: 503 },
-      );
+      console.error("Contact inquiry saved but its Telegram notification failed:", inquiry.id);
     }
 
-    return NextResponse.json({ message: "Your inquiry was sent to the Milano team." });
+    return NextResponse.json({ message: "Your inquiry was received by the Milano team." });
   } catch (error) {
     console.error("Contact inquiry submission failed:", error);
     return NextResponse.json(
