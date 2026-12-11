@@ -263,7 +263,7 @@ export function OrderConfirmationContent() {
                   <strong>Milano Food Processing</strong>
                   <span>Addis Ababa, Ethiopia</span>
                   <span>+251 980 637 293 · +251 933 330 065</span>
-                  <span>milanofoodprocessing@gmail.com</span>
+                  <span>info@milanofoodprocessing.com</span>
                 </div>
               </div>
               <div className="mf-invoice-title-block">

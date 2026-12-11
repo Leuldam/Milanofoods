@@ -7,6 +7,7 @@ import {
   decimalToCents,
 } from "@/lib/product-pricing";
 import { getStandardPackagingOption } from "@/lib/product-packaging";
+import { getTelegramNotificationChatIds } from "@/lib/telegram-notifications";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -376,11 +377,11 @@ export async function POST(req: NextRequest) {
 
     // Notify Telegram only after the order is safely saved.
     const token = process.env.TELEGRAM_BOT_TOKEN;
-    const chatId = process.env.TELEGRAM_CHAT_ID;
+    const chatIds = getTelegramNotificationChatIds();
 
     let telegramSent = false;
 
-    if (token && chatId) {
+    if (token && chatIds.length > 0) {
       const location =
         method === "delivery"
           ? [city, deliveryAddress].filter(Boolean).join(" — ")
@@ -405,44 +406,62 @@ export async function POST(req: NextRequest) {
         .filter(Boolean)
         .join("\n");
 
-      try {
-        const response = await fetch(
-          `https://api.telegram.org/bot${token}/sendMessage`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              chat_id: chatId,
-              text: textMessage,
-            }),
-            signal: AbortSignal.timeout(8000),
-          }
-        );
-
-        telegramSent = response.ok;
-
-        if (!response.ok) {
-          console.error("Telegram notification failed:", response.status);
-        } else if (paymentProof) {
-          // Forward the payment screenshot so the team can see it in the chat.
-          const form = new FormData();
-          form.append("chat_id", chatId);
-          form.append("caption", `Payment screenshot — order ${orderNumber}`);
-          form.append(
-            "photo",
-            new Blob([Uint8Array.from(paymentProof.data)], { type: paymentProof.mimeType }),
-            `payment-${orderNumber}.${paymentProof.mimeType === "image/png" ? "png" : paymentProof.mimeType === "image/webp" ? "webp" : "jpg"}`,
+      for (const chatId of chatIds) {
+        try {
+          const response = await fetch(
+            `https://api.telegram.org/bot${token}/sendMessage`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: chatId,
+                text: textMessage,
+              }),
+              signal: AbortSignal.timeout(8000),
+            },
           );
-          const photoResponse = await fetch(
-            `https://api.telegram.org/bot${token}/sendPhoto`,
-            { method: "POST", body: form, signal: AbortSignal.timeout(15000) },
-          );
-          if (!photoResponse.ok) {
-            console.error("Telegram payment screenshot failed:", photoResponse.status);
+          const result = (await response.json()) as {
+            ok?: boolean;
+            description?: string;
+          };
+
+          if (!response.ok || result.ok !== true) {
+            console.error(
+              "Telegram order notification failed:",
+              result.description || response.status,
+            );
+            continue;
           }
+
+          telegramSent = true;
+
+          if (paymentProof) {
+            const form = new FormData();
+            form.append("chat_id", chatId);
+            form.append("caption", `Payment screenshot — order ${orderNumber}`);
+            form.append(
+              "photo",
+              new Blob([Uint8Array.from(paymentProof.data)], { type: paymentProof.mimeType }),
+              `payment-${orderNumber}.${paymentProof.mimeType === "image/png" ? "png" : paymentProof.mimeType === "image/webp" ? "webp" : "jpg"}`,
+            );
+            const photoResponse = await fetch(
+              `https://api.telegram.org/bot${token}/sendPhoto`,
+              { method: "POST", body: form, signal: AbortSignal.timeout(15000) },
+            );
+            const photoResult = (await photoResponse.json()) as {
+              ok?: boolean;
+              description?: string;
+            };
+            if (!photoResponse.ok || photoResult.ok !== true) {
+              console.error(
+                "Telegram payment screenshot failed:",
+                photoResult.description || photoResponse.status,
+              );
+            }
+          }
+        } catch (error) {
+          console.error("Telegram notification could not be delivered:", error);
         }
-      } catch (error) {
-        console.error("Telegram notification could not be delivered:", error);
       }
     }
 

@@ -15,6 +15,7 @@ import { AgentLocationsMap } from "./agent-locations-map";
 import { TeamCarousel } from "./team-carousel";
 import { LicensePreview } from "./license-preview";
 import { ProductReviewsSection } from "@/components/product-reviews-section";
+import "leaflet/dist/leaflet.css";
 import "./about.css";
 
 export const metadata: Metadata = {
@@ -553,7 +554,7 @@ export default function AboutPage() {
               <h2>Where our agents work</h2>
             </div>
             <p>
-              Local support across the country, with Milano agents in nine
+              Local support across the country, with Milano agents in ten
               locations throughout Ethiopia.
             </p>
           </div>

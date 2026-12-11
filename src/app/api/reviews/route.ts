@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   isTelegramReviewModerationConfigured,
-  sendTelegramNotification,
+  sendTelegramNotificationToAdmins,
 } from "@/lib/telegram-notifications";
 import { isSecureOrderNumber } from "@/lib/order-number";
 
@@ -174,7 +174,7 @@ export async function POST(request: NextRequest) {
       throw error;
     }
 
-    const notificationSent = await sendTelegramNotification([
+    const notificationSent = await sendTelegramNotificationToAdmins([
       "CUSTOMER REVIEW — PENDING APPROVAL",
       `Review: ${review.id}`,
       `Customer: ${order.customerName}`,

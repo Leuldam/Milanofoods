@@ -456,9 +456,9 @@ export function SiteFooter() {
                 <Phone size={14} aria-hidden="true" />
                 <span>+251 933 330 065</span>
               </a>
-              <a href="mailto:milanofoodprocessing@gmail.com" className="footer-contact-link">
+              <a href="mailto:info@milanofoodprocessing.com" className="footer-contact-link">
                 <Mail size={14} aria-hidden="true" />
-                milanofoodprocessing@gmail.com
+                info@milanofoodprocessing.com
               </a>
             </div>
           </div>
@@ -470,7 +470,14 @@ export function SiteFooter() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Milano Food Processing. All rights reserved.</span>
-          <span className="footer-origin">By Ethioedge</span>
+          <a
+            href="https://ethioedge.com"
+            className="footer-origin"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            By Ethioedge
+          </a>
           <div className="footer-bottom-links">
             <Link href="/privacy">Privacy Policy</Link>
             <span aria-hidden="true">·</span>

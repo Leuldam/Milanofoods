@@ -3,9 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   answerTelegramCallback,
+  getTelegramAdminIds,
   isTelegramReviewModerationConfigured,
   sendTelegramNotification,
-  updateTelegramReviewMessage,
+  updateTelegramMessage,
 } from "@/lib/telegram-notifications";
 
 export const runtime = "nodejs";
@@ -91,40 +92,44 @@ function getCallbackQuery(value: unknown): TelegramCallbackQuery | null {
 
 function isAuthorizedAdmin(chatId: number | string, adminId: number): boolean {
   const configuredChatId = process.env.TELEGRAM_CHAT_ID;
-  const adminIds = (process.env.TELEGRAM_REVIEW_ADMIN_IDS || "")
-    .split(",")
-    .map((id) => id.trim());
+  const isConfiguredChat = String(chatId) === configuredChatId;
+  const isPrivateChat = String(chatId) === String(adminId);
 
   return (
-    String(chatId) === configuredChatId &&
-    adminIds.includes(String(adminId))
+    getTelegramAdminIds().includes(String(adminId)) &&
+    (isConfiguredChat || isPrivateChat)
   );
 }
 
 const ADMIN_MENU_BUTTONS = {
-  orders: "📦 Orders",
-  contacts: "📨 Contact inbox",
-  pending: "⭐ Pending reviews",
-  approved: "✅ Approved reviews",
-  rejected: "🚫 Rejected reviews",
-  menu: "🧭 Milano Foods Management",
+  newOrders: "New orders",
+  approvedOrders: "Approved orders",
+  contacts: "Contact inbox",
+  pending: "Pending reviews",
+  approved: "Approved reviews",
+  rejected: "Rejected reviews",
+  menu: "Milano Foods Management",
 } as const;
 
-type AdminAction = "orders" | "contacts" | "pending" | "approved" | "rejected" | "menu";
-type ReviewList = Exclude<AdminAction, "orders" | "contacts" | "menu">;
+type OrderListAction = "orders" | "new-orders" | "approved-orders";
+type ReviewList = "pending" | "approved" | "rejected";
+type AdminAction = OrderListAction | "contacts" | ReviewList | "menu";
 
 const ADMIN_MENU_KEYBOARD = {
   keyboard: [
     [
-      { text: ADMIN_MENU_BUTTONS.orders },
+      { text: ADMIN_MENU_BUTTONS.newOrders },
+      { text: ADMIN_MENU_BUTTONS.approvedOrders },
+    ],
+    [
       { text: ADMIN_MENU_BUTTONS.contacts },
-    ],
-    [
       { text: ADMIN_MENU_BUTTONS.pending },
-      { text: ADMIN_MENU_BUTTONS.approved },
     ],
     [
+      { text: ADMIN_MENU_BUTTONS.approved },
       { text: ADMIN_MENU_BUTTONS.rejected },
+    ],
+    [
       { text: ADMIN_MENU_BUTTONS.menu },
     ],
   ],
@@ -135,7 +140,8 @@ const ADMIN_MENU_KEYBOARD = {
 };
 
 const ADMIN_BUTTON_ACTIONS: Record<string, AdminAction> = {
-  [ADMIN_MENU_BUTTONS.orders]: "orders",
+  [ADMIN_MENU_BUTTONS.newOrders]: "new-orders",
+  [ADMIN_MENU_BUTTONS.approvedOrders]: "approved-orders",
   [ADMIN_MENU_BUTTONS.contacts]: "contacts",
   [ADMIN_MENU_BUTTONS.pending]: "pending",
   [ADMIN_MENU_BUTTONS.approved]: "approved",
@@ -147,6 +153,8 @@ const ADMIN_COMMAND_ACTIONS: Record<string, AdminAction> = {
   "/start": "menu",
   "/menu": "menu",
   "/orders": "orders",
+  "/neworders": "new-orders",
+  "/approvedorders": "approved-orders",
   "/contacts": "contacts",
   "/reviews": "pending",
   "/pending": "pending",
@@ -160,25 +168,91 @@ function getAdminAction(text: string): AdminAction | null {
   return ADMIN_BUTTON_ACTIONS[trimmedText] ?? ADMIN_COMMAND_ACTIONS[command] ?? null;
 }
 
-async function sendAdminMenu(): Promise<boolean> {
+function getCallbackAdminAction(action: string): AdminAction | null {
+  if (action === "reviews") return "pending";
+  if (
+    action === "menu" ||
+    action === "orders" ||
+    action === "new-orders" ||
+    action === "approved-orders"
+  ) {
+    return action;
+  }
+  return null;
+}
+
+async function sendAdminMenu(chatId: number | string): Promise<boolean> {
   return sendTelegramNotification(
     [
-      "🧭 Milano Foods Management",
+      "Milano Foods Management",
       "",
       "Welcome to your admin dashboard.",
-      "Manage recent orders, contact submissions, and customer reviews from one place.",
+      "Manage new and confirmed orders, contact submissions, and customer reviews from one place.",
       "",
       "Choose a section from the menu below.",
     ].join("\n"),
     ADMIN_MENU_KEYBOARD,
+    chatId,
   );
 }
 
-async function sendRecentOrders(): Promise<boolean> {
+function formatOrderStatus(status: string): string {
+  return status === "PENDING"
+    ? "PENDING — awaiting staff confirmation"
+    : status.replace(/_/g, " ");
+}
+
+function isOrderListAction(action: string | undefined): action is OrderListAction {
+  return (
+    action === "orders" ||
+    action === "new-orders" ||
+    action === "approved-orders"
+  );
+}
+
+function getOrderDetailsKeyboard(
+  action: OrderListAction,
+  pendingOrderId?: string,
+) {
+  const sectionName =
+    action === "new-orders"
+      ? "New orders"
+      : action === "approved-orders"
+        ? "Approved orders"
+        : "Recent orders";
+
+  return {
+    inline_keyboard: [
+      ...(pendingOrderId
+        ? [[
+            {
+              text: "Approve order",
+              callback_data: `order:approve:${pendingOrderId}`,
+            },
+          ]]
+        : []),
+      [{ text: sectionName, callback_data: `admin:${action}` }],
+      [{ text: "Admin menu", callback_data: "admin:menu" }],
+    ],
+  };
+}
+
+async function sendOrderList(
+  action: OrderListAction,
+  chatId: number | string,
+): Promise<boolean> {
+  const status =
+    action === "new-orders"
+      ? "PENDING"
+      : action === "approved-orders"
+        ? "CONFIRMED"
+        : undefined;
   const orders = await prisma.order.findMany({
+    ...(status ? { where: { status } } : {}),
     take: 5,
     orderBy: { createdAt: "desc" },
     select: {
+      id: true,
       orderNumber: true,
       customerName: true,
       fulfillment: true,
@@ -192,6 +266,13 @@ async function sendRecentOrders(): Promise<boolean> {
     },
   });
 
+  const title =
+    action === "new-orders"
+      ? "🆕 New orders (PENDING)"
+      : action === "approved-orders"
+        ? "✅ Approved orders (CONFIRMED)"
+        : "📦 Recent orders";
+
   const summaries = orders.map((order) => {
     const items = order.items
       .map((item) => `${item.productName.slice(0, 60)} × ${item.quantity}`)
@@ -203,21 +284,174 @@ async function sendRecentOrders(): Promise<boolean> {
     ].join(", ");
 
     return [
-      `${order.orderNumber} · ${order.status.replace(/_/g, " ")}`,
+      `${order.orderNumber} · ${formatOrderStatus(order.status)}`,
       `Customer: ${order.customerName}`,
       `${order.fulfillment === "PICKUP" ? "Pickup" : "Delivery"} · ${order.total.toFixed(2)} ETB`,
       `Items: ${itemSummary}`,
     ].join("\n");
   });
 
-  const text = summaries.length
-    ? `📦 Recent orders\n\n${summaries.join("\n\n")}`
-    : "📦 No orders have been placed yet.";
+  if (orders.length === 0) {
+    return sendTelegramNotification(
+      action === "new-orders"
+        ? "🆕 No new orders are waiting for confirmation."
+        : action === "approved-orders"
+          ? "✅ No confirmed orders yet."
+          : "📦 No orders have been placed yet.",
+      ADMIN_MENU_KEYBOARD,
+      chatId,
+    );
+  }
 
-  return sendTelegramNotification(text, ADMIN_MENU_KEYBOARD);
+  return sendTelegramNotification(
+    `${title}\n\n${summaries.join("\n\n")}\n\nTap an order below to view its details.`,
+    {
+      inline_keyboard: [
+        ...orders.map((order) => [
+          {
+            text: `View ${order.orderNumber}`,
+            callback_data: `order:view:${order.id}:${action}`,
+          },
+        ]),
+        [{ text: "Admin menu", callback_data: "admin:menu" }],
+      ],
+    },
+    chatId,
+  );
 }
 
-async function sendReviewList(status: ReviewList): Promise<boolean> {
+async function sendOrderDetails(
+  orderId: string,
+  listAction: OrderListAction,
+  chatId: number | string,
+): Promise<boolean> {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: {
+      orderNumber: true,
+      customerName: true,
+      customerPhone: true,
+      customerEmail: true,
+      company: true,
+      fulfillment: true,
+      city: true,
+      deliveryAddress: true,
+      pickupLocation: true,
+      paymentPreference: true,
+      paymentStatus: true,
+      paidAmount: true,
+      notes: true,
+      status: true,
+      subtotal: true,
+      deliveryFee: true,
+      total: true,
+      assignedStaff: true,
+      createdAt: true,
+      paymentProof: { select: { uploadedAt: true } },
+      items: {
+        select: {
+          productName: true,
+          productSize: true,
+          quantity: true,
+          unitPrice: true,
+          lineTotal: true,
+        },
+      },
+    },
+  });
+
+  if (!order) {
+    return sendTelegramNotification(
+      "That order could not be found. It may have been removed.",
+      getOrderDetailsKeyboard(listAction),
+      chatId,
+    );
+  }
+
+  const itemLines = order.items.map((item, index) => {
+    const size = item.productSize ? ` (${item.productSize})` : "";
+    return `${index + 1}. ${item.productName}${size} — ${item.quantity} × ${item.unitPrice.toFixed(2)} ETB = ${item.lineTotal.toFixed(2)} ETB`;
+  });
+  const fulfillmentDetails =
+    order.fulfillment === "DELIVERY"
+      ? [
+          `City: ${order.city || "Not provided"}`,
+          `Delivery address: ${order.deliveryAddress || "Not provided"}`,
+        ]
+      : [`Pickup location: ${order.pickupLocation || "Not provided"}`];
+  const text = [
+    `📦 Order ${order.orderNumber}`,
+    `Created: ${order.createdAt.toLocaleString("en-GB", { timeZone: "Africa/Addis_Ababa" })}`,
+    `Status: ${formatOrderStatus(order.status)}`,
+    "",
+    `Customer: ${order.customerName}`,
+    `Phone: ${order.customerPhone}`,
+    ...(order.customerEmail ? [`Email: ${order.customerEmail}`] : []),
+    ...(order.company ? [`Company: ${order.company}`] : []),
+    `Fulfillment: ${order.fulfillment === "PICKUP" ? "Pickup" : "Delivery"}`,
+    ...fulfillmentDetails,
+    "",
+    `Payment method: ${order.paymentPreference}`,
+    `Payment status: ${order.paymentStatus.replace(/_/g, " ")}`,
+    `Paid: ${order.paidAmount.toFixed(2)} ETB`,
+    `Payment proof: ${order.paymentProof ? "Uploaded" : "Not uploaded"}`,
+    "",
+    `Subtotal: ${order.subtotal.toFixed(2)} ETB`,
+    `Delivery fee: ${order.deliveryFee.toFixed(2)} ETB`,
+    `Total: ${order.total.toFixed(2)} ETB`,
+    "",
+    "Items:",
+    ...(itemLines.length > 0 ? itemLines : ["No items"]),
+    ...(order.notes ? ["", `Notes: ${order.notes}`] : []),
+    ...(order.assignedStaff ? [`Assigned staff: ${order.assignedStaff}`] : []),
+  ].join("\n");
+
+  return sendTelegramNotification(
+    text,
+    getOrderDetailsKeyboard(
+      listAction,
+      order.status === "PENDING" ? orderId : undefined,
+    ),
+    chatId,
+  );
+}
+
+async function approvePendingOrder(
+  orderId: string,
+  adminId: number,
+): Promise<{ approved: boolean; orderNumber: string | null }> {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({
+      where: { id: orderId },
+      select: { orderNumber: true },
+    });
+    if (!order) return { approved: false, orderNumber: null };
+
+    const updated = await tx.order.updateMany({
+      where: { id: orderId, status: "PENDING" },
+      data: { status: "CONFIRMED" },
+    });
+    if (updated.count === 0) {
+      return { approved: false, orderNumber: order.orderNumber };
+    }
+
+    await tx.orderStatusHistory.create({
+      data: {
+        orderId,
+        status: "CONFIRMED",
+        changedBy: `Telegram admin ${adminId}`,
+        notes: "Order approved from the Telegram admin menu",
+      },
+    });
+
+    return { approved: true, orderNumber: order.orderNumber };
+  });
+}
+
+async function sendReviewList(
+  status: ReviewList,
+  chatId: number | string,
+): Promise<boolean> {
   const where =
     status === "pending"
       ? { isApproved: false, isRejected: false, orderId: { not: null } }
@@ -243,6 +477,7 @@ async function sendReviewList(status: ReviewList): Promise<boolean> {
     return sendTelegramNotification(
       emptyMessages[status],
       ADMIN_MENU_KEYBOARD,
+      chatId,
     );
   }
 
@@ -277,6 +512,7 @@ async function sendReviewList(status: ReviewList): Promise<boolean> {
             ]],
           }
         : ADMIN_MENU_KEYBOARD,
+      chatId,
     );
     if (!sent) allNotificationsSent = false;
   }
@@ -284,11 +520,12 @@ async function sendReviewList(status: ReviewList): Promise<boolean> {
   const summarySent = await sendTelegramNotification(
     `Showing ${reviews.length} ${status} ${reviews.length === 1 ? "review" : "reviews"}.`,
     ADMIN_MENU_KEYBOARD,
+    chatId,
   );
   return allNotificationsSent && summarySent;
 }
 
-async function sendContactInbox(): Promise<boolean> {
+async function sendContactInbox(chatId: number | string): Promise<boolean> {
   const inquiries = await prisma.contactInquiry.findMany({
     take: 5,
     orderBy: { createdAt: "desc" },
@@ -308,6 +545,7 @@ async function sendContactInbox(): Promise<boolean> {
     return sendTelegramNotification(
       "📨 No contact form submissions yet.",
       ADMIN_MENU_KEYBOARD,
+      chatId,
     );
   }
 
@@ -330,6 +568,7 @@ async function sendContactInbox(): Promise<boolean> {
           : []),
       ].join("\n"),
       ADMIN_MENU_KEYBOARD,
+      chatId,
     );
     if (!sent) allNotificationsSent = false;
   }
@@ -337,18 +576,23 @@ async function sendContactInbox(): Promise<boolean> {
   return allNotificationsSent;
 }
 
-async function sendAdminAction(action: AdminAction): Promise<boolean> {
+async function sendAdminAction(
+  action: AdminAction,
+  chatId: number | string,
+): Promise<boolean> {
   switch (action) {
     case "menu":
-      return sendAdminMenu();
+      return sendAdminMenu(chatId);
     case "orders":
-      return sendRecentOrders();
+    case "new-orders":
+    case "approved-orders":
+      return sendOrderList(action, chatId);
     case "contacts":
-      return sendContactInbox();
+      return sendContactInbox(chatId);
     case "pending":
     case "approved":
     case "rejected":
-      return sendReviewList(action);
+      return sendReviewList(action, chatId);
   }
 }
 
@@ -398,7 +642,7 @@ export async function POST(request: NextRequest) {
     if (!action) return NextResponse.json({ ok: true });
 
     try {
-      const sent = await sendAdminAction(action);
+      const sent = await sendAdminAction(action, message.chat.id);
       if (!sent) {
         console.error("Telegram admin menu response could not be sent.", { action });
       }
@@ -407,6 +651,7 @@ export async function POST(request: NextRequest) {
       const errorMessageSent = await sendTelegramNotification(
         "Sorry, I couldn't load that section. Please try again.",
         ADMIN_MENU_KEYBOARD,
+        message.chat.id,
       );
       if (!errorMessageSent) {
         console.error("Telegram could not send the admin menu error message.");
@@ -424,18 +669,136 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const adminActionMatch = /^admin:(menu|orders|reviews)$/.exec(callback.data);
+  const approveOrderMatch = /^order:approve:([A-Za-z0-9_-]+)$/.exec(callback.data);
+  if (approveOrderMatch) {
+    const [, orderId] = approveOrderMatch;
+
+    try {
+      const result = await approvePendingOrder(orderId, callback.from.id);
+      if (!result.approved) {
+        const callbackAnswered = await answerTelegramCallback(
+          callback.id,
+          "This order is no longer pending.",
+        );
+        const messageUpdated = await updateTelegramMessage(
+          callback.message.chat.id,
+          callback.message.message_id,
+          result.orderNumber
+            ? `Order ${result.orderNumber} is no longer pending. No changes were made.`
+            : "This order could not be found. No changes were made.",
+          getOrderDetailsKeyboard("orders"),
+        );
+        if (!callbackAnswered || !messageUpdated) {
+          console.error("Telegram could not finish the stale order approval response.", {
+            orderId,
+            callbackAnswered,
+            messageUpdated,
+          });
+        }
+        return NextResponse.json({ ok: true });
+      }
+
+      const callbackAnswered = await answerTelegramCallback(
+        callback.id,
+        "Order approved.",
+      );
+      const messageUpdated = await updateTelegramMessage(
+        callback.message.chat.id,
+        callback.message.message_id,
+        `✅ Order ${result.orderNumber} approved.\nStatus: CONFIRMED.`,
+        getOrderDetailsKeyboard("approved-orders"),
+      );
+      if (!callbackAnswered || !messageUpdated) {
+        console.error("Order approval succeeded but Telegram could not update the message.", {
+          orderId,
+          callbackAnswered,
+          messageUpdated,
+        });
+      }
+    } catch (error) {
+      console.error("Telegram order approval failed:", error);
+      const callbackAnswered = await answerTelegramCallback(
+        callback.id,
+        "Could not approve this order.",
+      );
+      const errorMessageSent = await sendTelegramNotification(
+        "Sorry, I couldn't approve that order. Please try again.",
+        getOrderDetailsKeyboard("new-orders"),
+        callback.message.chat.id,
+      );
+      if (!callbackAnswered || !errorMessageSent) {
+        console.error("Telegram could not report the order approval failure.", {
+          orderId,
+          callbackAnswered,
+          errorMessageSent,
+        });
+      }
+    }
+
+    return NextResponse.json({ ok: true });
+  }
+
+  const orderMatch =
+    /^order:view:([A-Za-z0-9_-]+)(?::(orders|new-orders|approved-orders))?$/.exec(
+      callback.data,
+    );
+  if (orderMatch) {
+    const [, orderId] = orderMatch;
+    const listAction = isOrderListAction(orderMatch[2])
+      ? orderMatch[2]
+      : "orders";
+    const callbackAnswered = await answerTelegramCallback(
+      callback.id,
+      "Loading order details.",
+    );
+    if (!callbackAnswered) {
+      console.error("Telegram could not acknowledge the order details request.", {
+        orderId,
+      });
+    }
+
+    try {
+      const sent = await sendOrderDetails(
+        orderId,
+        listAction,
+        callback.message.chat.id,
+      );
+      if (!sent) {
+        console.error("Telegram could not send order details.", { orderId });
+      }
+    } catch (error) {
+      console.error("Telegram order details request failed:", error);
+      const errorMessageSent = await sendTelegramNotification(
+        "Sorry, I couldn't load that order. Please try again.",
+        getOrderDetailsKeyboard(listAction),
+        callback.message.chat.id,
+      );
+      if (!errorMessageSent) {
+        console.error("Telegram could not send the order details error message.", {
+          orderId,
+        });
+      }
+    }
+
+    return NextResponse.json({ ok: true });
+  }
+
+  const adminActionMatch =
+    /^admin:(menu|orders|new-orders|approved-orders|reviews)$/.exec(callback.data);
   if (adminActionMatch) {
     const [, legacyAction] = adminActionMatch;
-    const adminAction: AdminAction =
-      legacyAction === "menu" ? "menu" : legacyAction === "orders" ? "orders" : "pending";
+    const adminAction = getCallbackAdminAction(legacyAction);
+    if (!adminAction) return NextResponse.json({ ok: true });
     const callbackAnswered = await answerTelegramCallback(
       callback.id,
       adminAction === "menu" ? "Opening menu." : "Loading section.",
     );
 
     try {
-      const sent = await sendAdminAction(adminAction);
+      const sent = await sendAdminAction(
+        adminAction,
+        callback.message.chat.id,
+      );
 
       if (!sent) {
         console.error("Telegram admin menu response could not be sent.", {
@@ -454,6 +817,7 @@ export async function POST(request: NextRequest) {
       const errorMessageSent = await sendTelegramNotification(
         "Sorry, I couldn't load that section. Please try again.",
         ADMIN_MENU_KEYBOARD,
+        callback.message.chat.id,
       );
       if (!errorMessageSent) {
         console.error("Telegram could not send the admin menu error message.");
@@ -487,7 +851,7 @@ export async function POST(request: NextRequest) {
         callback.id,
         "This review was already handled or no longer exists.",
       );
-      const messageUpdated = await updateTelegramReviewMessage(
+      const messageUpdated = await updateTelegramMessage(
         callback.message.chat.id,
         callback.message.message_id,
         `${callback.message.text || `Review ${reviewId}`}\n\nStatus: Already handled.`,
@@ -506,7 +870,7 @@ export async function POST(request: NextRequest) {
       ? "Approved — now visible on the website."
       : "Rejected — hidden from the website.";
     const callbackAnswered = await answerTelegramCallback(callback.id, decision);
-    const messageUpdated = await updateTelegramReviewMessage(
+    const messageUpdated = await updateTelegramMessage(
       callback.message.chat.id,
       callback.message.message_id,
       `${callback.message.text || `Review ${reviewId}`}\n\nStatus: ${decision}`,

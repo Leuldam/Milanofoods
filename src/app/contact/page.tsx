@@ -88,8 +88,8 @@ export default function ContactPage() {
               </span>
               <div>
                 <h2>Write to us</h2>
-                <a href="mailto:milanofoodprocessing@gmail.com">
-                  milanofoodprocessing@gmail.com
+                <a href="mailto:info@milanofoodprocessing.com">
+                  info@milanofoodprocessing.com
                 </a>
               </div>
             </article>

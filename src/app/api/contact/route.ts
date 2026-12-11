@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendTelegramNotification } from "@/lib/telegram-notifications";
+import { sendTelegramNotificationToAdmins } from "@/lib/telegram-notifications";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
         },
         select: { id: true },
       });
-      const sent = await sendTelegramNotification(telegramMessage);
+      const sent = await sendTelegramNotificationToAdmins(telegramMessage);
       if (!sent) {
         console.error("Meeting request saved but its Telegram notification failed:", inquiry.id);
       }
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
       },
       select: { id: true },
     });
-    const sent = await sendTelegramNotification(telegramMessage);
+    const sent = await sendTelegramNotificationToAdmins(telegramMessage);
     if (!sent) {
       console.error("Contact inquiry saved but its Telegram notification failed:", inquiry.id);
     }

@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <h2>Contact</h2>
           <p>
             For questions about this notice, email{" "}
-            <a href="mailto:milanofoodprocessing@gmail.com">milanofoodprocessing@gmail.com</a> or
+            <a href="mailto:info@milanofoodprocessing.com">info@milanofoodprocessing.com</a> or
             call <a href="tel:+251980637293">+251 980 637 293</a>.
           </p>
         </article>

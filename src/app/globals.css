@@ -9201,6 +9201,10 @@ a.contact-detail-card:hover {
     padding-right: 92px;
   }
 
+  .category-sub-tab {
+    padding-inline: 10px;
+  }
+
   .category-showcase-controls {
     position: absolute;
     top: -2px;
@@ -17134,7 +17138,13 @@ a.contact-detail-card:hover {
 }
 
 .footer-origin {
+  color: inherit;
   text-align: center;
+  text-decoration: none;
+}
+
+.footer-origin:hover {
+  color: #c1ee52;
 }
 
 .footer .footer-bottom-links {
@@ -18076,14 +18086,14 @@ a.contact-detail-card:hover {
     gap: 24px 20px;
   }
 
-  .footer .footer-col-brand,
-  .footer .footer-col-contact {
+  .footer .footer-col-brand {
     grid-column: 1 / -1;
   }
 
   .footer .footer-col-contact {
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    grid-column: auto;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .footer .footer-links {

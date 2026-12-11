@@ -44,7 +44,7 @@ const teamChannels = [
   },
   {
     label: "Email Milano Foods",
-    href: "mailto:milanofoodprocessing@gmail.com",
+    href: "mailto:info@milanofoodprocessing.com",
     icon: <Mail size={18} aria-hidden="true" />,
   },
   {

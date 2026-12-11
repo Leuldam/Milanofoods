@@ -28,37 +28,38 @@ const cormorant = localFont({
 });
 
 export const metadata: Metadata = {
+  applicationName: "Milano Food Processing",
   title: {
     default: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     template: "%s | Milano Food Processing",
   },
   description:
-    "Milano Foods makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia. Explore products, recipes, and business ordering.",
+    "Milano Food Processing makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia. Shop online or inquire about wholesale.",
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "48x48" },
       { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
       { url: "/favicon-192.png", type: "image/png", sizes: "192x192" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: "/favicon-48.png",
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     locale: "en_ET",
     siteName: "Milano Food Processing",
+    url: siteUrl,
     title: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     description:
-      "Milano Foods makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia.",
+      "Milano Food Processing makes mojito and coffee syrups, ice cream powders, and milkshake mixes in Addis Ababa, Ethiopia. Shop online or inquire about wholesale.",
     images: [{ url: "/images/banner.png", width: 1200, height: 630, alt: "Milano Food Processing drink and dessert product range" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Milano Foods Ethiopia | Syrups, Ice Cream & Milkshakes",
     description:
-      "Explore Milano Foods mojito and coffee syrups, ice cream powders, milkshake mixes, and recipes.",
+      "Shop Milano Foods mojito and coffee syrups, ice cream powders, and milkshake mixes from Addis Ababa, Ethiopia.",
     images: ["/images/banner.png"],
   },
   robots: { index: true, follow: true },
@@ -81,7 +82,7 @@ const structuredData = [
     },
     image: `${siteUrl}/images/banner.png`,
     description: "Ethiopian food and beverage manufacturer offering mojito syrups, ice cream powders, and milkshake products.",
-    email: "milanofoodprocessing@gmail.com",
+    email: "info@milanofoodprocessing.com",
     telephone: "+251980637293",
     sameAs: ["https://www.tiktok.com/@milanofoodprocessing"],
     address: {
@@ -97,7 +98,7 @@ const structuredData = [
       {
         "@type": "ContactPoint",
         telephone: "+251980637293",
-        email: "milanofoodprocessing@gmail.com",
+        email: "info@milanofoodprocessing.com",
         contactType: "customer service",
         areaServed: "ET",
         availableLanguage: ["English", "Amharic", "Arabic", "French"],

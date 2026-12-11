@@ -39,18 +39,34 @@ async function callTelegramMethod(
   }
 }
 
+export function getTelegramAdminIds(): string[] {
+  return [
+    ...new Set(
+      (process.env.TELEGRAM_REVIEW_ADMIN_IDS || "")
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => /^\d+$/.test(id)),
+    ),
+  ];
+}
+
+export function getTelegramNotificationChatIds(): string[] {
+  return [
+    ...new Set([
+      ...(process.env.TELEGRAM_CHAT_ID ? [process.env.TELEGRAM_CHAT_ID] : []),
+      ...getTelegramAdminIds(),
+    ]),
+  ];
+}
+
 export function isTelegramReviewModerationConfigured(): boolean {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET || "";
-  const adminIds = (process.env.TELEGRAM_REVIEW_ADMIN_IDS || "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter((id) => /^\d+$/.test(id));
 
   return Boolean(
     process.env.TELEGRAM_BOT_TOKEN &&
       process.env.TELEGRAM_CHAT_ID &&
       /^[A-Za-z0-9_-]{1,256}$/.test(secret) &&
-      adminIds.length > 0,
+      getTelegramAdminIds().length > 0,
   );
 }
 
@@ -60,8 +76,9 @@ export function isTelegramReviewModerationConfigured(): boolean {
 export async function sendTelegramNotification(
   text: string,
   replyMarkup?: TelegramReplyMarkup,
+  targetChatId?: number | string,
 ): Promise<boolean> {
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const chatId = targetChatId ?? process.env.TELEGRAM_CHAT_ID;
   if (!chatId) return false;
 
   return callTelegramMethod("sendMessage", {
@@ -69,6 +86,21 @@ export async function sendTelegramNotification(
     text,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
   });
+}
+
+export async function sendTelegramNotificationToAdmins(
+  text: string,
+  replyMarkup?: TelegramReplyMarkup,
+): Promise<boolean> {
+  const chatIds = getTelegramNotificationChatIds();
+  if (chatIds.length === 0) return false;
+
+  const results = await Promise.all(
+    chatIds.map((chatId) =>
+      sendTelegramNotification(text, replyMarkup, chatId),
+    ),
+  );
+  return results.every(Boolean);
 }
 
 export async function answerTelegramCallback(
@@ -81,15 +113,16 @@ export async function answerTelegramCallback(
   });
 }
 
-export async function updateTelegramReviewMessage(
+export async function updateTelegramMessage(
   chatId: number | string,
   messageId: number,
   text: string,
+  replyMarkup?: TelegramInlineKeyboard,
 ): Promise<boolean> {
   return callTelegramMethod("editMessageText", {
     chat_id: chatId,
     message_id: messageId,
     text,
-    reply_markup: { inline_keyboard: [] },
+    reply_markup: replyMarkup ?? { inline_keyboard: [] },
   });
 }
